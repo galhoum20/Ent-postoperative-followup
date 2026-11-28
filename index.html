@@ -321,6 +321,8 @@ html.locked body > *:not(#lockScreen){visibility:hidden}
 <div class="grid">
 <div class="field"><label for="patientName" data-i18n="patientNameLabel">اسم المريض</label><input id="patientName" placeholder="اسم المريض" required></div>
 <div class="field"><label for="fileNumber" data-i18n="fileNumberLabel">رقم ملف المستشفى (يدوي)</label><input id="fileNumber" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="أرقام فقط"><div class="hint" data-i18n="numbersOnlyHint">أرقام فقط.</div></div>
+<div class="field"><label for="documentId" data-i18n="documentIdLabel">رقم الوثيقة / الهوية</label><input id="documentId" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="أرقام فقط"><div class="hint" data-i18n="numbersOnlyHint">أرقام فقط.</div></div>
+<div class="field"><label for="payType" data-i18n="payTypeLabel">النوع</label><select id="payType"><option value="" data-i18n="payTypeNone">— غير محدد —</option><option value="insurance" data-i18n="payTypeInsurance">تأمين</option><option value="cash" data-i18n="payTypeCash">نقدي</option></select></div>
 <div class="field"><label for="phone" data-i18n="phoneLabel">رقم الواتساب</label><input id="phone" type="tel" inputmode="tel" placeholder="9665XXXXXXXX" required><div class="hint" data-i18n="phoneHint">أدخل رمز الدولة والأرقام فقط (بدون علامة +).</div></div>
 </div>
 <div class="grid">
@@ -498,6 +500,11 @@ const I18N = {
     newPatientTitle: 'إضافة مريض / عملية جديدة',
     patientNameLabel: 'اسم المريض',
     fileNumberLabel: 'رقم ملف المستشفى (يدوي)',
+    documentIdLabel: 'رقم الوثيقة / الهوية',
+    payTypeLabel: 'النوع',
+    payTypeNone: '— غير محدد —',
+    payTypeInsurance: 'تأمين',
+    payTypeCash: 'نقدي',
     numbersOnlyHint: 'أرقام فقط.',
     phoneLabel: 'رقم الواتساب',
     phoneHint: 'أدخل رمز الدولة والأرقام فقط (بدون علامة +).',
@@ -581,6 +588,11 @@ const I18N = {
     newPatientTitle: 'New patient / operation',
     patientNameLabel: 'Patient name',
     fileNumberLabel: 'Hospital file number (manual)',
+    documentIdLabel: 'Document ID',
+    payTypeLabel: 'Type',
+    payTypeNone: '— not set —',
+    payTypeInsurance: 'Insurance',
+    payTypeCash: 'Cash',
     numbersOnlyHint: 'Numbers only.',
     phoneLabel: 'WhatsApp number',
     phoneHint: 'Country code, numbers only (no + sign).',
@@ -647,6 +659,7 @@ function applyLanguageStatic() {
   if (appLanguage === 'ar') {
     $('patientName').placeholder = 'اسم المريض';
     $('fileNumber').placeholder = 'أرقام فقط';
+    $('documentId').placeholder = 'أرقام فقط';
     $('age').placeholder = 'العمر';
     $('notes').placeholder = 'أدخل الملاحظات الإكلينيكية...';
     $('complications').placeholder = 'أدخل المضاعفات أو اكتب لا يوجد';
@@ -655,6 +668,7 @@ function applyLanguageStatic() {
   } else {
     $('patientName').placeholder = 'Patient name';
     $('fileNumber').placeholder = 'Numbers only';
+    $('documentId').placeholder = 'Numbers only';
     $('age').placeholder = 'Age';
     $('notes').placeholder = 'Enter clinical notes...';
     $('complications').placeholder = 'Enter complications, or write None';
@@ -735,6 +749,9 @@ function renderPreview() {
 
 // Enforce digits-only on manual hospital file number
 $('fileNumber').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '');
+});
+$('documentId').addEventListener('input', e => {
   e.target.value = e.target.value.replace(/\D/g, '');
 });
 $('operationDate').addEventListener('change', renderPreview);
@@ -1974,7 +1991,7 @@ function render() {
 
   const matches = patients.map((p, i) => ({ p, i })).filter(({ p }) =>
     (procedureFilter === 'all' || p.procedure === procedureFilter) &&
-    [p.name, p.fileNumber, p.phone, p.procedure, p.operationDate, p.age, p.notes, p.complications].join(' ').toLowerCase().includes(query)
+    [p.name, p.fileNumber, p.documentId, p.phone, p.procedure, p.operationDate, p.age, p.notes, p.complications].join(' ').toLowerCase().includes(query)
   ).sort((a, b) => sortOrder === 'oldest'
     ? a.p.operationDate.localeCompare(b.p.operationDate)
     : b.p.operationDate.localeCompare(a.p.operationDate));
@@ -2050,6 +2067,8 @@ window.editPatient = i => {
   editingIndex = i;
   $('patientName').value = p.name || '';
   $('fileNumber').value = p.fileNumber || '';
+  $('documentId').value = p.documentId || '';
+  $('payType').value = p.payType || '';
   $('phone').value = p.phone || '';
   $('procedure').value = p.procedure || 'Adenotonsillectomy';
   $('operationDate').value = p.operationDate || '';
@@ -2070,13 +2089,13 @@ window.exportPatients = () => {
     alert(appLanguage === 'ar' ? 'لا توجد سجلات مرضى لتصديرها.' : 'There are no patient records to export.');
     return;
   }
-  const columns = ['Patient name', 'Hospital file number', 'Age (years)', 'WhatsApp number', 'Operation', 'Operation date', 'Follow-up day 1', 'Follow-up date 1', 'Follow-up day 2', 'Follow-up date 2', 'Follow-up day 3', 'Follow-up date 3', 'Follow-up day 4', 'Follow-up date 4', 'Clinical notes', 'Complications', 'CT / clinical images attached', 'Visit conditions'];
+  const columns = ['Patient name', 'Hospital file number', 'Document ID', 'Type', 'Age (years)', 'WhatsApp number', 'Operation', 'Operation date', 'Follow-up day 1', 'Follow-up date 1', 'Follow-up day 2', 'Follow-up date 2', 'Follow-up day 3', 'Follow-up date 3', 'Follow-up day 4', 'Follow-up date 4', 'Clinical notes', 'Complications', 'CT / clinical images attached', 'Visit conditions'];
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const rows = patients.map(p => {
     const fs = allFollowups(p);
     const fvals = [];
     for (let n = 0; n < 4; n++) { fvals.push(fs[n]?.day || '', fs[n]?.date || ''); }
-    return [p.name, p.fileNumber || '', p.age, p.phone, p.procedure, p.operationDate, ...fvals, p.notes, p.complications, (getImages(p).length ? 'Yes (' + getImages(p).length + ')' : 'No'), visitSummary(p)].map(q).join(',');
+    return [p.name, p.fileNumber || '', p.documentId || '', p.payType || '', p.age, p.phone, p.procedure, p.operationDate, ...fvals, p.notes, p.complications, (getImages(p).length ? 'Yes (' + getImages(p).length + ')' : 'No'), visitSummary(p)].map(q).join(',');
   });
   const csv = '\uFEFF' + [columns.map(q).join(','), ...rows].join('\r\n');
   saveOrShareFile('ENT_patient_followups_' + localToday() + '.csv', csv, 'text/csv;charset=utf-8;')
@@ -2457,6 +2476,8 @@ function renderPatientPage() {
     <div class="ppCard"><h3>${ar ? 'بيانات المريض' : 'Patient details'}</h3>
       ${row(ar ? 'اسم المريض' : 'Name', p.name)}
       ${row(ar ? 'رقم الملف' : 'File No', p.fileNumber)}
+      ${row(ar ? 'رقم الوثيقة' : 'Document ID', p.documentId)}
+      ${row(ar ? 'النوع' : 'Type', p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '')}
       ${row(ar ? 'العمر' : 'Age', p.age ? p.age + (ar ? ' سنوات' : ' years') : '')}
       ${row('WhatsApp', p.phone)}
       ${row(ar ? 'العملية' : 'Operation', tProc(p.procedure))}
@@ -2618,7 +2639,11 @@ function parseHospitalText(raw) {
   if (prof.phone) r.phone = prof.phone;
   if (prof.age !== undefined) { r.age = prof.age; r.ageNote = prof.ageNote; }
   r.procedure = suggestProcedure(r.diagnosis);
-  r.hadNationalId = /Document\s*I[dD]/.test(String(raw));
+  const joined = lines.join('\n');
+  const doc = joined.match(/Document\s*I[dD]\s*[:\-]?\s*(\d[\d ]{4,18}\d)/i);
+  if (doc) r.documentId = doc[1].replace(/\D/g, '');
+  const ty = joined.match(/\bType\s*[:\-]?\s*(insurance|cash)/i);
+  if (ty) r.payType = ty[1].toLowerCase();
   return r;
 }
 function setField(id, value) {
@@ -2639,6 +2664,8 @@ function fillFromText(raw) {
   }
   setField('patientName', r.name);
   setField('fileNumber', r.fileNumber);
+  setField('documentId', r.documentId);
+  setField('payType', r.payType);
   setField('phone', r.phone);
   if (r.age !== undefined) setField('age', r.age);
   setField('operationDate', r.iso);
@@ -2652,7 +2679,7 @@ function fillFromText(raw) {
     if (add) setField('notes', cur ? cur + '\n' + add : add);
   }
   const fields = [
-    [ar ? 'الاسم' : 'name', r.name], [ar ? 'رقم الملف' : 'file number', r.fileNumber], [ar ? 'الهاتف' : 'phone', r.phone],
+    [ar ? 'الاسم' : 'name', r.name], [ar ? 'رقم الملف' : 'file number', r.fileNumber], [ar ? 'رقم الوثيقة' : 'document ID', r.documentId], [ar ? 'النوع' : 'type', r.payType], [ar ? 'الهاتف' : 'phone', r.phone],
     [ar ? 'العمر' : 'age', r.age !== undefined ? 'x' : ''], [ar ? 'تاريخ العملية' : 'operation date', r.iso], [ar ? 'العملية' : 'operation', r.procedure]
   ];
   const filled = fields.filter(f => f[1] !== '' && f[1] !== undefined).map(f => f[0]);
@@ -2662,7 +2689,6 @@ function fillFromText(raw) {
   if (r.procedure) msg += ar ? ' تحقق من اختيار العملية.' : ' Check the operation choice.';
   if (r.ageNote) msg += ar ? ' العمر أقل من سنة (سُجّل 0).' : ' Age is under 1 year (saved as 0).';
   if (r.cards > 1) msg += ar ? ' وُجدت ' + r.cards + ' بطاقات؛ استُخدمت الأحدث' + (r.multipleEncounters ? ' (أرقام زيارة مختلفة، تحقق).' : '.') : ' ' + r.cards + ' cards found; the newest was used' + (r.multipleEncounters ? ' (different encounters, please check).' : '.');
-  if (r.hadNationalId) msg += ar ? ' تم تجاهل رقم الهوية.' : ' The national ID (Document Id) was ignored.';
   if (r.fileNumber && patients.some(p => String(p.fileNumber) === r.fileNumber)) msg += ar ? ' تنبيه: رقم الملف موجود مسبقًا.' : ' Warning: this file number already exists.';
   st.className = 'hint scanOk';
   st.textContent = msg;
@@ -2809,6 +2835,8 @@ $('patientForm').addEventListener('submit', async e => {
       id: existingId,
       name: $('patientName').value.trim(),
       fileNumber,
+      documentId: $('documentId').value.replace(/\D/g, ''),
+      payType: $('payType').value,
       phone,
       procedure: $('procedure').value,
       operationDate,
