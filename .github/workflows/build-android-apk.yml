@@ -41,6 +41,15 @@ jobs:
           mkdir -p www
           cp index.html sw.js manifest.webmanifest icon-192.png icon-512.png www/
 
+      - name: Bundle offline text reader (OCR) files
+        continue-on-error: true
+        run: |
+          mkdir -p www/ocr/core www/ocr/lang
+          cp node_modules/tesseract.js/dist/tesseract.min.js node_modules/tesseract.js/dist/worker.min.js www/ocr/
+          cp node_modules/tesseract.js-core/tesseract-core*lstm.wasm.js www/ocr/core/
+          cp node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz www/ocr/lang/
+          ls -la www/ocr www/ocr/core www/ocr/lang
+
       - name: Add and sync Android platform
         run: |
           npx cap add android
