@@ -44,10 +44,12 @@ jobs:
       - name: Bundle offline text reader (OCR) files
         continue-on-error: true
         run: |
+          set -e
           mkdir -p www/ocr/core www/ocr/lang
           cp node_modules/tesseract.js/dist/tesseract.min.js node_modules/tesseract.js/dist/worker.min.js www/ocr/
           cp node_modules/tesseract.js-core/tesseract-core*lstm.wasm.js www/ocr/core/
-          cp node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz www/ocr/lang/
+          curl -fL --retry 3 -o www/ocr/lang/eng.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata
+          test -s www/ocr/lang/eng.traineddata
           ls -la www/ocr www/ocr/core www/ocr/lang
 
       - name: Add and sync Android platform
