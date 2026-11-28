@@ -2675,10 +2675,31 @@ function loadScriptOnce(src) {
     document.head.appendChild(el);
   });
 }
+// Which bundled OCR files are really inside this APK? (a missing file otherwise just hangs at 0%)
+async function checkOcrAssets() {
+  const url = f => new URL(f, location.href).href;
+  const exists = async f => {
+    try {
+      const r = await fetch(url(f));
+      const ct = r.headers.get('content-type') || '';
+      try { r.body && r.body.cancel(); } catch (_) {}
+      return r.ok && !/text\/html/.test(ct);
+    } catch (_) { return false; }
+  };
+  const bad = [];
+  for (const f of ['ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/lang/eng.traineddata']) if (!(await exists(f))) bad.push(f);
+  const core = (await exists('ocr/core/tesseract-core-simd-lstm.wasm.js')) || (await exists('ocr/core/tesseract-core-lstm.wasm.js'));
+  if (!core) bad.push('ocr/core/tesseract-core-*lstm.wasm.js');
+  return bad;
+}
 let ocrWorker = null;
 async function getOcrWorker(setProgress) {
   if (ocrWorker) return ocrWorker;
   const native = isNativeApp();
+  if (native) {
+    const bad = await checkOcrAssets();
+    if (bad.length) throw new Error((appLanguage === 'ar' ? 'ملفات قارئ النص ناقصة في هذا التطبيق: ' : 'Text-reader files are missing in this app build: ') + bad.join(', '));
+  }
   if (!window.Tesseract) {
     await loadScriptOnce(native ? new URL('ocr/tesseract.min.js', location.href).href : 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
   }
@@ -2687,9 +2708,10 @@ async function getOcrWorker(setProgress) {
     workerPath: new URL('ocr/worker.min.js', location.href).href,
     corePath: new URL('ocr/core/', location.href).href,
     langPath: new URL('ocr/lang/', location.href).href,
-    workerBlobURL: false, gzip: true, logger
+    workerBlobURL: false, gzip: false, logger
   } : { logger };
-  ocrWorker = await window.Tesseract.createWorker('eng', 1, opts);
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error(appLanguage === 'ar' ? 'انتهت مهلة تحميل قارئ النص.' : 'The text reader took too long to start.')), 90000));
+  ocrWorker = await Promise.race([window.Tesseract.createWorker('eng', 1, opts), timeout]);
   return ocrWorker;
 }
 async function photoToCanvas(file) {
