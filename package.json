@@ -1,6 +1,6 @@
 {
   "name": "alfereh-ent-followup",
-  "version": "12.2.0",
+  "version": "12.3.0",
   "description": "Al Fereh Hospital - ENT Postoperative Follow-up (V12)",
   "private": true,
   "dependencies": {
@@ -15,5 +15,9 @@
   "devDependencies": {
     "@capacitor/cli": "^6.1.2",
     "typescript": "^5.4.5"
+  },
+  "optionalDependencies": {
+    "tesseract.js": "5.1.1",
+    "@tesseract.js-data/eng": "1.0.0"
   }
 }
