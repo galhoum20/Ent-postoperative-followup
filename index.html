@@ -655,7 +655,7 @@ const I18N = {
 
 let appLanguage = localStorage.getItem('entFollowupLanguage') || 'ar';
 function t(key) { return (I18N[appLanguage] && I18N[appLanguage][key]) || I18N.en[key] || key; }
-function procLabel(p) { return p.procedure === 'Other' && p.procedureOther ? p.procedureOther : procLabel(p); }
+function procLabel(p) { return p.procedure === 'Other' && p.procedureOther ? p.procedureOther : tProc(p.procedure); }
 function procEn(p) { return p.procedure === 'Other' && p.procedureOther ? p.procedureOther : p.procedure; }
 function tProc(proc) { return (I18N[appLanguage]?.procedures?.[proc]) || proc; }
 
