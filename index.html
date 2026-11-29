@@ -224,6 +224,12 @@ button.redBtn{background:#c62828;color:#fff;border:0;border-radius:10px;padding:
 .scanBox{border:1px dashed #10a2ae;border-radius:12px;padding:12px;margin-bottom:12px;background:#f3fafb;display:grid;gap:8px}
 .scanBox textarea{min-height:110px}
 .scanOk{color:#1b5e20}.scanWarn{color:#b26a00}
+.medItem{border:1px solid #d9e3e6;border-radius:10px;padding:10px;margin:8px 0;background:#fff}
+.medItem h4{margin:0 0 4px;color:var(--purple);font-size:.98rem}
+.medDose{font-weight:700}
+.medSub{color:#555;font-size:.88rem;margin-top:2px}
+.medWarn{background:#fff3e0;border:1px solid #ef6c00;border-radius:8px;padding:8px;margin-top:6px;color:#8a4500;font-size:.9rem}
+.medFoot{color:#666;font-size:.82rem;margin-top:8px}
 .successMsg{background:#e8f5e9;border:2px solid #2e7d32;color:#1b5e20;border-radius:12px;padding:16px;text-align:center;font-size:1.15rem;font-weight:800;margin:6px 0 10px}
 .missInfo{color:#c62828;font-size:.9rem;font-weight:600}
 .noteBox{background:#f4f7f8;border-radius:10px;padding:10px;color:#444;margin:6px 0 10px}
@@ -332,7 +338,9 @@ html.locked body > *:not(#lockScreen){visibility:hidden}
 <option value="Adenoidectomy">Adenoidectomy</option>
 <option value="Tonsillectomy">Tonsillectomy</option>
 <option value="Septoplasty + Turbinate Reduction">Septoplasty + Turbinate Reduction</option>
+<option value="Other">Other</option>
 </select></div>
+<div class="field" id="procedureOtherField" hidden><label for="procedureOther" data-i18n="procedureOtherLabel">Write the surgery</label><input id="procedureOther" type="text" maxlength="120" data-i18n-ph="procedureOtherPh" placeholder="Name of the surgery"></div>
 <div class="field"><label for="operationDate" data-i18n="opDateLabel">تاريخ العملية</label><input id="operationDate" type="date" required></div>
 </div>
 <div class="grid">
@@ -372,7 +380,8 @@ html.locked body > *:not(#lockScreen){visibility:hidden}
 <h2 data-i18n="historyTitle">سجل المرضى</h2>
 <div class="hint" style="margin:-8px 0 12px" data-i18n="historySubtitle">تصفح جميع المرضى، والتصفية حسب نوع العملية، والترتيب حسب تاريخ العملية. اختر سجل المريض للمراجعة أو التعديل.</div>
 <div class="history-tools">
- <div class="field"><label for="historyProcedure" data-i18n="filterOpLabel">تصفية حسب العملية</label><select id="historyProcedure"><option value="all">All operations</option><option>Adenotonsillectomy</option><option>Adenoidectomy</option><option>Tonsillectomy</option><option>Septoplasty + Turbinate Reduction</option></select></div>
+ <div class="field"><label for="historyProcedure" data-i18n="filterOpLabel">تصفية حسب العملية</label><select id="historyProcedure"><option value="all">All operations</option><option>Adenotonsillectomy</option><option>Adenoidectomy</option><option>Tonsillectomy</option><option>Septoplasty + Turbinate Reduction</option><option value="Other">Other</option>
+</select></div>
  <div class="field"><label for="historySort" data-i18n="sortDateLabel">الترتيب حسب تاريخ العملية</label><select id="historySort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
 </div>
 <div class="grid" style="align-items:end">
@@ -501,6 +510,7 @@ const I18N = {
     patientNameLabel: 'اسم المريض',
     fileNumberLabel: 'رقم ملف المستشفى (يدوي)',
     documentIdLabel: 'رقم الوثيقة / الهوية',
+    procedureOtherLabel: 'اكتب اسم العملية',
     payTypeLabel: 'النوع',
     payTypeNone: '— غير محدد —',
     payTypeInsurance: 'تأمين',
@@ -543,7 +553,8 @@ const I18N = {
       'Adenotonsillectomy': 'استئصال اللوزتين واللحمية',
       'Adenoidectomy': 'استئصال اللحمية',
       'Tonsillectomy': 'استئصال اللوزتين',
-      'Septoplasty + Turbinate Reduction': 'تقويم الحاجز الأنفي وتصغير القرنيات'
+      'Septoplasty + Turbinate Reduction': 'تقويم الحاجز الأنفي وتصغير القرنيات',
+      'Other': 'أخرى'
     },
     sortOptions: {
       newest: 'الأحدث أولًا',
@@ -589,6 +600,7 @@ const I18N = {
     patientNameLabel: 'Patient name',
     fileNumberLabel: 'Hospital file number (manual)',
     documentIdLabel: 'Document ID',
+    procedureOtherLabel: 'Write the surgery',
     payTypeLabel: 'Type',
     payTypeNone: '— not set —',
     payTypeInsurance: 'Insurance',
@@ -631,7 +643,8 @@ const I18N = {
       'Adenotonsillectomy': 'Adenotonsillectomy',
       'Adenoidectomy': 'Adenoidectomy',
       'Tonsillectomy': 'Tonsillectomy',
-      'Septoplasty + Turbinate Reduction': 'Septoplasty + Turbinate Reduction'
+      'Septoplasty + Turbinate Reduction': 'Septoplasty + Turbinate Reduction',
+      'Other': 'Other'
     },
     sortOptions: {
       newest: 'Newest first',
@@ -642,6 +655,8 @@ const I18N = {
 
 let appLanguage = localStorage.getItem('entFollowupLanguage') || 'ar';
 function t(key) { return (I18N[appLanguage] && I18N[appLanguage][key]) || I18N.en[key] || key; }
+function procLabel(p) { return p.procedure === 'Other' && p.procedureOther ? p.procedureOther : procLabel(p); }
+function procEn(p) { return p.procedure === 'Other' && p.procedureOther ? p.procedureOther : p.procedure; }
 function tProc(proc) { return (I18N[appLanguage]?.procedures?.[proc]) || proc; }
 
 function applyLanguageStatic() {
@@ -754,6 +769,14 @@ $('fileNumber').addEventListener('input', e => {
 $('documentId').addEventListener('input', e => {
   e.target.value = e.target.value.replace(/\D/g, '');
 });
+function toggleOtherSurgery() {
+  const other = $('procedure').value === 'Other';
+  $('procedureOtherField').hidden = !other;
+  $('procedureOther').required = other;
+  if (!other) $('procedureOther').value = '';
+}
+$('procedure').addEventListener('change', toggleOtherSurgery);
+$('patientForm').addEventListener('reset', () => setTimeout(toggleOtherSurgery, 0));
 $('operationDate').addEventListener('change', renderPreview);
 $('procedure').addEventListener('change', renderPreview);
 
@@ -1967,11 +1990,11 @@ function whatsappUrl(p, day = null) {
   const selected = day ? all.filter(x => x.day === day) : all;
   if (appLanguage === 'ar') {
     const schedule = selected.map(x => `• اليوم ${x.day} بعد العملية: ${followupDateLabel(x)}`).join('\n');
-    const msg = `عزيزي/عزيزتي ${p.name}،\n\nمواعيد المتابعة بعد العملية (مستشفى الفريح):\nالعملية: ${tProc(p.procedure)}\nتاريخ العملية: ${pretty(p.operationDate)}\n\n${schedule}\n\nيرجى الحضور في المواعيد المحددة. شكرًا لكم.`;
+    const msg = `عزيزي/عزيزتي ${p.name}،\n\nمواعيد المتابعة بعد العملية (مستشفى الفريح):\nالعملية: ${procLabel(p)}\nتاريخ العملية: ${pretty(p.operationDate)}\n\n${schedule}\n\nيرجى الحضور في المواعيد المحددة. شكرًا لكم.`;
     return 'https://wa.me/' + p.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
   }
   const schedule = selected.map(x => `• Postoperative day ${x.day}: ${followupDateLabel(x)}`).join('\n');
-  const msg = `Dear ${p.name},\n\nYour postoperative follow-up schedule (Al Fereh Hospital):\nOperation: ${p.procedure}\nDate of surgery: ${pretty(p.operationDate)}\n\n${schedule}\n\nPlease attend as scheduled. Thank you.`;
+  const msg = `Dear ${p.name},\n\nYour postoperative follow-up schedule (Al Fereh Hospital):\nOperation: ${procEn(p)}\nDate of surgery: ${pretty(p.operationDate)}\n\n${schedule}\n\nPlease attend as scheduled. Thank you.`;
   return 'https://wa.me/' + p.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
 }
 
@@ -1991,7 +2014,7 @@ function render() {
 
   const matches = patients.map((p, i) => ({ p, i })).filter(({ p }) =>
     (procedureFilter === 'all' || p.procedure === procedureFilter) &&
-    [p.name, p.fileNumber, p.documentId, p.phone, p.procedure, p.operationDate, p.age, p.notes, p.complications].join(' ').toLowerCase().includes(query)
+    [p.name, p.fileNumber, p.documentId, p.phone, p.procedure, p.procedureOther, p.operationDate, p.age, p.notes, p.complications].join(' ').toLowerCase().includes(query)
   ).sort((a, b) => sortOrder === 'oldest'
     ? a.p.operationDate.localeCompare(b.p.operationDate)
     : b.p.operationDate.localeCompare(a.p.operationDate));
@@ -2010,7 +2033,7 @@ function render() {
       const ds = allFollowups(p);
       const fileLabel = p.fileNumber ? (appLanguage === 'ar' ? `رقم الملف: ${escapeHtml(p.fileNumber)} · ` : `File No: ${escapeHtml(p.fileNumber)} · `) : '';
       const ageLabel = p.age ? (appLanguage === 'ar' ? `${escapeHtml(String(p.age))} سنوات` : `${escapeHtml(String(p.age))} years`) : (appLanguage === 'ar' ? 'غير مدخل' : 'Not entered');
-      return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(p.name)}</strong><small>${fileLabel}${escapeHtml(tProc(p.procedure))} · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
+      return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(p.name)}</strong><small>${fileLabel}${escapeHtml(procLabel(p))} · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
       <div class="actions"><button class="secondary" onclick="openPatientPage(${i})">${appLanguage === 'ar' ? 'فتح السجل' : 'Open record'}</button></div><button type="button" class="penBtn cornerPen" onclick="editPatient(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
     }).join('');
   }
@@ -2057,7 +2080,7 @@ function renderDueList(elementId, targetDate, kind) {
       return `<div class="patient dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>`;
     }
     const head = handled ? `<div class="dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>` : `<strong>${nameHtml}</strong>`;
-    return `<div class="patient">${head}<small>${fileTxt}${escapeHtml(tProc(p.procedure))} · ${dayTxt} · ${escapeHtml(p.phone)}${friTxt}</small><div class="actions"><button class="secondary" onclick="sendDay(${i},${day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button><button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div>${kind === 'today' ? visitControlsHtml(p, i, day, 'd', targetDate) : ''}</div>`;
+    return `<div class="patient">${head}<small>${fileTxt}${escapeHtml(procLabel(p))} · ${dayTxt} · ${escapeHtml(p.phone)}${friTxt}</small><div class="actions"><button class="secondary" onclick="sendDay(${i},${day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button><button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div>${kind === 'today' ? visitControlsHtml(p, i, day, 'd', targetDate) : ''}</div>`;
   }).join('');
 }
 
@@ -2071,6 +2094,8 @@ window.editPatient = i => {
   $('payType').value = p.payType || '';
   $('phone').value = p.phone || '';
   $('procedure').value = p.procedure || 'Adenotonsillectomy';
+  toggleOtherSurgery();
+  $('procedureOther').value = p.procedureOther || '';
   $('operationDate').value = p.operationDate || '';
   $('age').value = p.age || '';
   $('notes').value = p.notes || '';
@@ -2095,7 +2120,7 @@ window.exportPatients = () => {
     const fs = allFollowups(p);
     const fvals = [];
     for (let n = 0; n < 4; n++) { fvals.push(fs[n]?.day || '', fs[n]?.date || ''); }
-    return [p.name, p.fileNumber || '', p.documentId || '', p.payType || '', p.age, p.phone, p.procedure, p.operationDate, ...fvals, p.notes, p.complications, (getImages(p).length ? 'Yes (' + getImages(p).length + ')' : 'No'), visitSummary(p)].map(q).join(',');
+    return [p.name, p.fileNumber || '', p.documentId || '', p.payType || '', p.age, p.phone, (p.procedure === 'Other' ? 'Other: ' + (p.procedureOther || '') : p.procedure), p.operationDate, ...fvals, p.notes, p.complications, (getImages(p).length ? 'Yes (' + getImages(p).length + ')' : 'No'), visitSummary(p)].map(q).join(',');
   });
   const csv = '\uFEFF' + [columns.map(q).join(','), ...rows].join('\r\n');
   saveOrShareFile('ENT_patient_followups_' + localToday() + '.csv', csv, 'text/csv;charset=utf-8;')
@@ -2414,6 +2439,127 @@ function visitSummary(p) {
   }).filter(Boolean).join('; ');
 }
 
+// ============================================================================
+// MEDICATION DOSE CALCULATOR - adenoidectomy / tonsillectomy / adenotonsillectomy only
+// Protocol as supplied by the doctor. A calculation aid: verify before prescribing.
+// ============================================================================
+const MED_PROCEDURES = ['Adenotonsillectomy', 'Adenoidectomy', 'Tonsillectomy'];
+let medOpen = false;
+const AMOX = {
+  amox457: { label: 'Amoxiclav 457 suspension (amoxicillin 400 mg + clavulanate 57 mg per 5 mL)', amoxPer5: 400 },
+  amox600: { label: 'Amoxiclav 600 suspension (amoxicillin 600 mg per 5 mL)', amoxPer5: 600 }
+};
+function parseWeight(v) {
+  const w = parseFloat(String(v || '').replace(',', '.'));
+  return isFinite(w) && w >= 2 && w <= 150 ? w : null;
+}
+function fmtMg(n) { return String(Math.round(n * 10) / 10); }
+function fmtMl(n) { return String(Math.round(n * 10) / 10); }
+function computeMeds(w, abx, analg) {
+  const out = { w, caution: w > 40 };
+  if (abx === 'cefdinir') {
+    const raw = 14 * w, daily = Math.min(raw, 600);
+    out.abx = { type: 'cefdinir', dailyMg: daily, capped: raw > 600, ml: daily / (250 / 5) };
+  } else {
+    const a = AMOX[abx] || AMOX.amox457;
+    const daily = 80 * w, per = daily / 2;
+    out.abx = { type: abx in AMOX ? abx : 'amox457', label: a.label, amoxPer5: a.amoxPer5, dailyMg: daily, perDoseMg: per, ml: per / (a.amoxPer5 / 5) };
+  }
+  const pred = 0.5 * w;                                   // 1 mg/kg/day divided BID
+  out.pred = { perDoseMg: pred, ml: pred / (15 / 5) };
+  if (analg === 'fevadol') {
+    const per = 10 * w;
+    out.analg = { type: 'fevadol', perDoseMg: per, ml: per / (160 / 5), dailyMg: per * 4 };
+  } else {
+    const safe = Math.min(10 * w, (30 * w) / 4);          // QID must not exceed 30 mg/kg/day -> 7.5 mg/kg/dose
+    out.analg = { type: 'ibuprofen', safeDoseMg: safe, safeMl: safe / (100 / 5), tidDoseMg: 10 * w, tidMl: (10 * w) / (100 / 5) };
+  }
+  const target = 1 * w;                                   // 2 mg/kg/day divided in 2 doses
+  const pieces = [];
+  let rem = target;
+  const n25 = Math.floor(rem / 25); if (n25) { pieces.push({ mg: 25, n: n25 }); rem -= n25 * 25; }
+  if (rem >= 12.5) { pieces.push({ mg: 12.5, n: 1 }); }
+  const given = pieces.reduce((t, p) => t + p.mg * p.n, 0);
+  out.diclo = { targetMg: target, pieces, given, belowMin: target < 12.5 };
+  return out;
+}
+function medResultHtml(w, abx, analg) {
+  const ar = appLanguage === 'ar';
+  if (w === null) return `<div class="hint">${ar ? 'أدخل وزن الطفل بالكيلوغرام (من 2 إلى 150).' : 'Enter the child\'s weight in kg (2 to 150).'}</div>`;
+  const r = computeMeds(w, abx, analg);
+  const item = (title, main, subs, warn) => `<div class="medItem"><h4>${title}</h4><div class="medDose">${main}</div>${(subs || []).map(x => `<div class="medSub">${x}</div>`).join('')}${warn ? `<div class="medWarn">⚠ ${warn}</div>` : ''}</div>`;
+  let html = '';
+  if (r.caution) html += `<div class="medWarn">⚠ ${ar ? 'الوزن أكثر من 40 كغ: هذه معادلات للأطفال حسب الوزن، راجع جرعة البالغين القصوى.' : 'Weight above 40 kg: these are weight-based children\'s formulas - check the adult maximum dose.'}</div>`;
+  // antibiotic
+  if (r.abx.type === 'cefdinir') {
+    html += item('Cefdinir 250 mg/5 mL', `${fmtMg(r.abx.dailyMg)} mg (≈ ${fmtMl(r.abx.ml)} mL) ${ar ? 'مرة واحدة يوميًا' : 'once daily'}`,
+      [ar ? '14 ملغ/كغ/يوم، بحد أقصى 600 ملغ/يوم' : '14 mg/kg/day, maximum 600 mg/day', ar ? 'المدة: غير محددة في البروتوكول' : 'Duration: not specified in the protocol'],
+      r.abx.capped ? (ar ? 'تم تحديد الجرعة عند 600 ملغ/يوم.' : 'Capped at 600 mg/day.') : '');
+  } else {
+    html += item(r.abx.label, `${fmtMg(r.abx.perDoseMg)} mg ${ar ? 'أموكسيسيلين لكل جرعة' : 'amoxicillin per dose'} (≈ ${fmtMl(r.abx.ml)} mL) ${ar ? 'مرتين يوميًا لمدة 7 أيام' : 'twice daily for 7 days'}`,
+      [`80 mg/kg/day = ${fmtMg(r.abx.dailyMg)} mg/day (${ar ? 'محسوبة على التركيز' : 'calculated with'} ${r.abx.amoxPer5} mg/5 mL)`]);
+  }
+  // prednisolone
+  html += item('Prednisolone 15 mg/5 mL syrup', `${fmtMg(r.pred.perDoseMg)} mg (≈ ${fmtMl(r.pred.ml)} mL) ${ar ? 'مرتين يوميًا لمدة 5 أيام' : 'twice daily for 5 days'}`,
+    [ar ? '1 ملغ/كغ/يوم مقسومة على جرعتين' : '1 mg/kg/day divided in 2 doses']);
+  // analgesic
+  if (r.analg.type === 'fevadol') {
+    html += item('Fevadol (paracetamol) 160 mg/5 mL syrup', `${fmtMg(r.analg.perDoseMg)} mg (≈ ${fmtMl(r.analg.ml)} mL) ${ar ? '4 مرات يوميًا لمدة 5 أيام' : '4 times daily (QID) for 5 days'}`,
+      [`10 mg/kg/dose = ${fmtMg(r.analg.dailyMg)} mg/day (40 mg/kg/day; ${ar ? 'الحد الأقصى' : 'maximum'} 60 mg/kg/day)`]);
+  } else {
+    html += item('Ibuprofen 100 mg/5 mL syrup', `${fmtMg(r.analg.safeDoseMg)} mg (≈ ${fmtMl(r.analg.safeMl)} mL) ${ar ? '4 مرات يوميًا لمدة 5 أيام' : '4 times daily (QID) for 5 days'}`,
+      [ar ? '7.5 ملغ/كغ/جرعة = 30 ملغ/كغ/يوم (الحد الأقصى)' : '7.5 mg/kg/dose = 30 mg/kg/day (your maximum)',
+       (ar ? 'بديل: 10 ملغ/كغ/جرعة = ' : 'Alternative: 10 mg/kg/dose = ') + `${fmtMg(r.analg.tidDoseMg)} mg (≈ ${fmtMl(r.analg.tidMl)} mL) ${ar ? 'حتى 3 مرات يوميًا' : 'up to 3 times daily'}`],
+      ar ? '10 ملغ/كغ × 4 مرات = 40 ملغ/كغ/يوم وهذا يتجاوز الحد الأقصى 30 ملغ/كغ/يوم، لذلك عُرضت الجرعة ضمن الحد.' : '10 mg/kg x 4 doses = 40 mg/kg/day, which is above the 30 mg/kg/day maximum, so the dose shown stays within the limit.');
+  }
+  // diclofenac suppository
+  const dName = 'Diclofenac suppository 25 mg / 12.5 mg';
+  if (r.diclo.belowMin) {
+    html += item(dName, ar ? 'الوزن منخفض لأصغر تحميلة (12.5 ملغ)' : 'Too light for the smallest suppository (12.5 mg)', [ar ? 'الهدف: 1 ملغ/كغ/جرعة' : 'Target: 1 mg/kg/dose'],
+      ar ? 'لا تُستخدم هذه التحميلة بدون تعديل الجرعة.' : 'Do not use without adjusting the dose.');
+  } else {
+    const txt = r.diclo.pieces.map(p => `${p.n} × ${p.mg} mg`).join(' + ');
+    html += item(dName, `${txt} ${ar ? 'للجرعة، حتى جرعتين يوميًا عند الحاجة إذا استمر الألم' : 'per dose, up to 2 doses a day, only if pain persists'}`,
+      [`2 mg/kg/day in 2 doses = ${fmtMg(r.diclo.targetMg)} mg/dose ${ar ? 'مطلوبة' : 'target'}; ${ar ? 'المعطاة' : 'given'} ${fmtMg(r.diclo.given)} mg (${fmtMg(r.diclo.given / w)} mg/kg/${ar ? 'جرعة' : 'dose'})`]);
+  }
+  html += item('Xylometazoline nasal drops (children)', ar ? '3 مرات يوميًا لمدة 5 أيام' : '3 times daily for 5 days', []);
+  html += item('Hypertonic nasal spray', ar ? '3 مرات يوميًا لمدة 14 يومًا' : '3 times daily for 14 days', []);
+  html += `<div class="medFoot">${ar ? 'أداة مساعدة للحساب حسب البروتوكول. تحقق من الجرعات والتراكيز والوزن قبل الوصف.' : 'Calculation aid based on your protocol. Verify doses, concentrations and weight before prescribing.'}</div>`;
+  return html;
+}
+function medCardHtml(p, i) {
+  if (!MED_PROCEDURES.includes(p.procedure)) return '';
+  const ar = appLanguage === 'ar';
+  const plan = p.medPlan || {};
+  const abx = plan.abx || 'amox457', analg = plan.analg || 'ibuprofen';
+  const sel = (v, cur) => v === cur ? 'selected' : '';
+  return `<details class="ppCard" id="medCard" ${medOpen ? 'open' : ''} ontoggle="medOpen = this.open">
+    <summary class="tabBar"><span>💊 ${ar ? 'حساب جرعات الأدوية' : 'Medication doses'}</span></summary>
+    <div class="field"><label for="medWeight">${ar ? 'وزن الطفل (كغ)' : 'Child weight (kg)'}</label>
+      <input id="medWeight" type="number" inputmode="decimal" step="0.1" min="2" max="150" value="${escapeHtml(plan.weight || '')}" oninput="updateMeds(${i}, false)" onchange="updateMeds(${i}, true)"></div>
+    <div class="field"><label for="medAbx">${ar ? 'المضاد الحيوي' : 'Antibiotic'}</label>
+      <select id="medAbx" onchange="updateMeds(${i}, true)">
+        <option value="amox457" ${sel('amox457', abx)}>Amoxiclav 457 (400/57 per 5 mL)</option>
+        <option value="amox600" ${sel('amox600', abx)}>Amoxiclav 600 (600 per 5 mL)</option>
+        <option value="cefdinir" ${sel('cefdinir', abx)}>Cefdinir 250 mg/5 mL</option></select></div>
+    <div class="field"><label for="medAnalg">${ar ? 'مسكن الألم' : 'Pain medicine'}</label>
+      <select id="medAnalg" onchange="updateMeds(${i}, true)">
+        <option value="ibuprofen" ${sel('ibuprofen', analg)}>Ibuprofen 100 mg/5 mL</option>
+        <option value="fevadol" ${sel('fevadol', analg)}>Fevadol 160 mg/5 mL</option></select></div>
+    <div id="medResult">${medResultHtml(parseWeight(plan.weight), abx, analg)}</div>
+  </details>`;
+}
+window.updateMeds = (i, persist) => {
+  const p = patients[i];
+  if (!p || !$('medWeight')) return;
+  const wRaw = $('medWeight').value, abx = $('medAbx').value, analg = $('medAnalg').value;
+  $('medResult').innerHTML = medResultHtml(parseWeight(wRaw), abx, analg);
+  if (persist) {
+    patients[i] = Object.assign({}, p, { medPlan: { weight: String(wRaw).trim(), abx, analg }, updatedAt: new Date().toISOString() });
+    save(true).catch(() => {});
+  }
+};
+
 // ---- Separate patient record page ----
 function openPatientPage(i) {
   ppIdx = i;
@@ -2480,7 +2626,7 @@ function renderPatientPage() {
       ${row(ar ? 'النوع' : 'Type', p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '')}
       ${row(ar ? 'العمر' : 'Age', p.age ? p.age + (ar ? ' سنوات' : ' years') : '')}
       ${row('WhatsApp', p.phone)}
-      ${row(ar ? 'العملية' : 'Operation', tProc(p.procedure))}
+      ${row(ar ? 'العملية' : 'Operation', procLabel(p))}
       ${row(ar ? 'تاريخ العملية' : 'Operation date', pretty(p.operationDate))}
     </div>
     <div class="ppCard"><h3>${ar ? 'الزيارات السابقة (حضر / لم يحضر)' : 'Past visits (attended / missed)'}</h3>${histHtml}</div>
@@ -2489,6 +2635,7 @@ function renderPatientPage() {
       <button type="button" class="plusBtn" style="width:100%;margin-top:8px" onclick="toggleExtraForm()">＋ ${ar ? 'يحتاج زيارات إضافية' : 'Needs more visits'}</button>
       ${extraForm}
     </div>
+    ${medCardHtml(p, i)}
     ${p.notes || p.complications ? `<div class="ppCard"><h3>${ar ? 'الملاحظات والمضاعفات' : 'Notes & complications'}</h3>
       ${p.notes ? `<p style="margin:0 0 8px"><b>${ar ? 'الملاحظات:' : 'Notes:'}</b> ${escapeHtml(p.notes)}</p>` : ''}
       ${p.complications ? `<p style="margin:0"><b>${ar ? 'المضاعفات:' : 'Complications:'}</b> ${escapeHtml(p.complications)}</p>` : ''}</div>` : ''}
@@ -2541,7 +2688,7 @@ function renderUpcoming() {
     }
     const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
     html += `<div class="upRow ${overdue ? 'overdue' : ''}"><strong><span class="numBadge">${n + 1}</span>${escapeHtml(p.name)}</strong>
-      <small>${file}${escapeHtml(tProc(p.procedure))} · ${ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day}${overdue ? (ar ? ' · لم تُسجَّل الحالة' : ' · not recorded') : ''}</small>
+      <small>${file}${escapeHtml(procLabel(p))} · ${ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day}${overdue ? (ar ? ' · لم تُسجَّل الحالة' : ' · not recorded') : ''}</small>
       <div class="actions"><button class="secondary" onclick="openPatientFile(${i})">${ar ? 'فتح السجل' : 'Open record'}</button>
       <button class="secondary" onclick="sendDay(${i},${f.day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button></div></div>`;
   });
@@ -2839,6 +2986,7 @@ $('patientForm').addEventListener('submit', async e => {
       payType: $('payType').value,
       phone,
       procedure: $('procedure').value,
+      procedureOther: $('procedure').value === 'Other' ? $('procedureOther').value.trim() : '',
       operationDate,
       age: $('age').value,
       notes: $('notes').value.trim(),
