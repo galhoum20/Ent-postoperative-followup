@@ -2491,15 +2491,18 @@ function computeMeds(w, abx, analg) {
     out.abx = { type: 'cefdinir', dailyMg: daily, capped: raw > 600, ml: daily / (250 / 5) };
   } else {
     const a = AMOX[abx] || AMOX.amox457;
-    const daily = 80 * w, per = daily / 2;                   // 80 mg/kg/day divided BID
+    const daily = 45 * w, per = daily / 2;                   // 45 mg/kg/day divided BID
     out.abx = { type: abx in AMOX ? abx : 'amox457', label: a.label, rxName: a.rxName, amoxPer5: a.amoxPer5, dailyMg: daily, perDoseMg: per, ml: per / (a.amoxPer5 / 5) };
   }
-  const pred = 0.5 * w;                                       // 1 mg/kg/day divided BID
+  const pred = 0.35 * w;                                      // 0.7 mg/kg/day divided BID
   out.pred = { perDoseMg: pred, ml: pred / (15 / 5) };
-  const per = 10 * w;                                         // 10 mg/kg/dose, divided TID (30 mg/kg/day)
-  out.analg = analg === 'fevadol'
-    ? { type: 'fevadol', perDoseMg: per, ml: per / (160 / 5), dailyMg: per * 3 }
-    : { type: 'ibuprofen', perDoseMg: per, ml: per / (100 / 5), dailyMg: per * 3 };
+  if (analg === 'fevadol') {
+    const raw = 10 * w, per = Math.min(raw, 1625 / 3);        // 10 mg/kg/dose TID, maximum 1.625 g/day
+    out.analg = { type: 'fevadol', perDoseMg: per, ml: per / (160 / 5), dailyMg: per * 3, capped: raw > 1625 / 3 };
+  } else {
+    const per = 5 * w;                                         // 5 mg/kg/dose TID (maximum 30 mg/kg/day)
+    out.analg = { type: 'ibuprofen', perDoseMg: per, ml: per / (100 / 5), dailyMg: per * 3 };
+  }
   const target = 1 * w;                                       // 2 mg/kg/day divided in 2 doses
   const pieces = [];
   let rem = target;
@@ -2521,16 +2524,17 @@ function medResultHtml(w, abx, analg, cefDays) {
       r.abx.capped ? (ar ? 'تم تحديد الجرعة عند 600 ملغ/يوم.' : 'Capped at 600 mg/day.') : '');
   } else {
     html += item(r.abx.label, `${fmtMg(r.abx.perDoseMg)} mg ${ar ? 'أموكسيسيلين لكل جرعة' : 'amoxicillin per dose'} (≈ ${fmtMl(r.abx.ml)} mL) ${ar ? 'مرتين يوميًا لمدة 7 أيام' : 'twice daily for 7 days'}`,
-      [`80 mg/kg/day = ${fmtMg(r.abx.dailyMg)} mg/day (${ar ? 'محسوبة على التركيز' : 'calculated with'} ${r.abx.amoxPer5} mg/5 mL)`]);
+      [`45 mg/kg/day = ${fmtMg(r.abx.dailyMg)} mg/day (${ar ? 'محسوبة على التركيز' : 'calculated with'} ${r.abx.amoxPer5} mg/5 mL)`]);
   }
   html += item('Prednisolone 15 mg/5 mL syrup', `${fmtMg(r.pred.perDoseMg)} mg (≈ ${fmtMl(r.pred.ml)} mL) ${ar ? 'مرتين يوميًا لمدة 5 أيام' : 'twice daily for 5 days'}`,
-    [ar ? '1 ملغ/كغ/يوم مقسومة على جرعتين' : '1 mg/kg/day divided in 2 doses']);
+    [ar ? '0.7 ملغ/كغ/يوم مقسومة على جرعتين' : '0.7 mg/kg/day divided in 2 doses']);
   if (r.analg.type === 'fevadol') {
     html += item('Fevadol (paracetamol) 160 mg/5 mL syrup', `${fmtMg(r.analg.perDoseMg)} mg (≈ ${fmtMl(r.analg.ml)} mL) ${ar ? '3 مرات يوميًا لمدة 5 أيام' : 'three times daily for 5 days'}`,
-      [`10 mg/kg/dose x 3 = ${fmtMg(r.analg.dailyMg)} mg/day (30 mg/kg/day; ${ar ? 'الحد الأقصى' : 'maximum'} 60 mg/kg/day)`]);
+      [`10 mg/kg/dose x 3 = ${fmtMg(r.analg.dailyMg)} mg/day (${ar ? 'الحد الأقصى' : 'maximum'} 1.625 g/day)`],
+      r.analg.capped ? (ar ? 'تم تحديد الجرعة عند 1.625 غ/يوم.' : 'Capped at 1.625 g/day.') : '');
   } else {
     html += item('Ibuprofen 100 mg/5 mL syrup', `${fmtMg(r.analg.perDoseMg)} mg (≈ ${fmtMl(r.analg.ml)} mL) ${ar ? '3 مرات يوميًا لمدة 5 أيام' : 'three times daily for 5 days'}`,
-      [`10 mg/kg/dose x 3 = ${fmtMg(r.analg.dailyMg)} mg/day (30 mg/kg/day; ${ar ? 'الحد الأقصى' : 'maximum'} 30 mg/kg/day)`]);
+      [`5 mg/kg/dose x 3 = ${fmtMg(r.analg.dailyMg)} mg/day (15 mg/kg/day; ${ar ? 'الحد الأقصى' : 'maximum'} 30 mg/kg/day)`]);
   }
   const dName = 'Diclofenac suppository 25 mg / 12.5 mg';
   if (r.diclo.belowMin) {
