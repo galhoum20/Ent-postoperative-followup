@@ -2484,24 +2484,30 @@ function parseWeight(v) {
 }
 function fmtMg(n) { return String(Math.round(n * 10) / 10); }
 function fmtMl(n) { return String(Math.round(n * 10) / 10); }
+// Easier for patients: nearest 0.5 mL (2.2 -> 2, 2.3 -> 2.5, 2.7 -> 2.5, 3.9 -> 4); never above a stated maximum
+function roundMl(ml, maxMl) {
+  let r = Math.round(ml * 2) / 2;
+  if (maxMl !== undefined && r > maxMl + 1e-9) r = Math.floor(maxMl * 2) / 2;
+  return Math.max(0.5, r);
+}
 function computeMeds(w, abx, analg) {
   const out = { w, caution: w > 40 };
   if (abx === 'cefdinir') {
     const raw = 14 * w, daily = Math.min(raw, 600);          // 14 mg/kg/day once daily, max 600 mg/day
-    out.abx = { type: 'cefdinir', dailyMg: daily, capped: raw > 600, ml: daily / (250 / 5) };
+    out.abx = { type: 'cefdinir', dailyMg: daily, capped: raw > 600, ml: daily / (250 / 5), rxMl: roundMl(daily / (250 / 5), 600 / (250 / 5)), mgPerMl: 50 };
   } else {
     const a = AMOX[abx] || AMOX.amox457;
     const daily = 45 * w, per = daily / 2;                   // 45 mg/kg/day divided BID
-    out.abx = { type: abx in AMOX ? abx : 'amox457', label: a.label, rxName: a.rxName, amoxPer5: a.amoxPer5, dailyMg: daily, perDoseMg: per, ml: per / (a.amoxPer5 / 5) };
+    out.abx = { type: abx in AMOX ? abx : 'amox457', label: a.label, rxName: a.rxName, amoxPer5: a.amoxPer5, dailyMg: daily, perDoseMg: per, ml: per / (a.amoxPer5 / 5), rxMl: roundMl(per / (a.amoxPer5 / 5)), mgPerMl: a.amoxPer5 / 5 };
   }
   const pred = 0.35 * w;                                      // 0.7 mg/kg/day divided BID
-  out.pred = { perDoseMg: pred, ml: pred / (15 / 5) };
+  out.pred = { perDoseMg: pred, ml: pred / (15 / 5), rxMl: roundMl(pred / (15 / 5)), mgPerMl: 3 };
   if (analg === 'fevadol') {
     const raw = 10 * w, per = Math.min(raw, 1625 / 3);        // 10 mg/kg/dose TID, maximum 1.625 g/day
-    out.analg = { type: 'fevadol', perDoseMg: per, ml: per / (160 / 5), dailyMg: per * 3, capped: raw > 1625 / 3 };
+    out.analg = { type: 'fevadol', perDoseMg: per, ml: per / (160 / 5), dailyMg: per * 3, capped: raw > 1625 / 3, rxMl: roundMl(per / (160 / 5), (1625 / 3) / (160 / 5)), mgPerMl: 32 };
   } else {
     const per = 5 * w;                                         // 5 mg/kg/dose TID (maximum 30 mg/kg/day)
-    out.analg = { type: 'ibuprofen', perDoseMg: per, ml: per / (100 / 5), dailyMg: per * 3 };
+    out.analg = { type: 'ibuprofen', perDoseMg: per, ml: per / (100 / 5), dailyMg: per * 3, rxMl: roundMl(per / (100 / 5), (10 * w) / (100 / 5)), mgPerMl: 20 };
   }
   const target = 1 * w;                                       // 2 mg/kg/day divided in 2 doses
   const pieces = [];
@@ -2547,6 +2553,9 @@ function medResultHtml(w, abx, analg, cefDays) {
   }
   html += item('Xylometazoline nasal drops (children)', ar ? '3 مرات يوميًا لمدة 5 أيام' : 'three times daily for 5 days', []);
   html += item('Hypertonic nasal spray', ar ? '3 مرات يوميًا لمدة 14 يومًا' : 'three times daily for 14 days', []);
+  const rd = [[r.abx.type === 'cefdinir' ? 'Cefdinir' : 'Amoxiclav', r.abx], ['Prednisolone', r.pred], [r.analg.type === 'fevadol' ? 'Fevadol' : 'Ibuprofen', r.analg]]
+    .map(([name, o]) => ({ name, o, d: Math.round((o.rxMl - o.ml) / o.ml * 100) }));
+  html += `<div class="medItem"><h4>${ar ? 'الحجم المكتوب للمريض (أقرب 0.5 مل)' : 'Volume on the prescription (nearest 0.5 mL)'}</h4>${rd.map(x => `<div class="medDose">${x.name}: ${fmtMl(x.o.ml)} → ${x.o.rxMl} mL <span class="medSub">(${fmtMg(x.o.rxMl * x.o.mgPerMl)} mg, ${x.d > 0 ? '+' : ''}${x.d}%)</span></div>`).join('')}${rd.some(x => Math.abs(x.d) > 10) ? `<div class="medWarn">⚠ ${ar ? 'التقريب غيّر إحدى الجرعات بأكثر من 10%؛ راجعها.' : 'Rounding changes a dose by more than 10% - please check.'}</div>` : ''}</div>`;
   html += `<div class="medFoot">${ar ? 'أداة مساعدة للحساب حسب البروتوكول. تحقق من الجرعات والتراكيز والوزن قبل الوصف.' : 'Calculation aid based on your protocol. Verify doses, concentrations and weight before prescribing.'}</div>`;
   return html;
 }
@@ -2562,14 +2571,14 @@ function rxLines(w, abx, analg, cefDays) {
   const F = { od: ar ? 'مرة واحدة يوميًا' : 'once daily', bid: ar ? 'مرتين يوميًا' : 'twice daily', tid: ar ? '3 مرات يوميًا' : 'three times daily' };
   const L = [];
   if (r.abx.type === 'cefdinir') {
-    L.push(`Cefdinir 250 mg/5 mL suspension — ${fmtMl(r.abx.ml)} mL ${F.od}${cefDays ? ' ' + daysTxt(cefDays, ar) : ''}`);
+    L.push(`Cefdinir 250 mg/5 mL suspension — ${r.abx.rxMl} mL ${F.od}${cefDays ? ' ' + daysTxt(cefDays, ar) : ''}`);
   } else {
-    L.push(`${r.abx.rxName} — ${fmtMl(r.abx.ml)} mL ${F.bid} ${daysTxt(7, ar)}`);
+    L.push(`${r.abx.rxName} — ${r.abx.rxMl} mL ${F.bid} ${daysTxt(7, ar)}`);
   }
-  L.push(`Prednisolone 15 mg/5 mL syrup — ${fmtMl(r.pred.ml)} mL ${F.bid} ${daysTxt(5, ar)}`);
+  L.push(`Prednisolone 15 mg/5 mL syrup — ${r.pred.rxMl} mL ${F.bid} ${daysTxt(5, ar)}`);
   L.push(r.analg.type === 'fevadol'
-    ? `Fevadol 160 mg/5 mL syrup — ${fmtMl(r.analg.ml)} mL ${F.tid} ${daysTxt(5, ar)}`
-    : `Ibuprofen 100 mg/5 mL syrup — ${fmtMl(r.analg.ml)} mL ${F.tid} ${daysTxt(5, ar)}`);
+    ? `Fevadol 160 mg/5 mL syrup — ${r.analg.rxMl} mL ${F.tid} ${daysTxt(5, ar)}`
+    : `Ibuprofen 100 mg/5 mL syrup — ${r.analg.rxMl} mL ${F.tid} ${daysTxt(5, ar)}`);
   if (!r.diclo.belowMin) {
     const sup = r.diclo.pieces.map(p => `${p.n} × ${p.mg} mg`).join(' + ');
     L.push(`Diclofenac suppository ${sup} — ${ar ? 'مرتين يوميًا عند الحاجة إذا استمر الألم' : 'twice daily as needed if pain persists'}`);
