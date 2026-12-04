@@ -246,6 +246,12 @@ button.redBtn{background:#c62828;color:#fff;border:0;border-radius:10px;padding:
 .medSub{color:#555;font-size:.88rem;margin-top:2px}
 .medWarn{background:#fff3e0;border:1px solid #ef6c00;border-radius:8px;padding:8px;margin-top:6px;color:#8a4500;font-size:.9rem}
 .medFoot{color:#666;font-size:.82rem;margin-top:8px}
+#preopModal{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#preopModal[hidden]{display:none!important}
+.preopBox{background:#fff;width:100%;max-width:660px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;display:grid;gap:10px}
+.preopBox h3{margin:0;color:var(--purple)}
+.preopBox textarea{min-height:300px;line-height:1.6;font-size:.98rem}
+.preopBox .langBtn.on{background:var(--purple);color:#fff}
 .successMsg{background:#e8f5e9;border:2px solid #2e7d32;color:#1b5e20;border-radius:12px;padding:16px;text-align:center;font-size:1.15rem;font-weight:800;margin:6px 0 10px}
 .missInfo{color:#c62828;font-size:.9rem;font-weight:600}
 .noteBox{background:#f4f7f8;border-radius:10px;padding:10px;color:#444;margin:6px 0 10px}
@@ -288,6 +294,14 @@ html.locked body > *:not(#lockScreen){visibility:hidden}
 </head>
 <body>
 <div id="imgViewer"><button type="button" id="imgViewerClose" aria-label="Close">✕</button><span id="imgViewerCount"></span><button type="button" id="imgViewerPrev" aria-label="Previous">‹</button><button type="button" id="imgViewerNext" aria-label="Next">›</button><img id="imgViewerImg" alt=""></div>
+<div id="preopModal" hidden>
+  <div class="preopBox">
+    <h3 id="preopTitle">WhatsApp: pre-operative instructions</h3>
+    <div class="actions"><button type="button" class="secondary langBtn" id="preopAr">العربية</button><button type="button" class="secondary langBtn" id="preopEn">English</button></div>
+    <textarea id="preopText" rows="14"></textarea>
+    <div class="actions"><button type="button" class="primary" id="preopSend">Send on WhatsApp</button><button type="button" class="secondary" id="preopSkip">Skip</button></div>
+  </div>
+</div>
 <div id="patientPage"><div class="ppHead"><button type="button" id="ppBack">‹ Back</button><h2 id="ppTitle"></h2><button type="button" id="ppEdit" class="penBtn" aria-label="Edit"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div><div class="ppBody" id="ppBody"></div></div>
 <div id="lockScreen">
   <div style="font-size:2.4rem">🔒</div>
@@ -2667,6 +2681,104 @@ window.sendPrescription = i => {
   window.open('https://wa.me/' + String(p.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
 };
 
+// ============================================================================
+// PRE-OPERATIVE WHATSAPP MESSAGE (offered after adding a new patient; also from the record page)
+// Edit the wording below (times, nasal drops, picture links). The doctor can also edit each message before sending.
+// ============================================================================
+const PREOP = { fastFrom: '1:00', arrive: '8:00', drops: 'Decozal' };
+// Instruction pictures hosted on the GitHub Pages site (put the files in the repo root, then list the file names here)
+const PREOP_PAGES_BASE = 'https://galhoum20.github.io/Ent-postoperative-followup/';
+const PREOP_IMAGE_FILES = [];
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const EN_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function toArDigits(str) { return String(str).replace(/\d/g, d => AR_DIGITS[d]); }
+function procForMessage(p, lang) {
+  if (p.procedure === 'Other') return p.procedureOther || '';
+  if (lang === 'ar') {
+    const AR_NAMES = { Adenoidectomy: 'استئصال اللحمية خلف الأنف', Adenotonsillectomy: 'استئصال اللوزتين واللحمية خلف الأنف' };
+    return AR_NAMES[p.procedure] || I18N.ar.procedures[p.procedure] || p.procedure;
+  }
+  return p.procedure;
+}
+function buildPreopMessage(p, lang) {
+  const [y, m, d] = String(p.operationDate).split('-').map(Number);
+  const diff = daysBetween(localToday(), p.operationDate);
+  const dm = String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0');
+  const wd = new Date(y, m - 1, d).getDay();
+  const links = PREOP_IMAGE_FILES.map(f => PREOP_PAGES_BASE + f);
+  if (lang === 'ar') {
+    const when = diff === 0 ? 'اليوم ' + toArDigits(dm) : diff === 1 ? 'يوم غدًا ' + toArDigits(dm) : 'يوم ' + AR_DAYS[wd] + ' ' + toArDigits(dm);
+    return [
+      `الأستاذ/الأستاذة ${p.name}`, '',
+      `نود تذكيركم بأن موعد العملية الخاصة بكم ${procForMessage(p, 'ar')} سيكون ${when} إن شاء الله.`, '',
+      'برجاء الالتزام بالتعليمات التالية:', '',
+      `1. الصيام: يبدأ الصيام من الساعة ${PREOP.fastFrom} صباحًا حتى موعد العملية، مع الامتناع التام عن الأكل والشرب خلال فترة الصيام.`, '',
+      `2. موعد الحضور: يرجى الحضور إلى المستشفى الساعة ${PREOP.arrive} صباحًا والتوجه إلى مكتب الاستقبال لتسجيل الحضور.`, '',
+      `3. نقط الأنف: يرجى إحضار نقط الأنف ${PREOP.drops} المناسبة للأطفال أو الكبار حسب عمر المريض.`, '',
+      '4. التعليمات الطبية: يرجى قراءة التعليمات المرفقة بعناية والالتزام بها، وفي حالة عدم وضوح أي من التعليمات، يرجى الاستفسار قبل موعد العملية.',
+      ...(links.length ? ['', 'التعليمات المرفقة:', ...links] : []), '',
+      'نتمنى لكم السلامة والشفاء العاجل.'
+    ].join('\n');
+  }
+  const when = diff === 0 ? 'for today, ' + dm + '/' + y : diff === 1 ? 'for tomorrow, ' + dm + '/' + y : 'on ' + EN_DAYS[wd] + ' ' + dm + '/' + y;
+  return [
+    `Dear Mr./Ms. ${p.name},`, '',
+    `This is a reminder that your surgery (${procForMessage(p, 'en')}) is scheduled ${when}, God willing.`, '',
+    'Please follow these instructions:', '',
+    `1. Fasting: Fasting starts at ${PREOP.fastFrom} AM until the time of surgery. Please do not eat or drink anything during the fasting period.`, '',
+    `2. Arrival time: Please come to the hospital at ${PREOP.arrive} AM and go to the reception desk to register your arrival.`, '',
+    `3. Nasal drops: Please bring ${PREOP.drops} nasal drops suitable for children or adults, according to the patient's age.`, '',
+    '4. Medical instructions: Please read the attached instructions carefully and follow them. If anything is unclear, please ask before the day of surgery.',
+    ...(links.length ? ['', 'Attached instructions:', ...links] : []), '',
+    'We wish you safety and a speedy recovery.'
+  ].join('\n');
+}
+let preopId = null, preopLang = 'ar';
+function setPreopText() {
+  const p = patients.find(x => x.id === preopId);
+  if (!p) return;
+  $('preopText').value = buildPreopMessage(p, preopLang);
+  $('preopText').dir = preopLang === 'ar' ? 'rtl' : 'ltr';
+  $('preopAr').classList.toggle('on', preopLang === 'ar');
+  $('preopEn').classList.toggle('on', preopLang === 'en');
+}
+window.openPreop = (i, lang) => {
+  const p = patients[i];
+  if (!p) return;
+  preopId = p.id;
+  preopLang = lang || (appLanguage === 'ar' ? 'ar' : 'en');
+  $('preopTitle').textContent = (appLanguage === 'ar' ? 'واتساب: تعليمات ما قبل العملية - ' : 'WhatsApp: pre-operative instructions - ') + p.name;
+  $('preopSend').textContent = appLanguage === 'ar' ? 'إرسال عبر واتساب' : 'Send on WhatsApp';
+  $('preopSkip').textContent = appLanguage === 'ar' ? 'تخطي' : 'Skip';
+  setPreopText();
+  $('preopModal').hidden = false;
+};
+function closePreop() { $('preopModal').hidden = true; preopId = null; }
+$('preopAr').addEventListener('click', () => { preopLang = 'ar'; setPreopText(); });
+$('preopEn').addEventListener('click', () => { preopLang = 'en'; setPreopText(); });
+$('preopSkip').addEventListener('click', closePreop);
+$('preopSend').addEventListener('click', async () => {
+  const idx = patients.findIndex(x => x.id === preopId);
+  const p = patients[idx];
+  if (!p) { closePreop(); return; }
+  const digits = String(p.phone || '').replace(/\D/g, '');
+  if (!digits) { alert(appLanguage === 'ar' ? 'لا يوجد رقم واتساب لهذا المريض.' : 'This patient has no WhatsApp number.'); return; }
+  window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent($('preopText').value), '_blank', 'noopener');
+  const now = new Date().toISOString();
+  patients[idx] = Object.assign({}, p, { preopSentAt: now, updatedAt: now });
+  try { await save(true); } catch (_) {}
+  closePreop();
+  renderDashboard();
+  if (ppIdx !== null) renderPatientPage();
+});
+// offered right after a NEW patient is saved (only when the surgery date is today or later)
+function offerPreopAfterAdd(id) {
+  const i = patients.findIndex(x => x.id === id);
+  if (i < 0) return;
+  if (patients[i].operationDate >= localToday()) openPreop(i);
+}
+
 // ---- Separate patient record page ----
 function openPatientPage(i) {
   ppIdx = i;
@@ -2735,6 +2847,7 @@ function renderPatientPage() {
       ${row('WhatsApp', p.phone)}
       ${row(ar ? 'العملية' : 'Operation', procLabel(p))}
       ${row(ar ? 'تاريخ العملية' : 'Operation date', pretty(p.operationDate))}
+      ${row(ar ? 'رسالة ما قبل العملية' : 'Pre-op message sent', p.preopSentAt ? fmtDT(p.preopSentAt) : '')}
     </div>
     <div class="ppCard"><h3>${ar ? 'الزيارات السابقة (حضر / لم يحضر)' : 'Past visits (attended / missed)'}</h3>${histHtml}</div>
     <div class="ppCard"><h3>${ar ? 'الزيارات القادمة' : 'Upcoming visits'}</h3>
@@ -2749,6 +2862,7 @@ function renderPatientPage() {
       ${p.complications ? `<p style="margin:0"><b>${ar ? 'المضاعفات:' : 'Complications:'}</b> ${escapeHtml(p.complications)}</p>` : ''}</div>` : ''}
     ${imgs.length ? `<div class="ppCard"><h3>${ar ? 'الصور' : 'Images'} (${imgs.length})</h3><div class="thumbGrid">${imgs.map(src => `<img class="ctThumb" src="${src}" alt="">`).join('')}</div></div>` : ''}
     <div class="actions">
+      <button type="button" class="secondary" onclick="openPreop(${i})">${ar ? 'واتساب: تعليمات ما قبل العملية' : 'WhatsApp: pre-op instructions'}</button>
       <button type="button" class="secondary" onclick="sendAll(${i})">${ar ? 'واتساب - كل المواعيد' : 'WhatsApp all dates'}</button>
       <button type="button" class="remove" onclick="removePatient(${i})">${ar ? 'حذف المريض' : 'Delete patient'}</button>
     </div>`;
@@ -2761,7 +2875,8 @@ document.addEventListener('click', e => {
   const App = window.Capacitor?.Plugins?.App;
   if (!App || !App.addListener) return;
   App.addListener('backButton', () => {
-    if ($('imgViewer').classList.contains('open')) closeImageViewer();
+    if (!$('preopModal').hidden) closePreop();
+    else if ($('imgViewer').classList.contains('open')) closeImageViewer();
     else if (ppIdx !== null) closePatientPage();
     else if (App.minimizeApp) App.minimizeApp();
     else if (App.exitApp) App.exitApp();
@@ -3121,6 +3236,7 @@ $('patientForm').addEventListener('submit', async e => {
         throw new Error(appLanguage === 'ar' ? 'مساحة تخزين الجهاز ممتلئة. استخدم صورة أصغر أو احذف الصورة ثم حاول مرة أخرى.' : 'Device storage is full. Use a smaller image or remove the image, then try again.');
       }
     }
+    const wasNew = editingIndex === null;
     editingIndex = null;
     render();
     $('patientForm').reset();
@@ -3130,6 +3246,7 @@ $('patientForm').addEventListener('submit', async e => {
     submitButton.textContent = t('savePatientBtn');
     $('operationDate').value = localToday();
     renderPreview();
+    if (wasNew) offerPreopAfterAdd(patient.id);
   } catch (err) {
     alert(err.message || (appLanguage === 'ar' ? 'تعذر حفظ بيانات المريض.' : 'Could not save this patient.'));
   } finally {
