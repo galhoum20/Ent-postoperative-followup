@@ -304,6 +304,11 @@ html.mode-opd #homeSection,html.mode-opd #postopSection{display:none!important}
 html.mode-postop #homeSection,html.mode-postop #opdSection{display:none!important}
 details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 .opdDx{display:block;margin-top:4px;font-size:.84rem;color:var(--text)}
+.dxPick{margin-bottom:8px;background:var(--teal-light);color:var(--teal-dark);font-weight:650}
+.dxChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dxChips:empty{display:none}
+.dxChip{display:inline-flex;align-items:center;gap:6px;background:var(--purple-light);color:var(--purple);border:1px solid #e3cde5;border-radius:999px;padding:6px 12px;font-size:.84rem;font-weight:600}
+.dxChip .x{color:#a12626;font-weight:800;padding:0 2px}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -401,7 +406,11 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 <div class="field"><label for="opdVisitDate" data-i18n="opdVisitDateLabel">تاريخ الزيارة</label><input id="opdVisitDate" type="date" required></div>
 </div>
 <div class="field"><label for="opdComplaint" data-i18n="opdComplaintLabel">الشكوى</label><textarea id="opdComplaint" rows="3" data-i18n-ph="opdComplaintPh" placeholder="شكوى المريض..."></textarea></div>
-<div class="field"><label for="opdDiagnosis" data-i18n="opdDiagnosisLabel">التشخيص</label><textarea id="opdDiagnosis" rows="3" data-i18n-ph="opdDiagnosisPh" placeholder="التشخيص..."></textarea></div>
+<div class="field"><label for="opdDiagnosis" data-i18n="opdDiagnosisLabel">التشخيص</label>
+<select id="opdDxPick" class="dxPick"><option value="" data-i18n="opdDxPickPh">📋 اختر من التشخيصات المحفوظة</option></select>
+<textarea id="opdDiagnosis" rows="3" data-i18n-ph="opdDiagnosisPh" placeholder="التشخيص..."></textarea>
+<div id="opdDxChips" class="dxChips"></div>
+<div class="hint" data-i18n="opdDxHint">كل تشخيص تحفظه يُضاف تلقائيًا إلى القائمة لاستخدامه مع المرضى التاليين.</div></div>
 <div class="field"><label for="opdNotes" data-i18n="notesLabel">ملاحظات إكلينيكية</label><textarea id="opdNotes" rows="2" data-i18n-ph="notesPh" placeholder="أدخل الملاحظات الإكلينيكية..."></textarea></div>
 <button class="primary" type="submit" id="opdSubmitBtn" data-i18n="savePatientBtn">حفظ بيانات المريض</button>
 </form>
@@ -586,7 +595,7 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V13.2 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V13.3 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -698,6 +707,8 @@ const I18N = {
     opdComplaintPh: 'شكوى المريض...',
     opdDiagnosisLabel: 'التشخيص',
     opdDiagnosisPh: 'التشخيص...',
+    opdDxPickPh: '📋 اختر من التشخيصات المحفوظة',
+    opdDxHint: 'كل تشخيص تحفظه يُضاف تلقائيًا إلى القائمة لاستخدامه مع المرضى التاليين. اضغط ✕ لإزالة تشخيص من القائمة.',
     opdListTitle: 'مرضى العيادة الخارجية',
     opdSearchPh: 'الاسم أو رقم الملف أو الهاتف أو التشخيص...',
     procedures: {
@@ -818,6 +829,8 @@ const I18N = {
     opdComplaintPh: "Patient's complaint...",
     opdDiagnosisLabel: 'Diagnosis',
     opdDiagnosisPh: 'Diagnosis...',
+    opdDxPickPh: '📋 Choose from saved diagnoses',
+    opdDxHint: 'Every diagnosis you save is added to the list for the next patients. Tap ✕ to remove a diagnosis from the list.',
     opdListTitle: 'OPD patients',
     opdSearchPh: 'Name, file number, phone, diagnosis...',
     procedures: {
@@ -3487,6 +3500,7 @@ function resetOpdForm() {
   $('opdVisitDate').value = localToday();
   $('opdSubmitBtn').textContent = t('savePatientBtn');
   $('opdScanStatus').textContent = '';
+  renderDxPicker();
 }
 
 function opdDate(iso, lang) {
@@ -3531,6 +3545,7 @@ window.openOpdMessage = (i, lang) => {
 };
 
 function renderOpdList() {
+  renderDxPicker();
   const root = $('opdList');
   if (!root) return;
   const ar = appLanguage === 'ar';
@@ -3601,6 +3616,7 @@ window.editOpd = i => {
   $('opdComplaint').value = p.complaint || '';
   $('opdDiagnosis').value = p.diagnosis || '';
   $('opdNotes').value = p.notes || '';
+  renderDxPicker();
   $('opdSubmitBtn').textContent = t('opdUpdateBtn');
   $('opdAddTab').open = true;
   $('opdForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3633,6 +3649,9 @@ $('opdForm').addEventListener('submit', async e => {
     updatedAt: new Date().toISOString()
   };
   const old = idx >= 0 ? patients[idx] : null;
+  const hid = getDxHidden(), before = hid.size;
+  rec.diagnosis.split('\n').forEach(d => hid.delete(dxKey(d)));
+  if (hid.size !== before) localStorage.setItem(DX_HIDDEN_KEY, JSON.stringify([...hid]));
   try {
     if (old) patients[idx] = { ...old, ...rec };
     else patients.unshift(rec);
@@ -3664,6 +3683,61 @@ window.exportOpd = () => {
   saveOrShareFile('ENT_OPD_patients_' + localToday() + '.csv', csv, 'text/csv;charset=utf-8;')
     .catch(err => alert('Export failed: ' + (err.message || err)));
 };
+
+
+// ---- OPD saved diagnoses list (built from every saved OPD diagnosis; synced with the records) ----
+const DX_HIDDEN_KEY = 'entOpdDxHidden';
+function dxKey(d) { return String(d || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function getDxHidden() { try { return new Set(JSON.parse(localStorage.getItem(DX_HIDDEN_KEY) || '[]')); } catch (_) { return new Set(); } }
+function savedDiagnoses() {
+  const hidden = getDxHidden(), map = new Map();
+  patients.filter(isOpd).forEach(p => String(p.diagnosis || '').split(/\n|;|،/).map(x => x.trim()).filter(Boolean).forEach(d => {
+    const k = dxKey(d);
+    if (hidden.has(k)) return;
+    const e = map.get(k) || { text: d, n: 0 };
+    e.n++; map.set(k, e);
+  }));
+  return [...map.values()].sort((a, b) => b.n - a.n || a.text.localeCompare(b.text));
+}
+function currentDxLines() { return $('opdDiagnosis').value.split('\n').map(x => x.trim()).filter(Boolean); }
+function addDiagnosis(text) {
+  const lines = currentDxLines();
+  if (lines.some(l => dxKey(l) === dxKey(text))) return;
+  // if the last line is a half-typed word that matches, replace it; otherwise add a new line
+  const last = lines[lines.length - 1];
+  if (last && dxKey(text).startsWith(dxKey(last)) && dxKey(text) !== dxKey(last)) lines.pop();
+  lines.push(text);
+  $('opdDiagnosis').value = lines.join('\n');
+  renderDxPicker();
+}
+function renderDxPicker() {
+  const sel = $('opdDxPick'), chips = $('opdDxChips');
+  if (!sel || !chips) return;
+  const list = savedDiagnoses();
+  const have = new Set(currentDxLines().map(dxKey));
+  sel.innerHTML = `<option value="">${escapeHtml(t('opdDxPickPh'))}${list.length ? ' (' + list.length + ')' : ''}</option>` +
+    list.map((d, n) => `<option value="${n}">${escapeHtml(d.text)}</option>`).join('');
+  sel.hidden = !list.length;
+  const lines = currentDxLines();
+  const typed = dxKey(lines[lines.length - 1] || '');
+  const matches = list.filter(d => !have.has(dxKey(d.text)) && (!typed || dxKey(d.text).includes(typed))).slice(0, typed ? 8 : 6);
+  chips.innerHTML = matches.map(d => `<span class="dxChip"><span onclick="pickDx(${list.indexOf(d)})">＋ ${escapeHtml(d.text)}</span><span class="x" onclick="hideDx(${list.indexOf(d)})" aria-label="Remove">✕</span></span>`).join('');
+}
+window.pickDx = n => { const d = savedDiagnoses()[n]; if (d) addDiagnosis(d.text); };
+window.hideDx = n => {
+  const d = savedDiagnoses()[n];
+  if (!d) return;
+  if (!confirm((appLanguage === 'ar' ? 'إزالة هذا التشخيص من القائمة؟\n' : 'Remove this diagnosis from the list?\n') + d.text)) return;
+  const h = getDxHidden(); h.add(dxKey(d.text));
+  localStorage.setItem(DX_HIDDEN_KEY, JSON.stringify([...h]));
+  renderDxPicker();
+};
+$('opdDxPick').addEventListener('change', e => {
+  const d = savedDiagnoses()[Number(e.target.value)];
+  e.target.value = '';
+  if (d) addDiagnosis(d.text);
+});
+$('opdDiagnosis').addEventListener('input', renderDxPicker);
 
 // ---- OPD: fill from a photo or pasted hospital text (same reader as the postoperative form) ----
 function fillOpdFromText(raw) {
