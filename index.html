@@ -586,7 +586,7 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V13.1 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V13.2 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -2457,7 +2457,19 @@ function isAttended(p, day) {
   if (!v) return false;
   return v.attended !== undefined ? !!v.attended : !!v.status;   // legacy: a status meant "seen"
 }
-function isMissedV(p, day) { const v = (p.visits || {})[day]; return !!(v && v.missed && !isAttended(p, day)); }
+// Missed = marked "missed" by hand, OR the visit date has passed with nothing recorded (automatic).
+function isAutoMissed(p, day) {
+  if (isAttended(p, day)) return false;
+  const v = (p.visits || {})[day];
+  if (v && v.missed) return false;
+  const f = allFollowups(p).find(x => x.day === day);
+  return !!(f && f.date < localToday());
+}
+function isMissedV(p, day) {
+  const v = (p.visits || {})[day];
+  if (v && v.missed && !isAttended(p, day)) return true;
+  return isAutoMissed(p, day);
+}
 function fmtDT(iso) {
   try { return new Date(iso).toLocaleString(appLanguage === 'ar' ? 'ar' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
   catch (_) { return ''; }
@@ -2491,7 +2503,9 @@ function visitControlsHtml(p, i, day, ctx, date) {
   const st = v.status === 'still' ? 'still' : 'good';
   const att = isAttended(p, day);
   const sent = v.messageSentAt ? ` · ${ar ? 'أُرسلت رسالة واتساب للمريض' : 'WhatsApp sent to patient'} ${fmtDT(v.messageSentAt)}` : '';
-  const missedNote = v.missed ? `<div class="missInfo">⚠ ${ar ? 'لم يحضر في الموعد المحدد' : 'Missed the scheduled visit'}${v.missedAt ? ' · ' + fmtDT(v.missedAt) : ''}${sent}</div>` : '';
+  const auto = isAutoMissed(p, day);
+  const missedNote = v.missed ? `<div class="missInfo">⚠ ${ar ? 'لم يحضر في الموعد المحدد' : 'Missed the scheduled visit'}${v.missedAt ? ' · ' + fmtDT(v.missedAt) : ''}${sent}</div>`
+    : auto ? `<div class="missInfo">⚠ ${ar ? 'تجاوز موعد الزيارة ولم يُسجَّل حضوره' : 'Visit date passed and no attendance was recorded'}</div>` : '';
 
   if (att && !visitEdit.has(key)) {        // LOCKED: read-only, only Edit can change it
     const when = v.actualDate && v.actualDate !== date ? ` · ${ar ? 'حضر بتاريخ' : 'came on'} ${pretty(v.actualDate)}` : '';
@@ -2508,13 +2522,13 @@ function visitControlsHtml(p, i, day, ctx, date) {
       <div class="actions"><button type="button" class="primary" onclick="saveVisitEdit(${args})">${ar ? 'حفظ' : 'Save'}</button>
       <button type="button" class="secondary" onclick="cancelVisitEdit('${key}')">${ar ? 'إلغاء' : 'Cancel'}</button></div></div>`;
   }
-  if (v.missed) {                          // MISSED (explicit, red)
+  if (v.missed || auto) {                  // MISSED (marked by hand, or date passed with nothing recorded)
     return `<div class="visitCtl"><div class="missBadge">✗ ${ar ? 'لم يحضر للمتابعة' : 'Missed follow-up'}</div>${missedNote}
       ${v.comment ? `<div class="vComment">💬 ${escapeHtml(v.comment)}</div>` : ''}
       <div class="actions">
         <button type="button" class="redBtn" onclick="sendMissedReminder(${i},${day})">${ar ? 'واتساب: إبلاغ المريض بالتغيّب' : 'WhatsApp: tell patient he missed'}</button>
         <button type="button" class="secondary" onclick="visitOtherDay('${key}')">＋ ${ar ? 'حضر لاحقًا' : 'Came later'}</button>
-        <button type="button" class="secondary" onclick="undoMissed(${args})">${ar ? 'تراجع' : 'Undo'}</button>
+        ${v.missed ? `<button type="button" class="secondary" onclick="undoMissed(${args})">${ar ? 'تراجع' : 'Undo'}</button>` : ''}
       </div>
       ${visitOther.has(key) ? `<div class="otherRow">
         <label class="hint" for="vd_${key}">${ar ? 'تاريخ الزيارة الجديد' : 'New visit date'}</label>
