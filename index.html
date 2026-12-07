@@ -467,6 +467,13 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 </form>
 </details>
 
+<!-- Missed follow-ups (red; shown only when a patient missed a visit) -->
+<details id="missedTab" class="card hidden">
+<summary class="tabBar"><span data-i18n="missedTitle">مرضى لم يحضروا لموعد المتابعة</span></summary>
+<div class="hint" style="margin:0 0 10px" data-i18n="missedSubtitle"></div>
+<div id="missedDashboard"></div>
+</details>
+
 <!-- Today's Follow-ups -->
 <section class="card card-accent-teal">
 <h2 data-i18n="todayTitle">متابعات اليوم</h2>
@@ -579,7 +586,7 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V13 (OPD) • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V13.1 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -645,6 +652,7 @@ const I18N = {
     doctorLead: 'عمليات',
     doctorName: 'د. عبد الرحمن جلهوم',
     missedTitle: 'مرضى لم يحضروا لموعد المتابعة',
+    missedSubtitle: 'يختفي المريض من هنا تلقائيًا عند تسجيل حضوره.',
     doctorTitle: 'أخصائي أول الأنف والأذن',
     upcomingSubtitle: 'جميع زيارات المتابعة المتبقية لكل المرضى، مرتبة حسب التاريخ.',
     savePatientBtn: 'حفظ بيانات المريض',
@@ -764,6 +772,7 @@ const I18N = {
     doctorLead: 'Surgery by',
     doctorName: 'Dr. Abdelrahman Galhoum',
     missedTitle: 'Patients who missed follow-up',
+    missedSubtitle: 'A patient leaves this list automatically once you record that he attended.',
     doctorTitle: 'ENT Specialist',
     upcomingSubtitle: 'Every remaining follow-up visit across all patients, sorted by date.',
     savePatientBtn: 'Save patient',
@@ -2228,6 +2237,30 @@ function renderDashboard() {
   renderDueList('todayDashboard', todayStr, 'today');
   renderDueList('tomorrowDashboard', tomorrowStr, 'tomorrow');
   renderUpcoming();
+  renderMissed();
+}
+
+// Red card: every visit marked "missed" that has not been followed by attendance.
+function renderMissed() {
+  const tab = $('missedTab'), root = $('missedDashboard');
+  if (!tab || !root) return;
+  const ar = appLanguage === 'ar';
+  const rows = [];
+  patients.forEach((p, i) => allFollowups(p).forEach(f => { if (isMissedV(p, f.day)) rows.push({ p, i, f }); }));
+  rows.sort((a, b) => b.f.date.localeCompare(a.f.date));
+  tab.classList.toggle('hidden', !rows.length);
+  tab.classList.toggle('has', rows.length > 0);
+  const h = tab.querySelector('[data-i18n="missedTitle"]');
+  if (h) h.textContent = '⚠ ' + t('missedTitle') + ' (' + rows.length + ')';
+  if (!rows.length) { root.innerHTML = ''; return; }
+  root.innerHTML = rows.map(({ p, i, f }, n) => {
+    const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
+    const dayTxt = f.extra ? (ar ? 'زيارة إضافية · اليوم ' : 'Extra visit · Day ') + f.day : (ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day);
+    return `<div class="patient"><strong><span class="numBadge red">${n + 1}</span>${escapeHtml(p.name)}</strong>
+      <small>${file}${escapeHtml(procLabel(p))} · ${dayTxt} · ${pretty(f.date)} · ${escapeHtml(p.phone || '')}</small>
+      ${visitControlsHtml(p, i, f.day, 'm', f.date)}
+      <div class="actions"><button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div></div>`;
+  }).join('');
 }
 
 function renderDueList(elementId, targetDate, kind) {
