@@ -289,7 +289,24 @@ html.locked #lockScreen{display:flex}
 html.locked body > *:not(#lockScreen){visibility:hidden}
 #lockScreen button{background:#650568;color:#fff;border:0;border-radius:10px;padding:14px 22px;font-size:1rem;font-weight:650}
 #lockScreen .lockMsg{color:#b00020;min-height:1.2em}
+/* ---- V13: home chooser (OPD / Postoperative) ---- */
+.homeGrid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:4px}
+.homeBtn{display:flex;align-items:center;gap:14px;width:100%;padding:22px 18px;border-radius:18px;font-size:1.15rem;font-weight:750;color:#fff;text-align:start;box-shadow:0 4px 14px rgba(16,42,51,.12)}
+.homeBtn .hbIcon{font-size:2rem;line-height:1}
+.homeBtn small{display:block;font-size:.8rem;font-weight:500;opacity:.9;margin-top:4px}
+.homeBtn.opd{background:linear-gradient(135deg,#10A2AE,#0b7f89)}
+.homeBtn.postop{background:linear-gradient(135deg,#650568,#4c044f)}
+.modeBar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.modeBar button{background:#fff;color:var(--purple);border:1px solid var(--border);padding:8px 14px;font-size:.88rem}
+.modeBar b{color:var(--purple);font-size:1rem}
+html.mode-home #opdSection,html.mode-home #postopSection,html.mode-home #syncCard{display:none!important}
+html.mode-opd #homeSection,html.mode-opd #postopSection{display:none!important}
+html.mode-postop #homeSection,html.mode-postop #opdSection{display:none!important}
+details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
+.opdDx{display:block;margin-top:4px;font-size:.84rem;color:var(--text)}
+.sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
+<script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
 <script>try{var c=JSON.parse(localStorage.getItem('entFollowupV12LockConfig')||'{}');if(c.enabled){var d=(c.rememberDays===undefined?30:c.rememberDays);var ok=d>0&&c.unlockedAt&&(Date.now()-c.unlockedAt<d*864e5);if(!ok)document.documentElement.classList.add('locked')}}catch(e){}</script>
 </head>
 <body>
@@ -346,6 +363,63 @@ html.locked body > *:not(#lockScreen){visibility:hidden}
   </div>
 </section>
 
+<!-- V13: First page — choose OPD or Postoperative -->
+<section id="homeSection" class="card card-accent-purple">
+  <h2 data-i18n="homeTitle">اختر القسم</h2>
+  <div class="homeGrid">
+    <button type="button" class="homeBtn opd" onclick="setMode('opd')"><span class="hbIcon">🩺</span><span><span data-i18n="homeOpd">العيادة الخارجية (OPD)</span><small data-i18n="homeOpdSub">مرضى العيادة: الشكوى والتشخيص ورسالة الاطمئنان عبر واتساب</small></span></button>
+    <button type="button" class="homeBtn postop" onclick="setMode('postop')"><span class="hbIcon">🏥</span><span><span data-i18n="homePostop">متابعة ما بعد العمليات</span><small data-i18n="homePostopSub">العمليات ومواعيد المتابعة والتذكيرات</small></span></button>
+  </div>
+</section>
+
+<!-- V13: OPD (outpatient) section -->
+<div id="opdSection">
+<div class="modeBar"><button type="button" onclick="setMode('home')" data-i18n="homeBackBtn">‹ الرئيسية</button><b data-i18n="homeOpd">العيادة الخارجية (OPD)</b></div>
+<details id="opdAddTab" class="card card-accent-teal">
+<summary class="tabBar"><span data-i18n="opdNewTitle">إضافة مريض عيادة خارجية</span></summary>
+<form id="opdForm">
+<div class="scanBox">
+  <b data-i18n="scanTitleTxt">Fill from hospital screen / sticker</b>
+  <div class="actions">
+    <button type="button" class="secondary" id="opdScanPhotoBtn" data-i18n="scanPhotoTxt">📷 Scan from photo</button>
+    <button type="button" class="secondary" id="opdScanPasteBtn" data-i18n="scanPasteTxt">📋 Paste text</button>
+  </div>
+  <input id="opdScanInput" type="file" accept="image/*" hidden>
+  <div id="opdScanPaste" hidden>
+    <textarea id="opdScanText" rows="5" data-i18n-ph="scanTextPh" placeholder="Paste the text copied from the hospital system here (or edit what the scan read)"></textarea>
+    <button type="button" class="primary" id="opdScanFillBtn" data-i18n="scanFillTxt">Fill the form</button>
+  </div>
+  <div id="opdScanStatus" class="hint"></div>
+</div>
+<div class="grid">
+<div class="field"><label for="opdName" data-i18n="patientNameLabel">اسم المريض</label><input id="opdName" data-i18n-ph="patientNameLabel" placeholder="اسم المريض" required></div>
+<div class="field"><label for="opdFile" data-i18n="fileNumberLabel">رقم ملف المستشفى (يدوي)</label><input id="opdFile" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-i18n-ph="numbersOnlyPh" placeholder="أرقام فقط"></div>
+<div class="field"><label for="opdDoc" data-i18n="documentIdLabel">رقم الوثيقة / الهوية</label><input id="opdDoc" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-i18n-ph="numbersOnlyPh" placeholder="أرقام فقط"></div>
+<div class="field"><label for="opdPayType" data-i18n="payTypeLabel">النوع</label><select id="opdPayType"><option value="" data-i18n="payTypeNone">— غير محدد —</option><option value="insurance" data-i18n="payTypeInsurance">تأمين</option><option value="cash" data-i18n="payTypeCash">نقدي</option></select></div>
+<div class="field"><label for="opdPhone" data-i18n="phoneLabel">رقم الواتساب</label><input id="opdPhone" type="tel" inputmode="tel" placeholder="9665XXXXXXXX" required><div class="hint" data-i18n="phoneHint">أدخل رمز الدولة والأرقام فقط (بدون علامة +).</div></div>
+<div class="field"><label for="opdAge" data-i18n="ageLabel">عمر المريض (بالسنوات)</label><input id="opdAge" type="number" min="0" max="120" step="1" data-i18n-ph="agePh" placeholder="العمر"></div>
+<div class="field"><label for="opdVisitDate" data-i18n="opdVisitDateLabel">تاريخ الزيارة</label><input id="opdVisitDate" type="date" required></div>
+</div>
+<div class="field"><label for="opdComplaint" data-i18n="opdComplaintLabel">الشكوى</label><textarea id="opdComplaint" rows="3" data-i18n-ph="opdComplaintPh" placeholder="شكوى المريض..."></textarea></div>
+<div class="field"><label for="opdDiagnosis" data-i18n="opdDiagnosisLabel">التشخيص</label><textarea id="opdDiagnosis" rows="3" data-i18n-ph="opdDiagnosisPh" placeholder="التشخيص..."></textarea></div>
+<div class="field"><label for="opdNotes" data-i18n="notesLabel">ملاحظات إكلينيكية</label><textarea id="opdNotes" rows="2" data-i18n-ph="notesPh" placeholder="أدخل الملاحظات الإكلينيكية..."></textarea></div>
+<button class="primary" type="submit" id="opdSubmitBtn" data-i18n="savePatientBtn">حفظ بيانات المريض</button>
+</form>
+</details>
+
+<section class="card">
+<h2 data-i18n="opdListTitle">مرضى العيادة الخارجية</h2>
+<div class="grid" style="align-items:end">
+ <div class="field"><label for="opdSearch" data-i18n="searchLabel">البحث عن المرضى</label><input id="opdSearch" type="search" data-i18n-ph="opdSearchPh" placeholder="الاسم أو رقم الملف أو التشخيص..."></div>
+ <div class="field"><button type="button" class="secondary" style="width:100%" onclick="exportOpd()" data-i18n="exportCsvBtn">تصدير إلى Excel (CSV)</button></div>
+</div>
+<div id="opdCount" class="hint"></div>
+<div id="opdList"></div>
+</section>
+</div>
+
+<div id="postopSection">
+<div class="modeBar"><button type="button" onclick="setMode('home')" data-i18n="homeBackBtn">‹ الرئيسية</button><b data-i18n="homePostop">متابعة ما بعد العمليات</b></div>
 <!-- New / Edit Patient Form -->
 <details id="addPatientTab" class="card card-accent-teal">
 <summary class="tabBar"><span data-i18n="newPatientTitle">إضافة مريض / عملية جديدة</span></summary>
@@ -441,8 +515,10 @@ html.locked body > *:not(#lockScreen){visibility:hidden}
 <div class="hint" data-i18n="importantBody">يُعتبر يوم العملية هو اليوم صفر. تُحسب مواعيد المتابعة تلقائيًا، وإذا وافق الموعد يوم الجمعة يتم نقله إلى السبت. يمكنك تصفح سجل المرضى والتصفية والاطلاع على متابعات اليوم وتصدير CSV وإنشاء نسخ احتياطية مشفرة والمزامنة المشفرة عبر Google Drive. يفتح واتساب برسالة جاهزة لمراجعتها ثم إرسالها.</div>
 </section>
 
+</div><!-- /postopSection -->
+
 <!-- Google Drive Encrypted Sync & Daily 11 AM Reminder Card -->
-<section class="card card-accent-purple">
+<section id="syncCard" class="card card-accent-purple">
   <h2 data-i18n="syncCardTitle">مزامنة Google Drive المشفرة والتذكير اليومي (11:00 صباحًا)</h2>
   <div class="sync-bar">
     <div>
@@ -503,7 +579,7 @@ html.locked body > *:not(#lockScreen){visibility:hidden}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V12 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V13 (OPD) • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -589,6 +665,33 @@ const I18N = {
     backupHint: 'يتم تشفير النسخة الاحتياطية اليدوية بكلمة مرور تختارها عند إنشائها. احتفظ بكلمة المرور؛ ستحتاج إليها لاستعادة النسخة على هذا الجهاز أو جهاز آخر.',
     importantTitle: 'مهم',
     importantBody: 'يُعتبر يوم العملية هو اليوم صفر. تُحسب مواعيد المتابعة تلقائيًا، وإذا وافق الموعد يوم الجمعة يتم نقله إلى السبت. يمكنك تصفح سجل المرضى والتصفية والاطلاع على متابعات اليوم وتصدير CSV وإنشاء نسخ احتياطية مشفرة والمزامنة المشفرة عبر Google Drive. يفتح واتساب برسالة جاهزة لمراجعتها ثم إرسالها.',
+    homeTitle: 'اختر القسم',
+    homeOpd: 'العيادة الخارجية (OPD)',
+    homeOpdSub: 'مرضى العيادة: الشكوى والتشخيص ورسالة الاطمئنان عبر واتساب',
+    homePostop: 'متابعة ما بعد العمليات',
+    homePostopSub: 'العمليات ومواعيد المتابعة والتذكيرات',
+    homeBackBtn: 'الرئيسية ›',
+    homeAppTitle: 'قسم الأنف والأذن والحنجرة',
+    homeAppSubtitle: 'العيادة الخارجية ومتابعة ما بعد العمليات.',
+    opdAppTitle: 'العيادة الخارجية — الأنف والأذن والحنجرة',
+    opdAppSubtitle: 'تسجيل مرضى العيادة والاطمئنان عليهم عبر واتساب.',
+    opdNewTitle: 'إضافة مريض عيادة خارجية',
+    opdUpdateBtn: 'تحديث بيانات المريض',
+    scanTitleTxt: 'تعبئة من شاشة المستشفى / الملصق',
+    scanPhotoTxt: '📷 قراءة من صورة',
+    scanPasteTxt: '📋 لصق نص',
+    scanTextPh: 'الصق هنا النص المنسوخ من نظام المستشفى (أو عدّل ما تمت قراءته)',
+    scanFillTxt: 'تعبئة النموذج',
+    numbersOnlyPh: 'أرقام فقط',
+    agePh: 'العمر',
+    notesPh: 'أدخل الملاحظات الإكلينيكية...',
+    opdVisitDateLabel: 'تاريخ الزيارة',
+    opdComplaintLabel: 'الشكوى',
+    opdComplaintPh: 'شكوى المريض...',
+    opdDiagnosisLabel: 'التشخيص',
+    opdDiagnosisPh: 'التشخيص...',
+    opdListTitle: 'مرضى العيادة الخارجية',
+    opdSearchPh: 'الاسم أو رقم الملف أو الهاتف أو التشخيص...',
     procedures: {
       'All operations': 'جميع العمليات',
       'Adenotonsillectomy': 'استئصال اللوزتين واللحمية',
@@ -681,6 +784,33 @@ const I18N = {
     backupHint: 'Manual backup is encrypted with a password you choose when creating it. Keep that password safe; it is required to restore the backup on this or another device.',
     importantTitle: 'Important',
     importantBody: 'The operation date is day 0. Follow-up dates are calculated automatically; appointments falling on Friday are moved to Saturday. You can browse and filter patient history, view patients due today, export CSV, create encrypted manual backups, and sync encrypted data via Google Drive. WhatsApp opens with a prepared message; you review and tap Send.',
+    homeTitle: 'Choose a section',
+    homeOpd: 'Outpatient clinic (OPD)',
+    homeOpdSub: 'Clinic patients: complaint, diagnosis and a WhatsApp check-up message',
+    homePostop: 'Postoperative follow-up',
+    homePostopSub: 'Operations, follow-up dates and reminders',
+    homeBackBtn: '‹ Home',
+    homeAppTitle: 'ENT Department',
+    homeAppSubtitle: 'Outpatient clinic and postoperative follow-up.',
+    opdAppTitle: 'ENT Outpatient Clinic (OPD)',
+    opdAppSubtitle: 'Record clinic patients and check on them by WhatsApp.',
+    opdNewTitle: 'New OPD patient',
+    opdUpdateBtn: 'Update patient',
+    scanTitleTxt: 'Fill from hospital screen / sticker',
+    scanPhotoTxt: '📷 Scan from photo',
+    scanPasteTxt: '📋 Paste text',
+    scanTextPh: 'Paste the text copied from the hospital system here (or edit what the scan read)',
+    scanFillTxt: 'Fill the form',
+    numbersOnlyPh: 'Numbers only',
+    agePh: 'Age',
+    notesPh: 'Enter clinical notes...',
+    opdVisitDateLabel: 'Visit date',
+    opdComplaintLabel: 'Complaint',
+    opdComplaintPh: "Patient's complaint...",
+    opdDiagnosisLabel: 'Diagnosis',
+    opdDiagnosisPh: 'Diagnosis...',
+    opdListTitle: 'OPD patients',
+    opdSearchPh: 'Name, file number, phone, diagnosis...',
     procedures: {
       'All operations': 'All operations',
       'Adenotonsillectomy': 'Adenotonsillectomy',
@@ -711,6 +841,11 @@ function applyLanguageStatic() {
     const k = el.getAttribute('data-i18n');
     if (t(k)) el.textContent = t(k);
   });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (I18N[appLanguage] && I18N[appLanguage][k]) el.placeholder = I18N[appLanguage][k];
+  });
+  applyModeHeader();
   const langBtn = document.getElementById('languageToggle');
   if (langBtn) langBtn.textContent = appLanguage === 'ar' ? 'English' : 'العربية';
 
@@ -750,6 +885,7 @@ document.getElementById('languageToggle')?.addEventListener('click', () => {
   renderPreview();
   render();
   renderConflictBanner();
+  if (ppIdx !== null) renderPatientPage();
 });
 
 // ============================================================================
@@ -1479,26 +1615,27 @@ async function uploadDriveEnvelope(fileId, envelope) {
 }
 
 function summarizeRecordDiff(localList, remoteList) {
+  const dt = p => p.operationDate || p.visitDate || '';
   const localMap = new Map(localList.map(p => [p.id || (p.name + '|' + p.operationDate), p]));
   const remoteMap = new Map(remoteList.map(p => [p.id || (p.name + '|' + p.operationDate), p]));
   const diffs = [];
 
   localMap.forEach((lp, key) => {
     if (!remoteMap.has(key)) {
-      diffs.push({ type: 'only-local', label: `${lp.name} (${lp.operationDate})` });
+      diffs.push({ type: 'only-local', label: `${lp.name} (${dt(lp)})` });
     } else {
       const rp = remoteMap.get(key);
       const lClean = JSON.stringify({ ...lp, ctImage: lp.ctImage ? '[image]' : '', ctImages: (lp.ctImages || []).length });
       const rClean = JSON.stringify({ ...rp, ctImage: rp.ctImage ? '[image]' : '', ctImages: (rp.ctImages || []).length });
       if (lClean !== rClean) {
-        diffs.push({ type: 'modified', label: `${lp.name} (${lp.operationDate})` });
+        diffs.push({ type: 'modified', label: `${lp.name} (${dt(lp)})` });
       }
     }
   });
 
   remoteMap.forEach((rp, key) => {
     if (!localMap.has(key)) {
-      diffs.push({ type: 'only-remote', label: `${rp.name} (${rp.operationDate})` });
+      diffs.push({ type: 'only-remote', label: `${rp.name} (${dt(rp)})` });
     }
   });
   return diffs;
@@ -2055,7 +2192,8 @@ function render() {
   const procedureFilter = $('historyProcedure')?.value || 'all';
   const sortOrder = $('historySort')?.value || 'newest';
 
-  const matches = patients.map((p, i) => ({ p, i })).filter(({ p }) =>
+  const postopCount = patients.filter(p => !isOpd(p)).length;
+  const matches = patients.map((p, i) => ({ p, i })).filter(({ p }) => !isOpd(p) &&
     (procedureFilter === 'all' || p.procedure === procedureFilter) &&
     [p.name, p.fileNumber, p.documentId, p.phone, p.procedure, p.procedureOther, p.operationDate, p.age, p.notes, p.complications].join(' ').toLowerCase().includes(query)
   ).sort((a, b) => sortOrder === 'oldest'
@@ -2063,10 +2201,10 @@ function render() {
     : b.p.operationDate.localeCompare(a.p.operationDate));
 
   $('historyCount').textContent = appLanguage === 'ar'
-    ? `عرض ${matches.length} من ${patients.length} سجل مريض`
-    : `Showing ${matches.length} of ${patients.length} patient records`;
+    ? `عرض ${matches.length} من ${postopCount} سجل مريض`
+    : `Showing ${matches.length} of ${postopCount} patient records`;
 
-  if (!patients.length) {
+  if (!postopCount) {
     root.innerHTML = `<div class="empty">${appLanguage === 'ar' ? 'لا توجد سجلات مرضى محفوظة حتى الآن.' : 'No patients saved yet.'}</div>`;
   } else if (!matches.length) {
     root.innerHTML = `<div class="empty">${appLanguage === 'ar' ? 'لم يتم العثور على مرضى مطابقين.' : 'No matching patients found.'}</div>`;
@@ -2081,6 +2219,7 @@ function render() {
     }).join('');
   }
   renderDashboard();
+  renderOpdList();
 }
 
 function renderDashboard() {
@@ -2153,13 +2292,14 @@ window.editPatient = i => {
 };
 
 window.exportPatients = () => {
-  if (!patients.length) {
+  const postopList = patients.filter(p => !isOpd(p));
+  if (!postopList.length) {
     alert(appLanguage === 'ar' ? 'لا توجد سجلات مرضى لتصديرها.' : 'There are no patient records to export.');
     return;
   }
   const columns = ['Patient name', 'Hospital file number', 'Document ID', 'Type', 'Age (years)', 'WhatsApp number', 'Operation', 'Operation date', 'Follow-up day 1', 'Follow-up date 1', 'Follow-up day 2', 'Follow-up date 2', 'Follow-up day 3', 'Follow-up date 3', 'Follow-up day 4', 'Follow-up date 4', 'Clinical notes', 'Complications', 'CT / clinical images attached', 'Visit conditions'];
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const rows = patients.map(p => {
+  const rows = postopList.map(p => {
     const fs = allFollowups(p);
     const fvals = [];
     for (let n = 0; n < 4; n++) { fvals.push(fs[n]?.day || '', fs[n]?.date || ''); }
@@ -2177,6 +2317,7 @@ window.removePatient = async i => {
   const msg = appLanguage === 'ar' ? 'هل تريد حذف سجل هذا المريض من هذا الجهاز؟' : 'Delete this patient record from this device?';
   if (!confirm(msg)) return;
   const removed = patients.splice(i, 1)[0];
+  if (opdEditingId && removed && removed.id === opdEditingId) resetOpdForm();
   if (editingIndex === i) {
     editingIndex = null;
     $('patientForm').reset();
@@ -2273,6 +2414,7 @@ function daysBetween(aIso, bIso) {
 }
 // standard schedule + any extra visits the doctor added
 function allFollowups(p) {
+  if (isOpd(p)) return [];
   const base = followups(p.operationDate, p.procedure);
   const extra = (p.extraVisits || []).map(e => ({ day: e.day, date: e.date, originalDate: e.date, movedFromFriday: !!e.movedFromFriday, extra: true }));
   return base.concat(extra).sort((a, b) => a.date.localeCompare(b.date));
@@ -2734,11 +2876,11 @@ function buildPreopMessage(p, lang) {
     'We wish you safety and a speedy recovery.'
   ].join('\n');
 }
-let preopId = null, preopLang = 'ar';
+let preopId = null, preopLang = 'ar', waMode = 'preop';
 function setPreopText() {
   const p = patients.find(x => x.id === preopId);
   if (!p) return;
-  $('preopText').value = buildPreopMessage(p, preopLang);
+  $('preopText').value = waMode === 'opd' ? buildOpdMessage(p, preopLang) : buildPreopMessage(p, preopLang);
   $('preopText').dir = preopLang === 'ar' ? 'rtl' : 'ltr';
   $('preopAr').classList.toggle('on', preopLang === 'ar');
   $('preopEn').classList.toggle('on', preopLang === 'en');
@@ -2747,6 +2889,7 @@ window.openPreop = (i, lang) => {
   const p = patients[i];
   if (!p) return;
   preopId = p.id;
+  waMode = 'preop';
   preopLang = lang || (appLanguage === 'ar' ? 'ar' : 'en');
   $('preopTitle').textContent = (appLanguage === 'ar' ? 'واتساب: تعليمات ما قبل العملية - ' : 'WhatsApp: pre-operative instructions - ') + p.name;
   $('preopSend').textContent = appLanguage === 'ar' ? 'إرسال عبر واتساب' : 'Send on WhatsApp';
@@ -2754,7 +2897,7 @@ window.openPreop = (i, lang) => {
   setPreopText();
   $('preopModal').hidden = false;
 };
-function closePreop() { $('preopModal').hidden = true; preopId = null; }
+function closePreop() { $('preopModal').hidden = true; preopId = null; waMode = 'preop'; }
 $('preopAr').addEventListener('click', () => { preopLang = 'ar'; setPreopText(); });
 $('preopEn').addEventListener('click', () => { preopLang = 'en'; setPreopText(); });
 $('preopSkip').addEventListener('click', closePreop);
@@ -2766,10 +2909,11 @@ $('preopSend').addEventListener('click', async () => {
   if (!digits) { alert(appLanguage === 'ar' ? 'لا يوجد رقم واتساب لهذا المريض.' : 'This patient has no WhatsApp number.'); return; }
   window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent($('preopText').value), '_blank', 'noopener');
   const now = new Date().toISOString();
-  patients[idx] = Object.assign({}, p, { preopSentAt: now, updatedAt: now });
+  patients[idx] = Object.assign({}, p, waMode === 'opd' ? { opdMsgSentAt: now, updatedAt: now } : { preopSentAt: now, updatedAt: now });
   try { await save(true); } catch (_) {}
   closePreop();
   renderDashboard();
+  renderOpdList();
   if (ppIdx !== null) renderPatientPage();
 });
 // offered right after a NEW patient is saved (only when the surgery date is today or later)
@@ -2796,6 +2940,7 @@ function closePatientPage() {
 function renderPatientPage() {
   const p = patients[ppIdx];
   if (!p) { closePatientPage(); return; }
+  if (isOpd(p)) { renderOpdPage(p, ppIdx); return; }
   const i = ppIdx, ar = appLanguage === 'ar', today = localToday();
   $('ppTitle').textContent = p.name;
   $('ppBack').textContent = ar ? 'رجوع ›' : '‹ Back';
@@ -2869,7 +3014,7 @@ function renderPatientPage() {
 }
 document.addEventListener('click', e => {
   if (e.target.id === 'ppBack') closePatientPage();
-  else if (e.target.id === 'ppEdit') { const i = ppIdx; closePatientPage(); if (i !== null) editPatient(i); }
+  else if (e.target.closest && e.target.closest('#ppEdit')) { const i = ppIdx; closePatientPage(); if (i !== null) { if (isOpd(patients[i])) editOpd(i); else editPatient(i); } }
 });
 (function () {
   const App = window.Capacitor?.Plugins?.App;
@@ -2878,6 +3023,7 @@ document.addEventListener('click', e => {
     if (!$('preopModal').hidden) closePreop();
     else if ($('imgViewer').classList.contains('open')) closeImageViewer();
     else if (ppIdx !== null) closePatientPage();
+    else if (appMode !== 'home') setMode('home');
     else if (App.minimizeApp) App.minimizeApp();
     else if (App.exitApp) App.exitApp();
   });
@@ -3130,9 +3276,10 @@ async function photoToCanvas(file) {
     return c;
   } finally { URL.revokeObjectURL(url); }
 }
-async function scanPhoto(file) {
+async function scanPhoto(file, target) {
   const ar = appLanguage === 'ar';
-  const st = $('scanStatus');
+  const opd = target === 'opd';
+  const st = $(opd ? 'opdScanStatus' : 'scanStatus');
   const setP = t => { st.className = 'hint'; st.textContent = t; };
   try {
     setP(ar ? 'جارٍ تجهيز قارئ النص…' : 'Preparing the text reader…');
@@ -3140,13 +3287,13 @@ async function scanPhoto(file) {
     const canvas = await photoToCanvas(file);
     setP(ar ? 'جارٍ قراءة الصورة…' : 'Reading the photo…');
     const { data } = await worker.recognize(canvas);
-    $('scanPaste').hidden = false;
-    $('scanText').value = data.text || '';
-    fillFromText(data.text || '');
+    $(opd ? 'opdScanPaste' : 'scanPaste').hidden = false;
+    $(opd ? 'opdScanText' : 'scanText').value = data.text || '';
+    if (opd) fillOpdFromText(data.text || ''); else fillFromText(data.text || '');
   } catch (err) {
     st.className = 'hint scanWarn';
     st.textContent = (ar ? 'تعذّر قراءة الصورة: ' : 'Could not read the photo: ') + (err.message || err) + (ar ? ' — استخدم "لصق نص" بدلًا من ذلك.' : ' — use "Paste text" instead.');
-    $('scanPaste').hidden = false;
+    $(opd ? 'opdScanPaste' : 'scanPaste').hidden = false;
   }
 }
 $('scanPhotoBtn').addEventListener('click', () => $('scanInput').click());
@@ -3254,6 +3401,264 @@ $('patientForm').addEventListener('submit', async e => {
     if (editingIndex === null) submitButton.textContent = t('savePatientBtn');
   }
 });
+
+
+// ============================================================================
+// V13. HOME CHOOSER (OPD / POSTOPERATIVE) & OUTPATIENT CLINIC (OPD) RECORDS
+// OPD records live in the same encrypted `patients` list (so Drive sync and
+// backups include them) and are marked with kind: 'opd'. They have no surgery
+// and no follow-up schedule, so they never appear in postoperative lists.
+// ============================================================================
+function isOpd(p) { return !!p && p.kind === 'opd'; }
+let appMode = 'home';
+function applyModeHeader() {
+  const h1 = document.querySelector('.hdrApp h1'), sub = document.querySelector('.hdrApp p');
+  const k = appMode === 'home' ? 'homeAppTitle' : appMode === 'opd' ? 'opdAppTitle' : 'appTitle';
+  const ks = appMode === 'home' ? 'homeAppSubtitle' : appMode === 'opd' ? 'opdAppSubtitle' : 'appSubtitle';
+  if (h1) h1.textContent = t(k);
+  if (sub) sub.textContent = t(ks);
+  const lead = document.querySelector('[data-i18n="doctorLead"]');
+  if (lead) lead.style.display = appMode === 'opd' ? 'none' : '';
+}
+window.setMode = mode => {
+  appMode = mode === 'opd' || mode === 'postop' ? mode : 'home';
+  const root = document.documentElement;
+  root.classList.remove('mode-home', 'mode-opd', 'mode-postop');
+  root.classList.add('mode-' + appMode);
+  applyModeHeader();
+  if (appMode === 'opd') renderOpdList();
+  window.scrollTo(0, 0);
+};
+
+let opdEditingId = null;
+$('opdVisitDate').value = localToday();
+['opdFile', 'opdDoc'].forEach(id => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); }));
+
+function resetOpdForm() {
+  opdEditingId = null;
+  $('opdForm').reset();
+  $('opdVisitDate').value = localToday();
+  $('opdSubmitBtn').textContent = t('savePatientBtn');
+  $('opdScanStatus').textContent = '';
+}
+
+function opdDate(iso, lang) {
+  if (!iso) return '';
+  const [y, m, d] = String(iso).split('-');
+  const s = d + '/' + m + '/' + y;
+  return lang === 'ar' ? toArDigits(s) : s;
+}
+function buildOpdMessage(p, lang) {
+  if (lang === 'ar') {
+    return [
+      'السلام عليكم ورحمة الله وبركاته،', '',
+      `الأستاذ/الأستاذة ${p.name}`, '',
+      'معكم قسم الأنف والأذن والحنجرة – مستشفى الفريح.', '',
+      `نود الاطمئنان على حالتكم الصحية بعد زيارتكم للقسم بتاريخ ${opdDate(p.visitDate, 'ar')}، ومعرفة مدى التحسن وما إذا كانت هناك أي أعراض جديدة أو مستجدات.`, '',
+      'نتمنى لكم دوام الصحة والعافية.', '',
+      'قسم الأنف والأذن والحنجرة',
+      'مستشفى الفريح'
+    ].join('\n');
+  }
+  return [
+    'Assalamu Alaikum wa Rahmatullahi wa Barakatuh,', '',
+    `Dear Mr./Ms. ${p.name},`, '',
+    'This is the ENT Department – Al Fereh Hospital.', '',
+    `We would like to check on your health after your visit to our department on ${opdDate(p.visitDate, 'en')}, and to know how much you have improved and whether you have any new symptoms or concerns.`, '',
+    'We wish you continued good health.', '',
+    'ENT Department',
+    'Al Fereh Hospital'
+  ].join('\n');
+}
+window.openOpdMessage = (i, lang) => {
+  const p = patients[i];
+  if (!p) return;
+  preopId = p.id;
+  waMode = 'opd';
+  preopLang = lang || (appLanguage === 'ar' ? 'ar' : 'en');
+  $('preopTitle').textContent = (appLanguage === 'ar' ? 'واتساب: رسالة الاطمئنان - ' : 'WhatsApp: check-up message - ') + p.name;
+  $('preopSend').textContent = appLanguage === 'ar' ? 'إرسال عبر واتساب' : 'Send on WhatsApp';
+  $('preopSkip').textContent = appLanguage === 'ar' ? 'لاحقًا' : 'Later';
+  setPreopText();
+  $('preopModal').hidden = false;
+};
+
+function renderOpdList() {
+  const root = $('opdList');
+  if (!root) return;
+  const ar = appLanguage === 'ar';
+  const q = ($('opdSearch').value || '').trim().toLowerCase();
+  const all = patients.map((p, i) => ({ p, i })).filter(({ p }) => isOpd(p));
+  const list = all.filter(({ p }) => [p.name, p.fileNumber, p.documentId, p.phone, p.complaint, p.diagnosis, p.notes, p.visitDate].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => String(b.p.visitDate || '').localeCompare(String(a.p.visitDate || '')) || String(b.p.updatedAt || '').localeCompare(String(a.p.updatedAt || '')));
+  $('opdCount').textContent = all.length ? (ar ? `عرض ${list.length} من ${all.length} مريض` : `Showing ${list.length} of ${all.length} patients`) : '';
+  const h = document.querySelector('#opdSection [data-i18n="opdListTitle"]');
+  if (h) h.textContent = t('opdListTitle') + ' (' + all.length + ')';
+  if (!all.length) { root.innerHTML = `<div class="empty">${ar ? 'لا يوجد مرضى عيادة خارجية بعد.' : 'No OPD patients yet.'}</div>`; return; }
+  if (!list.length) { root.innerHTML = `<div class="empty">${ar ? 'لم يتم العثور على مرضى مطابقين.' : 'No matching patients found.'}</div>`; return; }
+  root.innerHTML = list.map(({ p, i }, n) => {
+    const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
+    const sent = p.opdMsgSentAt ? `<span class="sentChip">✓ ${ar ? 'أُرسلت الرسالة' : 'Message sent'}</span>` : '';
+    const dx = p.diagnosis ? `<span class="opdDx"><b>${ar ? 'التشخيص:' : 'Dx:'}</b> ${escapeHtml(p.diagnosis)}</span>` : '';
+    const cc = p.complaint ? `<span class="opdDx"><b>${ar ? 'الشكوى:' : 'C/O:'}</b> ${escapeHtml(p.complaint)}</span>` : '';
+    return `<div class="patient histRow"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(p.name)}${sent}</strong>
+      <small>${file}${ar ? 'الزيارة:' : 'Visit:'} ${pretty(p.visitDate)} · ${escapeHtml(p.phone || '')}</small>${cc}${dx}</div>
+      <div class="actions"><button class="secondary" onclick="openOpdMessage(${i})">${ar ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}</button>
+      <button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div>
+      <button type="button" class="penBtn cornerPen" onclick="editOpd(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
+  }).join('');
+}
+$('opdSearch').addEventListener('input', renderOpdList);
+
+function renderOpdPage(p, i) {
+  const ar = appLanguage === 'ar';
+  $('ppTitle').textContent = p.name;
+  $('ppBack').textContent = ar ? 'رجوع ›' : '‹ Back';
+  const row = (l, v) => (v || v === 0) && String(v) !== '' ? `<div class="ppRow"><b>${l}</b><span>${escapeHtml(v)}</span></div>` : '';
+  const block = (l, v) => v ? `<p style="margin:0 0 8px;white-space:pre-wrap"><b>${l}</b> ${escapeHtml(v)}</p>` : '';
+  $('ppBody').innerHTML = `
+    <div class="ppCard"><h3>${ar ? 'بيانات المريض (عيادة خارجية)' : 'Patient details (OPD)'}</h3>
+      ${row(ar ? 'اسم المريض' : 'Name', p.name)}
+      ${row(ar ? 'رقم الملف' : 'File No', p.fileNumber)}
+      ${row(ar ? 'رقم الوثيقة' : 'Document ID', p.documentId)}
+      ${row(ar ? 'النوع' : 'Type', p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '')}
+      ${row(ar ? 'العمر' : 'Age', p.age ? p.age + (ar ? ' سنوات' : ' years') : '')}
+      ${row('WhatsApp', p.phone)}
+      ${row(ar ? 'تاريخ الزيارة' : 'Visit date', pretty(p.visitDate))}
+      ${row(ar ? 'رسالة الاطمئنان' : 'Check-up message sent', p.opdMsgSentAt ? fmtDT(p.opdMsgSentAt) : '')}
+    </div>
+    <div class="ppCard"><h3>${ar ? 'الشكوى والتشخيص' : 'Complaint & diagnosis'}</h3>
+      ${block(ar ? 'الشكوى:' : 'Complaint:', p.complaint)}
+      ${block(ar ? 'التشخيص:' : 'Diagnosis:', p.diagnosis)}
+      ${block(ar ? 'الملاحظات:' : 'Notes:', p.notes)}
+      ${!p.complaint && !p.diagnosis && !p.notes ? `<div class="empty">${ar ? 'لم يُدخل شيء.' : 'Nothing entered.'}</div>` : ''}
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" onclick="openOpdMessage(${i})">${ar ? 'واتساب: رسالة الاطمئنان' : 'WhatsApp: check-up message'}</button>
+      <button type="button" class="remove" onclick="removePatient(${i})">${ar ? 'حذف المريض' : 'Delete patient'}</button>
+    </div>`;
+}
+
+window.editOpd = i => {
+  const p = patients[i];
+  if (!p) return;
+  setMode('opd');
+  opdEditingId = p.id;
+  $('opdName').value = p.name || '';
+  $('opdFile').value = p.fileNumber || '';
+  $('opdDoc').value = p.documentId || '';
+  $('opdPayType').value = p.payType || '';
+  $('opdPhone').value = p.phone || '';
+  $('opdAge').value = p.age || '';
+  $('opdVisitDate').value = p.visitDate || localToday();
+  $('opdComplaint').value = p.complaint || '';
+  $('opdDiagnosis').value = p.diagnosis || '';
+  $('opdNotes').value = p.notes || '';
+  $('opdSubmitBtn').textContent = t('opdUpdateBtn');
+  $('opdAddTab').open = true;
+  $('opdForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+$('opdForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const ar = appLanguage === 'ar';
+  const phone = $('opdPhone').value.trim();
+  if (!validPhone(phone)) { alert(ar ? 'يرجى إدخال رقم واتساب صحيح مع رمز الدولة (من 8 إلى 15 رقمًا).' : 'Enter a valid WhatsApp number with country code (8–15 digits).'); return; }
+  const visitDate = $('opdVisitDate').value;
+  if (!visitDate) { alert(ar ? 'يرجى تحديد تاريخ الزيارة.' : 'Please select the visit date.'); return; }
+  const btn = $('opdSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = t('savingBtn');
+  const idx = opdEditingId ? patients.findIndex(x => x.id === opdEditingId) : -1;
+  const rec = {
+    id: idx >= 0 ? patients[idx].id : ('pt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7)),
+    kind: 'opd',
+    name: $('opdName').value.trim(),
+    fileNumber: $('opdFile').value.replace(/\D/g, ''),
+    documentId: $('opdDoc').value.replace(/\D/g, ''),
+    payType: $('opdPayType').value,
+    phone,
+    age: $('opdAge').value,
+    visitDate,
+    complaint: $('opdComplaint').value.trim(),
+    diagnosis: $('opdDiagnosis').value.trim(),
+    notes: $('opdNotes').value.trim(),
+    updatedAt: new Date().toISOString()
+  };
+  const old = idx >= 0 ? patients[idx] : null;
+  try {
+    if (old) patients[idx] = { ...old, ...rec };
+    else patients.unshift(rec);
+    try { await save(true); }
+    catch (_) {
+      if (old) patients[idx] = old; else patients.shift();
+      throw new Error(ar ? 'تعذر الحفظ. تحقق من مساحة التخزين على الجهاز.' : 'Could not save. Check available device storage.');
+    }
+    const isNew = !old;
+    resetOpdForm();
+    $('opdAddTab').open = false;
+    render();
+    if (isNew) openOpdMessage(patients.findIndex(x => x.id === rec.id));
+  } catch (err) {
+    alert(err.message || (ar ? 'تعذر حفظ بيانات المريض.' : 'Could not save this patient.'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = opdEditingId ? t('opdUpdateBtn') : t('savePatientBtn');
+  }
+});
+
+window.exportOpd = () => {
+  const list = patients.filter(isOpd);
+  if (!list.length) { alert(appLanguage === 'ar' ? 'لا توجد سجلات لتصديرها.' : 'There are no records to export.'); return; }
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const cols = ['Patient name', 'Hospital file number', 'Document ID', 'Type', 'Age (years)', 'WhatsApp number', 'Visit date', 'Complaint', 'Diagnosis', 'Clinical notes', 'Check-up message sent'];
+  const rows = list.map(p => [p.name, p.fileNumber, p.documentId, p.payType, p.age, p.phone, p.visitDate, p.complaint, p.diagnosis, p.notes, p.opdMsgSentAt ? fmtDT(p.opdMsgSentAt) : ''].map(q).join(','));
+  const csv = '﻿' + [cols.map(q).join(','), ...rows].join('\r\n');
+  saveOrShareFile('ENT_OPD_patients_' + localToday() + '.csv', csv, 'text/csv;charset=utf-8;')
+    .catch(err => alert('Export failed: ' + (err.message || err)));
+};
+
+// ---- OPD: fill from a photo or pasted hospital text (same reader as the postoperative form) ----
+function fillOpdFromText(raw) {
+  const ar = appLanguage === 'ar';
+  const st = $('opdScanStatus');
+  const r = parseHospitalText(raw);
+  const cc = String(raw || '').match(/(?:Chief\s*)?Complain(?:t|ts)?\s*[:\-]?\s*(.+)/i);
+  if (!r && !cc) {
+    st.className = 'hint scanWarn';
+    st.textContent = ar ? 'لم أجد بيانات مريض في هذا النص. عدّل النص أو اكتب البيانات يدويًا.' : 'I could not find patient details in this text. Edit the text or type the details by hand.';
+    return;
+  }
+  const x = r || {};
+  setField('opdName', x.name);
+  setField('opdFile', x.fileNumber);
+  setField('opdDoc', x.documentId);
+  setField('opdPayType', x.payType);
+  setField('opdPhone', x.phone);
+  if (x.age !== undefined) setField('opdAge', x.age);
+  setField('opdVisitDate', x.iso);
+  if (x.diagnosis && !$('opdDiagnosis').value.includes(x.diagnosis)) setField('opdDiagnosis', ($('opdDiagnosis').value.trim() ? $('opdDiagnosis').value.trim() + '\n' : '') + x.diagnosis);
+  const complaint = cc ? cc[1].trim() : '';
+  if (complaint && !$('opdComplaint').value.includes(complaint)) setField('opdComplaint', ($('opdComplaint').value.trim() ? $('opdComplaint').value.trim() + '\n' : '') + complaint);
+  if (x.encounter && !$('opdNotes').value.includes(x.encounter)) setField('opdNotes', ($('opdNotes').value.trim() ? $('opdNotes').value.trim() + '\n' : '') + (ar ? 'رقم الزيارة: ' : 'Encounter: ') + x.encounter);
+  const fields = [
+    [ar ? 'الاسم' : 'name', x.name], [ar ? 'رقم الملف' : 'file number', x.fileNumber], [ar ? 'رقم الوثيقة' : 'document ID', x.documentId], [ar ? 'النوع' : 'type', x.payType],
+    [ar ? 'الهاتف' : 'phone', x.phone], [ar ? 'العمر' : 'age', x.age !== undefined ? 'x' : ''], [ar ? 'تاريخ الزيارة' : 'visit date', x.iso],
+    [ar ? 'الشكوى' : 'complaint', complaint], [ar ? 'التشخيص' : 'diagnosis', x.diagnosis]
+  ];
+  const filled = fields.filter(f => f[1] !== '' && f[1] !== undefined).map(f => f[0]);
+  const missing = fields.filter(f => f[1] === '' || f[1] === undefined).map(f => f[0]);
+  let msg = (ar ? 'تم ملء: ' : 'Filled: ') + (filled.join(', ') || '-') + '.';
+  if (missing.length) msg += (ar ? ' أكملها بنفسك: ' : ' Please set: ') + missing.join(', ') + '.';
+  if (x.ageNote) msg += ar ? ' العمر أقل من سنة (سُجّل 0).' : ' Age is under 1 year (saved as 0).';
+  if (x.fileNumber && patients.some(p => isOpd(p) && String(p.fileNumber) === x.fileNumber)) msg += ar ? ' تنبيه: رقم الملف موجود مسبقًا في العيادة الخارجية.' : ' Note: this file number already exists in OPD.';
+  st.className = 'hint scanOk';
+  st.textContent = msg;
+}
+$('opdScanPhotoBtn').addEventListener('click', () => $('opdScanInput').click());
+$('opdScanInput').addEventListener('change', () => { const f = $('opdScanInput').files[0]; $('opdScanInput').value = ''; if (f) scanPhoto(f, 'opd'); });
+$('opdScanPasteBtn').addEventListener('click', () => { $('opdScanPaste').hidden = !$('opdScanPaste').hidden; });
+$('opdScanFillBtn').addEventListener('click', () => fillOpdFromText($('opdScanText').value));
 
 // ============================================================================
 // 7. APP INITIALIZATION (PRESERVING V11 ENCRYPTED STORAGE SEAMLESSLY)
