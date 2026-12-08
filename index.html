@@ -309,6 +309,25 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 .dxChips:empty{display:none}
 .dxChip{display:inline-flex;align-items:center;gap:6px;background:var(--purple-light);color:var(--purple);border:1px solid #e3cde5;border-radius:999px;padding:6px 12px;font-size:.84rem;font-weight:600}
 .dxChip .x{color:#a12626;font-weight:800;padding:0 2px}
+details#historyTab[open]>summary.tabBar{margin-bottom:4px}
+details.monthGrp{border:1px solid var(--border);border-radius:12px;margin:0 0 10px;background:#fbfdfd}
+details.monthGrp>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:700;color:var(--teal-dark);display:flex;justify-content:space-between;align-items:center}
+details.monthGrp>summary::-webkit-details-marker{display:none}
+details.monthGrp>summary::after{content:'▾';color:var(--muted);transition:transform .15s}
+details.monthGrp[open]>summary::after{transform:rotate(180deg)}
+details.monthGrp>summary .mCount{background:var(--teal-light);color:var(--teal-dark);border-radius:999px;padding:2px 10px;font-size:.8rem;margin-inline-start:8px}
+details.monthGrp>.mBody{padding:0 12px 6px}
+#setupPage{display:none;position:fixed;inset:0;z-index:9100;background:#f4f7f8;overflow:auto;-webkit-overflow-scrolling:touch}
+#setupPage.open{display:block}
+#setupBody{padding:14px;max-width:740px;margin:0 auto}
+.surgRow{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px;background:#fbfdfd}
+.surgRow .grid{gap:8px}
+.surgRow .field{margin-bottom:8px}
+.surgHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;color:var(--teal-dark)}
+.surgHead button{padding:6px 10px;font-size:.8rem}
+.chkRow{display:flex;align-items:center;gap:10px;font-weight:600}
+.chkRow input{width:auto}
+.settingsBtn{width:100%;margin-top:14px;background:#fff;color:var(--purple);border:1px solid var(--border)}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -325,6 +344,7 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
   </div>
 </div>
 <div id="patientPage"><div class="ppHead"><button type="button" id="ppBack">‹ Back</button><h2 id="ppTitle"></h2><button type="button" id="ppEdit" class="penBtn" aria-label="Edit"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div><div class="ppBody" id="ppBody"></div></div>
+<div id="setupPage"><div class="ppHead"><button type="button" id="setupBack" onclick="closeSetup()">‹</button><h2 id="setupTitle"></h2></div><div id="setupBody"></div></div>
 <div id="lockScreen">
   <div style="font-size:2.4rem">🔒</div>
   <h2 id="lockTitle" style="margin:0">App locked</h2>
@@ -373,8 +393,9 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
   <h2 data-i18n="homeTitle">اختر القسم</h2>
   <div class="homeGrid">
     <button type="button" class="homeBtn opd" onclick="setMode('opd')"><span class="hbIcon">🩺</span><span><span data-i18n="homeOpd">العيادة الخارجية (OPD)</span><small data-i18n="homeOpdSub">مرضى العيادة: الشكوى والتشخيص ورسالة الاطمئنان عبر واتساب</small></span></button>
-    <button type="button" class="homeBtn postop" onclick="setMode('postop')"><span class="hbIcon">🏥</span><span><span data-i18n="homePostop">متابعة ما بعد العمليات</span><small data-i18n="homePostopSub">العمليات ومواعيد المتابعة والتذكيرات</small></span></button>
+    <button type="button" class="homeBtn postop" onclick="setMode('postop')" id="homePostopBtn"><span class="hbIcon">🏥</span><span><span data-i18n="homePostop">متابعة ما بعد العمليات</span><small data-i18n="homePostopSub">العمليات ومواعيد المتابعة والتذكيرات</small></span></button>
   </div>
+  <button type="button" class="settingsBtn" onclick="openSetup()" data-i18n="settingsBtn">⚙️ الطبيب والعمليات ومواعيد المتابعة</button>
 </section>
 
 <!-- V13: OPD (outpatient) section -->
@@ -505,9 +526,9 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 </details>
 
 <!-- Patient History & Backup -->
-<section class="card">
-<h2 data-i18n="historyTitle">سجل المرضى</h2>
-<div class="hint" style="margin:-8px 0 12px" data-i18n="historySubtitle">تصفح جميع المرضى، والتصفية حسب نوع العملية، والترتيب حسب تاريخ العملية. اختر سجل المريض للمراجعة أو التعديل.</div>
+<details id="historyTab" class="card">
+<summary class="tabBar"><span data-i18n="historyTitle">سجل المرضى</span></summary>
+<div class="hint" style="margin:10px 0 12px" data-i18n="historySubtitle">تصفح جميع المرضى، والتصفية حسب نوع العملية، والترتيب حسب تاريخ العملية. اختر سجل المريض للمراجعة أو التعديل.</div>
 <div class="history-tools">
  <div class="field"><label for="historyProcedure" data-i18n="filterOpLabel">تصفية حسب العملية</label><select id="historyProcedure"><option value="all">All operations</option><option value="Adenotonsillectomy">Adenotonsillectomy</option><option value="Adenoidectomy">Adenoidectomy</option><option value="Tonsillectomy">Tonsillectomy</option><option value="Septoplasty + Turbinate Reduction">Septoplasty + Turbinate Reduction</option><option value="Other">Other</option>
 </select></div>
@@ -523,7 +544,7 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 </div>
 <div class="hint" data-i18n="backupHint">يتم تشفير النسخة الاحتياطية اليدوية بكلمة مرور تختارها عند إنشائها. احتفظ بكلمة المرور؛ ستحتاج إليها لاستعادة النسخة على هذا الجهاز أو جهاز آخر.</div>
 <div id="historyCount" class="hint"></div><div id="patientList"><div class="empty">لا توجد سجلات مرضى محفوظة حتى الآن.</div></div>
-</section>
+</details>
 
 <!-- Important Notes -->
 <section class="card">
@@ -595,12 +616,76 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V13.3 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V14 • العربية / English</footer>
 
 <script>
 // ============================================================================
 // 1. BILINGUAL DICTIONARY & HELPERS (Arabic default, English toggle)
 // ============================================================================
+
+// ============================================================================
+// V14. DOCTOR PROFILE — each doctor sets his own name, specialty, hospital,
+// surgeries and the follow-up days of every surgery (Settings on the home page).
+// Stored on this device only. Defaults below = the original app.
+// ============================================================================
+const PROFILE_KEY = 'entDoctorProfileV1';
+const DEFAULT_PROFILE = {
+  doctorNameAr: 'د. عبد الرحمن جلهوم', doctorNameEn: 'Dr. Abdelrahman Galhoum',
+  titleAr: 'أخصائي أول الأنف والأذن', titleEn: 'ENT Specialist',
+  deptAr: 'الأنف والأذن والحنجرة', deptEn: 'ENT',
+  hospitalAr: 'مستشفى الفريح', hospitalEn: 'Al Fereh Hospital',
+  surgeries: [
+    { en: 'Adenotonsillectomy', ar: 'استئصال اللوزتين واللحمية', days: [3, 7, 14] },
+    { en: 'Adenoidectomy', ar: 'استئصال اللحمية', days: [3, 7, 14] },
+    { en: 'Tonsillectomy', ar: 'استئصال اللوزتين', days: [3, 7, 14] },
+    { en: 'Septoplasty + Turbinate Reduction', ar: 'تقويم الحاجز الأنفي وتصغير القرنيات', days: [7, 14, 21, 28] }
+  ],
+  otherDays: [3, 7, 14],
+  fridayToSaturday: true,
+  preop: { fastFrom: '1:00', arrive: '8:00', drops: 'Decozal' }
+};
+function loadProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+    if (saved && typeof saved === 'object') return Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROFILE)), saved);
+  } catch (_) {}
+  return JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+}
+let PROFILE = loadProfile();
+function profileSaved() { return localStorage.getItem(PROFILE_KEY) !== null; }
+function L(lang) { return lang === 'ar' || (!lang && typeof appLanguage !== 'undefined' && appLanguage === 'ar') ? 'ar' : 'en'; }
+function hospitalTxt(lang) { return L(lang) === 'ar' ? PROFILE.hospitalAr : PROFILE.hospitalEn; }
+function deptTxt(lang) { return L(lang) === 'ar' ? PROFILE.deptAr : PROFILE.deptEn; }
+function doctorTxt(lang) { return L(lang) === 'ar' ? PROFILE.doctorNameAr : PROFILE.doctorNameEn; }
+function titleTxt(lang) { return L(lang) === 'ar' ? PROFILE.titleAr : PROFILE.titleEn; }
+function profileText(key, lang) {
+  const ar = lang === 'ar';
+  switch (key) {
+    case 'hospitalName': return hospitalTxt(lang);
+    case 'doctorName': return doctorTxt(lang);
+    case 'doctorTitle': return titleTxt(lang);
+    case 'doctorHeadline': return (ar ? 'عمليات ' : 'Surgery by ') + doctorTxt(lang);
+    case 'appTitle': return ar ? 'متابعة ما بعد عمليات ' + PROFILE.deptAr : PROFILE.deptEn + ' Postoperative Follow-up';
+    case 'homeAppTitle': return ar ? 'قسم ' + PROFILE.deptAr : PROFILE.deptEn + ' Department';
+    case 'opdAppTitle': return ar ? 'العيادة الخارجية — ' + PROFILE.deptAr : PROFILE.deptEn + ' Outpatient Clinic (OPD)';
+  }
+  return null;
+}
+function findSurgery(name) { return (PROFILE.surgeries || []).find(x => x.en === name) || null; }
+function scheduleFor(procedure) {
+  const s = findSurgery(procedure);
+  if (s && s.days && s.days.length) return s.days.slice();
+  if (procedure && procedure !== 'Other') {
+    const d = DEFAULT_PROFILE.surgeries.find(x => x.en === procedure);   // removed from the list later: keep its old days
+    if (d) return d.days.slice();
+  }
+  return (PROFILE.otherDays && PROFILE.otherDays.length ? PROFILE.otherDays : [3, 7, 14]).slice();
+}
+function parseDays(txt) {
+  const out = [...new Set(String(txt || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[^0-9]+/).map(Number).filter(n => n > 0 && n <= 365))];
+  return out.sort((a, b) => a - b);
+}
+
 const I18N = {
   ar: {
     hospitalName: 'مستشفى الفريح',
@@ -708,6 +793,7 @@ const I18N = {
     opdDiagnosisLabel: 'التشخيص',
     opdDiagnosisPh: 'التشخيص...',
     opdDxPickPh: '📋 اختر من التشخيصات المحفوظة',
+    settingsBtn: '⚙️ الطبيب والعمليات ومواعيد المتابعة',
     opdDxHint: 'كل تشخيص تحفظه يُضاف تلقائيًا إلى القائمة لاستخدامه مع المرضى التاليين. اضغط ✕ لإزالة تشخيص من القائمة.',
     opdListTitle: 'مرضى العيادة الخارجية',
     opdSearchPh: 'الاسم أو رقم الملف أو الهاتف أو التشخيص...',
@@ -830,6 +916,7 @@ const I18N = {
     opdDiagnosisLabel: 'Diagnosis',
     opdDiagnosisPh: 'Diagnosis...',
     opdDxPickPh: '📋 Choose from saved diagnoses',
+    settingsBtn: '⚙️ Doctor, surgeries & follow-up days',
     opdDxHint: 'Every diagnosis you save is added to the list for the next patients. Tap ✕ to remove a diagnosis from the list.',
     opdListTitle: 'OPD patients',
     opdSearchPh: 'Name, file number, phone, diagnosis...',
@@ -849,10 +936,10 @@ const I18N = {
 };
 
 let appLanguage = localStorage.getItem('entFollowupLanguage') || 'ar';
-function t(key) { return (I18N[appLanguage] && I18N[appLanguage][key]) || I18N.en[key] || key; }
+function t(key) { const o = profileText(key, appLanguage); if (o) return o; return (I18N[appLanguage] && I18N[appLanguage][key]) || I18N.en[key] || key; }
 function procLabel(p) { return p.procedure === 'Other' && p.procedureOther ? p.procedureOther : tProc(p.procedure); }
 function procEn(p) { return p.procedure === 'Other' && p.procedureOther ? p.procedureOther : p.procedure; }
-function tProc(proc) { return (I18N[appLanguage]?.procedures?.[proc]) || proc; }
+function tProc(proc) { const sg = findSurgery(proc); if (sg) return appLanguage === 'ar' ? (sg.ar || sg.en) : sg.en; return (I18N[appLanguage]?.procedures?.[proc]) || proc; }
 
 function applyLanguageStatic() {
   document.documentElement.lang = appLanguage;
@@ -891,6 +978,10 @@ function applyLanguageStatic() {
     $('sharedPassphraseInput').placeholder = 'Enter strong passphrase (min 10 chars)';
   }
 
+  buildProcedureOptions();
+  document.title = hospitalTxt() + ' — ' + t('appTitle');
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V14 • العربية / English';
+  const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
     opt.textContent = tProc(val);
@@ -937,15 +1028,16 @@ function pretty(iso) {
   });
 }
 
-function followups(iso, procedure) {
-  // Day 0 is the operation date. Friday (weekday === 5) shifts to Saturday.
-  const days = (procedure || '').startsWith('Septoplasty') ? [7, 14, 21, 28] : [3, 7, 14];
+function followups(iso, procedure, fixedDays) {
+  // Day 0 is the operation date. Friday (weekday === 5) shifts to Saturday (if enabled in Settings).
+  const days = fixedDays && fixedDays.length ? fixedDays : scheduleFor(procedure);
   return days.map(n => {
     const originalDate = addDays(iso, n);
     const [y, m, d] = originalDate.split('-').map(Number);
     const weekday = new Date(y, m - 1, d).getDay(); // Friday = 5
-    const date = weekday === 5 ? addDays(originalDate, 1) : originalDate;
-    return { day: n, date, originalDate, movedFromFriday: weekday === 5 };
+    const shift = weekday === 5 && PROFILE.fridayToSaturday !== false;
+    const date = shift ? addDays(originalDate, 1) : originalDate;
+    return { day: n, date, originalDate, movedFromFriday: shift };
   });
 }
 
@@ -2072,13 +2164,13 @@ function buildDailySummaryNotificationPayload(forDate) {
   });
   if (appLanguage === 'ar') {
     return {
-      title: 'مستشفى الفريح — متابعات الأنف والأذن والحنجرة',
+      title: hospitalTxt('ar') + ' — متابعات ' + deptTxt('ar'),
       body: `متابعات اليوم: ${nToday || 'لا يوجد'}\nمتابعات الغد: ${nTomorrow || 'لا يوجد'}`,
       dueTodayCount: nToday, dueTomorrowCount: nTomorrow
     };
   }
   return {
-    title: 'Al Fereh Hospital — ENT Follow-ups',
+    title: hospitalTxt('en') + ' — ' + deptTxt('en') + ' Follow-ups',
     body: `Today: ${nToday || 'none due'}\nTomorrow: ${nTomorrow || 'none due'}`,
     dueTodayCount: nToday, dueTomorrowCount: nTomorrow
   };
@@ -2192,11 +2284,11 @@ function whatsappUrl(p, day = null) {
   const selected = day ? all.filter(x => x.day === day) : all;
   if (appLanguage === 'ar') {
     const schedule = selected.map(x => `• اليوم ${x.day} بعد العملية: ${followupDateLabel(x)}`).join('\n');
-    const msg = `عزيزي/عزيزتي ${p.name}،\n\nمواعيد المتابعة بعد العملية (مستشفى الفريح):\nالعملية: ${procLabel(p)}\nتاريخ العملية: ${pretty(p.operationDate)}\n\n${schedule}\n\nيرجى الحضور في المواعيد المحددة. شكرًا لكم.`;
+    const msg = `عزيزي/عزيزتي ${pName(p)}،\n\nمواعيد المتابعة بعد العملية (${hospitalTxt('ar')}):\nالعملية: ${procLabel(p)}\nتاريخ العملية: ${pretty(p.operationDate)}\n\n${schedule}\n\nيرجى الحضور في المواعيد المحددة. شكرًا لكم.`;
     return 'https://wa.me/' + p.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
   }
   const schedule = selected.map(x => `• Postoperative day ${x.day}: ${followupDateLabel(x)}`).join('\n');
-  const msg = `Dear ${p.name},\n\nYour postoperative follow-up schedule (Al Fereh Hospital):\nOperation: ${procEn(p)}\nDate of surgery: ${pretty(p.operationDate)}\n\n${schedule}\n\nPlease attend as scheduled. Thank you.`;
+  const msg = `Dear ${pName(p)},\n\nYour postoperative follow-up schedule (${hospitalTxt('en')}):\nOperation: ${procEn(p)}\nDate of surgery: ${pretty(p.operationDate)}\n\n${schedule}\n\nPlease attend as scheduled. Thank you.`;
   return 'https://wa.me/' + p.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
 }
 
@@ -2204,10 +2296,21 @@ function validPhone(phone) {
   return /^\d{8,15}$/.test(phone.replace(/\D/g, ''));
 }
 
+// "AHMED ALI" / "ahmed ali" -> "Ahmed Ali" (Arabic letters are left as they are)
+function properName(n) {
+  return String(n || '').replace(/\s+/g, ' ').trim().split(' ').map(w =>
+    w.toLowerCase().replace(/(^|[-'’])([a-z])/g, (m, sep, c) => sep + c.toUpperCase())).join(' ');
+}
+function pName(p) { return properName(p && p.name); }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+const histMonthOpen = new Map();   // remembers which months you opened/closed
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (d && d.classList && d.classList.contains('monthGrp') && !(($('searchPatients')?.value || '').trim())) histMonthOpen.set(d.dataset.month, d.open);
+}, true);
 function render() {
   const root = $('patientList');
   const query = ($('searchPatients')?.value || '').trim().toLowerCase();
@@ -2226,18 +2329,37 @@ function render() {
     ? `عرض ${matches.length} من ${postopCount} سجل مريض`
     : `Showing ${matches.length} of ${postopCount} patient records`;
 
+  const hTitle = document.querySelector('#historyTab [data-i18n="historyTitle"]');
+  if (hTitle) hTitle.textContent = t('historyTitle') + ' (' + postopCount + ')';
   if (!postopCount) {
     root.innerHTML = `<div class="empty">${appLanguage === 'ar' ? 'لا توجد سجلات مرضى محفوظة حتى الآن.' : 'No patients saved yet.'}</div>`;
   } else if (!matches.length) {
     root.innerHTML = `<div class="empty">${appLanguage === 'ar' ? 'لم يتم العثور على مرضى مطابقين.' : 'No matching patients found.'}</div>`;
   } else {
-    const dayWord = appLanguage === 'ar' ? 'اليوم' : 'DAY';
-    root.innerHTML = matches.map(({ p, i }, n) => {
+    const ar = appLanguage === 'ar';
+    const groups = [];
+    matches.forEach(m => {
+      const key = String(m.p.operationDate || '').slice(0, 7) || 'none';
+      let g = groups[groups.length - 1];
+      if (!g || g.key !== key) { g = { key, items: [] }; groups.push(g); }
+      g.items.push(m);
+    });
+    const monthName = key => {
+      if (key === 'none') return ar ? 'بدون تاريخ' : 'No date';
+      const [y, m] = key.split('-').map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString(ar ? 'ar-SA-u-ca-gregory' : 'en-GB', { month: 'long', year: 'numeric' });
+    };
+    const searching = !!query || procedureFilter !== 'all';
+    root.innerHTML = groups.map((g, gi) => {
+      const isOpen = searching || (histMonthOpen.has(g.key) ? histMonthOpen.get(g.key) : gi === 0);
+      const rows = g.items.map(({ p, i }, n) => {
       const ds = allFollowups(p);
       const fileLabel = p.fileNumber ? (appLanguage === 'ar' ? `رقم الملف: ${escapeHtml(p.fileNumber)} · ` : `File No: ${escapeHtml(p.fileNumber)} · `) : '';
       const ageLabel = p.age ? (appLanguage === 'ar' ? `${escapeHtml(String(p.age))} سنوات` : `${escapeHtml(String(p.age))} years`) : (appLanguage === 'ar' ? 'غير مدخل' : 'Not entered');
-      return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(p.name)}</strong><small>${fileLabel}${escapeHtml(procLabel(p))} · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
+      return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong><small>${fileLabel}${escapeHtml(procLabel(p))} · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
       <div class="actions"><button class="secondary" onclick="openPatientPage(${i})">${appLanguage === 'ar' ? 'فتح السجل' : 'Open record'}</button></div><button type="button" class="penBtn cornerPen" onclick="editPatient(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
+      }).join('');
+      return `<details class="monthGrp" data-month="${g.key}"${isOpen ? ' open' : ''}><summary><span>📅 ${monthName(g.key)}</span><span class="mCount">${g.items.length}</span></summary><div class="mBody">${rows}</div></details>`;
     }).join('');
   }
   renderDashboard();
@@ -2269,7 +2391,7 @@ function renderMissed() {
   root.innerHTML = rows.map(({ p, i, f }, n) => {
     const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
     const dayTxt = f.extra ? (ar ? 'زيارة إضافية · اليوم ' : 'Extra visit · Day ') + f.day : (ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day);
-    return `<div class="patient"><strong><span class="numBadge red">${n + 1}</span>${escapeHtml(p.name)}</strong>
+    return `<div class="patient"><strong><span class="numBadge red">${n + 1}</span>${escapeHtml(pName(p))}</strong>
       <small>${file}${escapeHtml(procLabel(p))} · ${dayTxt} · ${pretty(f.date)} · ${escapeHtml(p.phone || '')}</small>
       ${visitControlsHtml(p, i, f.day, 'm', f.date)}
       <div class="actions"><button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div></div>`;
@@ -2303,7 +2425,7 @@ function renderDueList(elementId, targetDate, kind) {
     const handled = attendedNow || missedNow;
     const dkey = i + '_' + day;
     const chip = handled ? `<span class="statusChip ${attendedNow ? 'ok' : 'miss'}">${attendedNow ? '✓ ' + (ar ? 'حضر' : 'Attended') : '✗ ' + (ar ? 'لم يحضر' : 'Missed')}</span>` : '';
-    const nameHtml = `<span class="numBadge${missedNow ? ' red' : ''}">${n + 1}</span>${escapeHtml(p.name)}`;
+    const nameHtml = `<span class="numBadge${missedNow ? ' red' : ''}">${n + 1}</span>${escapeHtml(pName(p))}`;
     if (handled && !dueExpanded.has(dkey)) {         // collapsed: just name + status; tap to open options
       return `<div class="patient dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>`;
     }
@@ -2321,7 +2443,8 @@ window.editPatient = i => {
   $('documentId').value = p.documentId || '';
   $('payType').value = p.payType || '';
   $('phone').value = p.phone || '';
-  $('procedure').value = p.procedure || 'Adenotonsillectomy';
+  ensureProcOption(p.procedure);
+  $('procedure').value = p.procedure || ($('procedure').options[0] && $('procedure').options[0].value) || 'Other';
   toggleOtherSurgery();
   $('procedureOther').value = p.procedureOther || '';
   $('operationDate').value = p.operationDate || '';
@@ -2349,7 +2472,7 @@ window.exportPatients = () => {
     const fs = allFollowups(p);
     const fvals = [];
     for (let n = 0; n < 4; n++) { fvals.push(fs[n]?.day || '', fs[n]?.date || ''); }
-    return [p.name, p.fileNumber || '', p.documentId || '', p.payType || '', p.age, p.phone, (p.procedure === 'Other' ? 'Other: ' + (p.procedureOther || '') : p.procedure), p.operationDate, ...fvals, p.notes, p.complications, (getImages(p).length ? 'Yes (' + getImages(p).length + ')' : 'No'), visitSummary(p)].map(q).join(',');
+    return [pName(p), p.fileNumber || '', p.documentId || '', p.payType || '', p.age, p.phone, (p.procedure === 'Other' ? 'Other: ' + (p.procedureOther || '') : p.procedure), p.operationDate, ...fvals, p.notes, p.complications, (getImages(p).length ? 'Yes (' + getImages(p).length + ')' : 'No'), visitSummary(p)].map(q).join(',');
   });
   const csv = '\uFEFF' + [columns.map(q).join(','), ...rows].join('\r\n');
   saveOrShareFile('ENT_patient_followups_' + localToday() + '.csv', csv, 'text/csv;charset=utf-8;')
@@ -2461,7 +2584,7 @@ function daysBetween(aIso, bIso) {
 // standard schedule + any extra visits the doctor added
 function allFollowups(p) {
   if (isOpd(p)) return [];
-  const base = followups(p.operationDate, p.procedure);
+  const base = followups(p.operationDate, p.procedure, p.followDays);
   const extra = (p.extraVisits || []).map(e => ({ day: e.day, date: e.date, originalDate: e.date, movedFromFriday: !!e.movedFromFriday, extra: true }));
   return base.concat(extra).sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -2626,8 +2749,8 @@ window.sendMissedReminder = (i, day) => {
   const f = allFollowups(p).find(x => x.day === day);
   const when = f ? pretty(f.date) : '';
   const msg = appLanguage === 'ar'
-    ? `عزيزي/عزيزتي ${p.name}،\n\nلم تحضر لموعد المتابعة بعد العملية المحدد بتاريخ ${when} (اليوم ${day} بعد العملية) في مستشفى الفريح.\nيرجى الحضور في أقرب وقت ممكن.\n\nشكرًا لكم.`
-    : `Dear ${p.name},\n\nYou did not attend your scheduled postoperative follow-up on ${when} (day ${day}) at Al Fereh Hospital.\nPlease come as soon as possible.\n\nThank you.`;
+    ? `عزيزي/عزيزتي ${pName(p)}،\n\nلم تحضر لموعد المتابعة بعد العملية المحدد بتاريخ ${when} (اليوم ${day} بعد العملية) في ${hospitalTxt('ar')}.\nيرجى الحضور في أقرب وقت ممكن.\n\nشكرًا لكم.`
+    : `Dear ${pName(p)},\n\nYou did not attend your scheduled postoperative follow-up on ${when} (day ${day}) at ${hospitalTxt('en')}.\nPlease come as soon as possible.\n\nThank you.`;
   window.open('https://wa.me/' + String(p.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   return commitVisit(i, day, (v, now) => Object.assign(v, { attended: !!v.attended, missed: true, missedAt: v.missedAt || now, messageSentAt: now }));
 };
@@ -2805,8 +2928,8 @@ function rxLines(w, abx, analg, cefDays) {
 }
 function rxHeaderInfo(p, w) {
   const ar = appLanguage === 'ar';
-  return { doctor: ar ? 'د. عبد الرحمن جلهوم - أخصائي أول الأنف والأذن' : 'Dr. Abdelrahman Galhoum - ENT Specialist', hospital: ar ? 'مستشفى الفريح' : 'Al Fereh Hospital',
-    patient: (ar ? 'المريض: ' : 'Patient: ') + p.name, weight: (ar ? 'الوزن: ' : 'Weight: ') + fmtMg(w) + ' kg', date: (ar ? 'التاريخ: ' : 'Date: ') + pretty(localToday()) };
+  return { doctor: doctorTxt(ar ? 'ar' : 'en') + ' - ' + titleTxt(ar ? 'ar' : 'en'), hospital: hospitalTxt(ar ? 'ar' : 'en'),
+    patient: (ar ? 'المريض: ' : 'Patient: ') + pName(p), weight: (ar ? 'الوزن: ' : 'Weight: ') + fmtMg(w) + ' kg', date: (ar ? 'التاريخ: ' : 'Date: ') + pretty(localToday()) };
 }
 function rxBodyHtml(p, w, abx, analg, cefDays) {
   const ar = appLanguage === 'ar';
@@ -2887,7 +3010,7 @@ window.sendPrescription = i => {
 // PRE-OPERATIVE WHATSAPP MESSAGE (offered after adding a new patient; also from the record page)
 // Edit the wording below (times, nasal drops, picture links). The doctor can also edit each message before sending.
 // ============================================================================
-const PREOP = { fastFrom: '1:00', arrive: '8:00', drops: 'Decozal' };
+const PREOP = PROFILE.preop;
 // Instruction pictures hosted on the GitHub Pages site (put the files in the repo root, then list the file names here)
 const PREOP_PAGES_BASE = 'https://galhoum20.github.io/Ent-postoperative-followup/';
 const PREOP_IMAGE_FILES = [];
@@ -2912,7 +3035,7 @@ function buildPreopMessage(p, lang) {
   if (lang === 'ar') {
     const when = diff === 0 ? 'اليوم ' + toArDigits(dm) : diff === 1 ? 'يوم غدًا ' + toArDigits(dm) : 'يوم ' + AR_DAYS[wd] + ' ' + toArDigits(dm);
     return [
-      `الأستاذ/الأستاذة ${p.name}`, '',
+      `الأستاذ/الأستاذة ${pName(p)}`, '',
       `نود تذكيركم بأن موعد العملية الخاصة بكم ${procForMessage(p, 'ar')} سيكون ${when} إن شاء الله.`, '',
       'برجاء الالتزام بالتعليمات التالية:', '',
       `1. الصيام: يبدأ الصيام من الساعة ${PREOP.fastFrom} صباحًا حتى موعد العملية، مع الامتناع التام عن الأكل والشرب خلال فترة الصيام.`, '',
@@ -2925,7 +3048,7 @@ function buildPreopMessage(p, lang) {
   }
   const when = diff === 0 ? 'for today, ' + dm + '/' + y : diff === 1 ? 'for tomorrow, ' + dm + '/' + y : 'on ' + EN_DAYS[wd] + ' ' + dm + '/' + y;
   return [
-    `Dear Mr./Ms. ${p.name},`, '',
+    `Dear Mr./Ms. ${pName(p)},`, '',
     `This is a reminder that your surgery (${procForMessage(p, 'en')}) is scheduled ${when}, God willing.`, '',
     'Please follow these instructions:', '',
     `1. Fasting: Fasting starts at ${PREOP.fastFrom} AM until the time of surgery. Please do not eat or drink anything during the fasting period.`, '',
@@ -2951,7 +3074,7 @@ window.openPreop = (i, lang) => {
   preopId = p.id;
   waMode = 'preop';
   preopLang = lang || (appLanguage === 'ar' ? 'ar' : 'en');
-  $('preopTitle').textContent = (appLanguage === 'ar' ? 'واتساب: تعليمات ما قبل العملية - ' : 'WhatsApp: pre-operative instructions - ') + p.name;
+  $('preopTitle').textContent = (appLanguage === 'ar' ? 'واتساب: تعليمات ما قبل العملية - ' : 'WhatsApp: pre-operative instructions - ') + pName(p);
   $('preopSend').textContent = appLanguage === 'ar' ? 'إرسال عبر واتساب' : 'Send on WhatsApp';
   $('preopSkip').textContent = appLanguage === 'ar' ? 'تخطي' : 'Skip';
   setPreopText();
@@ -3002,7 +3125,7 @@ function renderPatientPage() {
   if (!p) { closePatientPage(); return; }
   if (isOpd(p)) { renderOpdPage(p, ppIdx); return; }
   const i = ppIdx, ar = appLanguage === 'ar', today = localToday();
-  $('ppTitle').textContent = p.name;
+  $('ppTitle').textContent = pName(p);
   $('ppBack').textContent = ar ? 'رجوع ›' : '‹ Back';
   const row = (l, v) => (v || v === 0) && String(v) !== '' ? `<div class="ppRow"><b>${l}</b><span>${escapeHtml(v)}</span></div>` : '';
   const all = allFollowups(p);
@@ -3044,7 +3167,7 @@ function renderPatientPage() {
 
   $('ppBody').innerHTML = `
     <div class="ppCard"><h3>${ar ? 'بيانات المريض' : 'Patient details'}</h3>
-      ${row(ar ? 'اسم المريض' : 'Name', p.name)}
+      ${row(ar ? 'اسم المريض' : 'Name', pName(p))}
       ${row(ar ? 'رقم الملف' : 'File No', p.fileNumber)}
       ${row(ar ? 'رقم الوثيقة' : 'Document ID', p.documentId)}
       ${row(ar ? 'النوع' : 'Type', p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '')}
@@ -3080,7 +3203,8 @@ document.addEventListener('click', e => {
   const App = window.Capacitor?.Plugins?.App;
   if (!App || !App.addListener) return;
   App.addListener('backButton', () => {
-    if (!$('preopModal').hidden) closePreop();
+    if ($('setupPage').classList.contains('open')) closeSetup();
+    else if (!$('preopModal').hidden) closePreop();
     else if ($('imgViewer').classList.contains('open')) closeImageViewer();
     else if (ppIdx !== null) closePatientPage();
     else if (appMode !== 'home') setMode('home');
@@ -3116,7 +3240,7 @@ function renderUpcoming() {
       html += `<div class="upDate">${pretty(f.date)} · ${rel}</div>`;
     }
     const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
-    html += `<div class="upRow ${overdue ? 'overdue' : ''}"><strong><span class="numBadge">${n + 1}</span>${escapeHtml(p.name)}</strong>
+    html += `<div class="upRow ${overdue ? 'overdue' : ''}"><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong>
       <small>${file}${escapeHtml(procLabel(p))} · ${ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day}${overdue ? (ar ? ' · لم تُسجَّل الحالة' : ' · not recorded') : ''}</small>
       <div class="actions"><button class="secondary" onclick="openPatientFile(${i})">${ar ? 'فتح السجل' : 'Open record'}</button>
       <button class="secondary" onclick="sendDay(${i},${f.day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button></div></div>`;
@@ -3245,6 +3369,7 @@ function fillFromText(raw) {
   setField('phone', r.phone);
   if (r.age !== undefined) setField('age', r.age);
   setField('operationDate', r.iso);
+  if (r.procedure && !findSurgery(r.procedure)) r.procedure = '';
   if (r.procedure) setField('procedure', r.procedure);
   const noteBits = [];
   if (r.diagnosis) noteBits.push((ar ? 'التشخيص: ' : 'Diagnosis: ') + r.diagnosis);
@@ -3410,7 +3535,7 @@ $('patientForm').addEventListener('submit', async e => {
     const existingId = editingIndex !== null ? patients[editingIndex].id : ('pt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7));
     const patient = {
       id: existingId,
-      name: $('patientName').value.trim(),
+      name: properName($('patientName').value),
       fileNumber,
       documentId: $('documentId').value.replace(/\D/g, ''),
       payType: $('payType').value,
@@ -3418,6 +3543,8 @@ $('patientForm').addEventListener('submit', async e => {
       procedure: $('procedure').value,
       procedureOther: $('procedure').value === 'Other' ? $('procedureOther').value.trim() : '',
       operationDate,
+      followDays: (editingIndex !== null && patients[editingIndex].procedure === $('procedure').value && patients[editingIndex].followDays)
+        ? patients[editingIndex].followDays : scheduleFor($('procedure').value),
       age: $('age').value,
       notes: $('notes').value.trim(),
       complications: $('complications').value.trim(),
@@ -3513,22 +3640,22 @@ function buildOpdMessage(p, lang) {
   if (lang === 'ar') {
     return [
       'السلام عليكم ورحمة الله وبركاته،', '',
-      `الأستاذ/الأستاذة ${p.name}`, '',
-      'معكم قسم الأنف والأذن والحنجرة – مستشفى الفريح.', '',
+      `الأستاذ/الأستاذة ${pName(p)}`, '',
+      `معكم قسم ${deptTxt('ar')} – ${hospitalTxt('ar')}.`, '',
       `نود الاطمئنان على حالتكم الصحية بعد زيارتكم للقسم بتاريخ ${opdDate(p.visitDate, 'ar')}، ومعرفة مدى التحسن وما إذا كانت هناك أي أعراض جديدة أو مستجدات.`, '',
       'نتمنى لكم دوام الصحة والعافية.', '',
-      'قسم الأنف والأذن والحنجرة',
-      'مستشفى الفريح'
+      'قسم ' + deptTxt('ar'),
+      hospitalTxt('ar')
     ].join('\n');
   }
   return [
     'Assalamu Alaikum wa Rahmatullahi wa Barakatuh,', '',
-    `Dear Mr./Ms. ${p.name},`, '',
-    'This is the ENT Department – Al Fereh Hospital.', '',
+    `Dear Mr./Ms. ${pName(p)},`, '',
+    `This is the ${deptTxt('en')} Department – ${hospitalTxt('en')}.`, '',
     `We would like to check on your health after your visit to our department on ${opdDate(p.visitDate, 'en')}, and to know how much you have improved and whether you have any new symptoms or concerns.`, '',
     'We wish you continued good health.', '',
-    'ENT Department',
-    'Al Fereh Hospital'
+    deptTxt('en') + ' Department',
+    hospitalTxt('en')
   ].join('\n');
 }
 window.openOpdMessage = (i, lang) => {
@@ -3537,7 +3664,7 @@ window.openOpdMessage = (i, lang) => {
   preopId = p.id;
   waMode = 'opd';
   preopLang = lang || (appLanguage === 'ar' ? 'ar' : 'en');
-  $('preopTitle').textContent = (appLanguage === 'ar' ? 'واتساب: رسالة الاطمئنان - ' : 'WhatsApp: check-up message - ') + p.name;
+  $('preopTitle').textContent = (appLanguage === 'ar' ? 'واتساب: رسالة الاطمئنان - ' : 'WhatsApp: check-up message - ') + pName(p);
   $('preopSend').textContent = appLanguage === 'ar' ? 'إرسال عبر واتساب' : 'Send on WhatsApp';
   $('preopSkip').textContent = appLanguage === 'ar' ? 'لاحقًا' : 'Later';
   setPreopText();
@@ -3563,7 +3690,7 @@ function renderOpdList() {
     const sent = p.opdMsgSentAt ? `<span class="sentChip">✓ ${ar ? 'أُرسلت الرسالة' : 'Message sent'}</span>` : '';
     const dx = p.diagnosis ? `<span class="opdDx"><b>${ar ? 'التشخيص:' : 'Dx:'}</b> ${escapeHtml(p.diagnosis)}</span>` : '';
     const cc = p.complaint ? `<span class="opdDx"><b>${ar ? 'الشكوى:' : 'C/O:'}</b> ${escapeHtml(p.complaint)}</span>` : '';
-    return `<div class="patient histRow"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(p.name)}${sent}</strong>
+    return `<div class="patient histRow"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}${sent}</strong>
       <small>${file}${ar ? 'الزيارة:' : 'Visit:'} ${pretty(p.visitDate)} · ${escapeHtml(p.phone || '')}</small>${cc}${dx}</div>
       <div class="actions"><button class="secondary" onclick="openOpdMessage(${i})">${ar ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}</button>
       <button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div>
@@ -3574,13 +3701,13 @@ $('opdSearch').addEventListener('input', renderOpdList);
 
 function renderOpdPage(p, i) {
   const ar = appLanguage === 'ar';
-  $('ppTitle').textContent = p.name;
+  $('ppTitle').textContent = pName(p);
   $('ppBack').textContent = ar ? 'رجوع ›' : '‹ Back';
   const row = (l, v) => (v || v === 0) && String(v) !== '' ? `<div class="ppRow"><b>${l}</b><span>${escapeHtml(v)}</span></div>` : '';
   const block = (l, v) => v ? `<p style="margin:0 0 8px;white-space:pre-wrap"><b>${l}</b> ${escapeHtml(v)}</p>` : '';
   $('ppBody').innerHTML = `
     <div class="ppCard"><h3>${ar ? 'بيانات المريض (عيادة خارجية)' : 'Patient details (OPD)'}</h3>
-      ${row(ar ? 'اسم المريض' : 'Name', p.name)}
+      ${row(ar ? 'اسم المريض' : 'Name', pName(p))}
       ${row(ar ? 'رقم الملف' : 'File No', p.fileNumber)}
       ${row(ar ? 'رقم الوثيقة' : 'Document ID', p.documentId)}
       ${row(ar ? 'النوع' : 'Type', p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '')}
@@ -3636,7 +3763,7 @@ $('opdForm').addEventListener('submit', async e => {
   const rec = {
     id: idx >= 0 ? patients[idx].id : ('pt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7)),
     kind: 'opd',
-    name: $('opdName').value.trim(),
+    name: properName($('opdName').value),
     fileNumber: $('opdFile').value.replace(/\D/g, ''),
     documentId: $('opdDoc').value.replace(/\D/g, ''),
     payType: $('opdPayType').value,
@@ -3678,7 +3805,7 @@ window.exportOpd = () => {
   if (!list.length) { alert(appLanguage === 'ar' ? 'لا توجد سجلات لتصديرها.' : 'There are no records to export.'); return; }
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const cols = ['Patient name', 'Hospital file number', 'Document ID', 'Type', 'Age (years)', 'WhatsApp number', 'Visit date', 'Complaint', 'Diagnosis', 'Clinical notes', 'Check-up message sent'];
-  const rows = list.map(p => [p.name, p.fileNumber, p.documentId, p.payType, p.age, p.phone, p.visitDate, p.complaint, p.diagnosis, p.notes, p.opdMsgSentAt ? fmtDT(p.opdMsgSentAt) : ''].map(q).join(','));
+  const rows = list.map(p => [pName(p), p.fileNumber, p.documentId, p.payType, p.age, p.phone, p.visitDate, p.complaint, p.diagnosis, p.notes, p.opdMsgSentAt ? fmtDT(p.opdMsgSentAt) : ''].map(q).join(','));
   const csv = '﻿' + [cols.map(q).join(','), ...rows].join('\r\n');
   saveOrShareFile('ENT_OPD_patients_' + localToday() + '.csv', csv, 'text/csv;charset=utf-8;')
     .catch(err => alert('Export failed: ' + (err.message || err)));
@@ -3738,6 +3865,150 @@ $('opdDxPick').addEventListener('change', e => {
   if (d) addDiagnosis(d.text);
 });
 $('opdDiagnosis').addEventListener('input', renderDxPicker);
+
+
+// ---- Procedure lists built from the doctor's own surgeries ----
+function buildProcedureOptions() {
+  const sel = $('procedure'), hist = $('historyProcedure');
+  if (!sel || !hist) return;
+  const curSel = sel.value, curHist = hist.value;
+  const names = (PROFILE.surgeries || []).map(x => x.en);
+  const used = [...new Set(patients.filter(p => !isOpd(p) && p.procedure && p.procedure !== 'Other' && !names.includes(p.procedure)).map(p => p.procedure))];
+  const opt = v => `<option value="${escapeHtml(v)}">${escapeHtml(tProc(v))}</option>`;
+  sel.innerHTML = names.map(opt).join('') + opt('Other');
+  hist.innerHTML = `<option value="all">${escapeHtml(tProc('All operations'))}</option>` + names.concat(used).map(opt).join('') + opt('Other');
+  if ([...sel.options].some(o => o.value === curSel)) sel.value = curSel;
+  hist.value = [...hist.options].some(o => o.value === curHist) ? curHist : 'all';
+}
+function ensureProcOption(v) {
+  if (!v) return;
+  const sel = $('procedure');
+  if (![...sel.options].some(o => o.value === v)) { const o = document.createElement('option'); o.value = v; o.textContent = tProc(v); sel.insertBefore(o, sel.lastElementChild); }
+}
+
+// ---- Settings page ----
+let setupDraft = null, setupFirstRun = false;
+window.openSetup = (firstRun) => {
+  setupFirstRun = !!firstRun;
+  setupDraft = JSON.parse(JSON.stringify(PROFILE));
+  if (setupFirstRun) Object.assign(setupDraft, { doctorNameAr: '', doctorNameEn: '', titleAr: '', titleEn: '' });
+  renderSetup();
+  $('setupPage').classList.add('open');
+  $('setupPage').scrollTop = 0;
+  document.documentElement.classList.add('pageOpen');
+};
+window.closeSetup = () => {
+  if (setupFirstRun && !profileSaved()) { alert(appLanguage === 'ar' ? 'يرجى إدخال اسمك ثم الضغط على حفظ.' : 'Please enter your name, then tap Save.'); return; }
+  $('setupPage').classList.remove('open');
+  document.documentElement.classList.remove('pageOpen');
+  setupDraft = null;
+};
+function readSetupDraft() {
+  if (!setupDraft) return;
+  const v = id => ($(id) ? $(id).value.trim() : '');
+  ['doctorNameAr', 'doctorNameEn', 'titleAr', 'titleEn', 'deptAr', 'deptEn', 'hospitalAr', 'hospitalEn'].forEach(k => { if ($('sp_' + k)) setupDraft[k] = v('sp_' + k); });
+  setupDraft.surgeries = setupDraft.surgeries.map((sg, k) => ({
+    en: $('sg_en_' + k) ? v('sg_en_' + k) : sg.en,
+    ar: $('sg_ar_' + k) ? v('sg_ar_' + k) : sg.ar,
+    days: $('sg_d_' + k) ? parseDays(v('sg_d_' + k)) : sg.days,
+    _old: sg._old !== undefined ? sg._old : sg.en
+  }));
+  if ($('sp_otherDays')) setupDraft.otherDays = parseDays(v('sp_otherDays'));
+  if ($('sp_friday')) setupDraft.fridayToSaturday = $('sp_friday').checked;
+  setupDraft.preop = { fastFrom: v('sp_fast') || '1:00', arrive: v('sp_arrive') || '8:00', drops: v('sp_drops') };
+}
+function renderSetup() {
+  const ar = appLanguage === 'ar', d = setupDraft;
+  $('setupTitle').textContent = ar ? 'الطبيب والعمليات ومواعيد المتابعة' : 'Doctor, surgeries & follow-up days';
+  $('setupBack').textContent = ar ? 'رجوع ›' : '‹ Back';
+  const inp = (id, label, val, ph, dir) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" value="${escapeHtml(val || '')}" placeholder="${escapeHtml(ph || '')}"${dir ? ` dir="${dir}"` : ''}></div>`;
+  const surg = d.surgeries.map((sg, k) => `<div class="surgRow">
+      <div class="surgHead"><span>${ar ? 'عملية' : 'Surgery'} ${k + 1}</span><button type="button" class="remove" onclick="setupRemoveSurgery(${k})">✕ ${ar ? 'حذف' : 'Remove'}</button></div>
+      <div class="grid">
+        ${inp('sg_en_' + k, ar ? 'الاسم بالإنجليزي' : 'Name in English', sg.en, 'Tonsillectomy', 'ltr')}
+        ${inp('sg_ar_' + k, ar ? 'الاسم بالعربي' : 'Name in Arabic', sg.ar, 'استئصال اللوزتين', 'rtl')}
+      </div>
+      ${inp('sg_d_' + k, ar ? 'أيام المتابعة بعد العملية (مثال: 3, 7, 14)' : 'Follow-up days after surgery (e.g. 3, 7, 14)', (sg.days || []).join(', '), '3, 7, 14', 'ltr')}
+    </div>`).join('');
+  $('setupBody').innerHTML = `
+    ${setupFirstRun ? `<div class="ppCard" style="border-top:4px solid var(--teal)"><h3>${ar ? 'مرحبًا 👋' : 'Welcome 👋'}</h3><div class="hint">${ar ? 'أدخل اسمك وتخصصك وعملياتك ومواعيد المتابعة الخاصة بك. يمكنك تغييرها لاحقًا من زر ⚙️ في الصفحة الأولى.' : 'Enter your name, specialty, your surgeries and your own follow-up days. You can change them later from the ⚙️ button on the first page.'}</div></div>` : ''}
+    <div class="ppCard"><h3>${ar ? 'الطبيب' : 'Doctor'}</h3>
+      <div class="grid">
+        ${inp('sp_doctorNameAr', ar ? 'الاسم بالعربي' : 'Name in Arabic', d.doctorNameAr, 'د. ...', 'rtl')}
+        ${inp('sp_doctorNameEn', ar ? 'الاسم بالإنجليزي' : 'Name in English', d.doctorNameEn, 'Dr. ...', 'ltr')}
+        ${inp('sp_titleAr', ar ? 'التخصص / اللقب بالعربي' : 'Specialty / title in Arabic', d.titleAr, 'أخصائي ...', 'rtl')}
+        ${inp('sp_titleEn', ar ? 'التخصص / اللقب بالإنجليزي' : 'Specialty / title in English', d.titleEn, '... Specialist', 'ltr')}
+      </div></div>
+    <div class="ppCard"><h3>${ar ? 'القسم والمستشفى (يظهر في العنوان ورسائل الواتساب)' : 'Department & hospital (shown in the header and WhatsApp messages)'}</h3>
+      <div class="grid">
+        ${inp('sp_deptAr', ar ? 'القسم بالعربي (بدون كلمة قسم)' : 'Department in Arabic (without the word قسم)', d.deptAr, 'الأنف والأذن والحنجرة', 'rtl')}
+        ${inp('sp_deptEn', ar ? 'القسم بالإنجليزي (مثال: ENT)' : 'Department in English (e.g. ENT)', d.deptEn, 'ENT', 'ltr')}
+        ${inp('sp_hospitalAr', ar ? 'المستشفى بالعربي' : 'Hospital in Arabic', d.hospitalAr, 'مستشفى ...', 'rtl')}
+        ${inp('sp_hospitalEn', ar ? 'المستشفى بالإنجليزي' : 'Hospital in English', d.hospitalEn, '... Hospital', 'ltr')}
+      </div></div>
+    <div class="ppCard"><h3>${ar ? 'العمليات ومواعيد المتابعة' : 'Surgeries & follow-up days'}</h3>
+      <div class="hint" style="margin-bottom:10px">${ar ? 'يوم العملية = اليوم 0. كل عملية لها أيام المتابعة الخاصة بها. التغيير يطبَّق على المرضى الجدد فقط؛ المرضى المسجّلون يحتفظون بمواعيدهم.' : 'Operation day = day 0. Each surgery has its own follow-up days. Changes apply to new patients only; patients already saved keep their dates.'}</div>
+      ${surg || `<div class="empty">${ar ? 'لا توجد عمليات. أضف عملية.' : 'No surgeries yet. Add one.'}</div>`}
+      <button type="button" class="plusBtn" style="width:100%" onclick="setupAddSurgery()">＋ ${ar ? 'إضافة عملية' : 'Add surgery'}</button>
+      <div style="margin-top:12px">${inp('sp_otherDays', ar ? 'أيام المتابعة لـ "أخرى" (عملية غير موجودة في القائمة)' : 'Follow-up days for "Other" (a surgery not in the list)', (d.otherDays || []).join(', '), '3, 7, 14', 'ltr')}</div>
+      <label class="chkRow"><input type="checkbox" id="sp_friday" ${d.fridayToSaturday !== false ? 'checked' : ''}> ${ar ? 'إذا وافق الموعد يوم الجمعة يُنقل إلى السبت' : 'Move a visit that falls on Friday to Saturday'}</label>
+    </div>
+    <div class="ppCard"><h3>${ar ? 'رسالة تعليمات ما قبل العملية' : 'Pre-operative instructions message'}</h3>
+      <div class="grid">
+        ${inp('sp_fast', ar ? 'بداية الصيام (صباحًا)' : 'Fasting starts (AM)', d.preop?.fastFrom, '1:00', 'ltr')}
+        ${inp('sp_arrive', ar ? 'موعد الحضور (صباحًا)' : 'Arrival time (AM)', d.preop?.arrive, '8:00', 'ltr')}
+        ${inp('sp_drops', ar ? 'اسم نقط الأنف' : 'Nasal drops name', d.preop?.drops, 'Decozal', 'ltr')}
+      </div></div>
+    <button type="button" class="primary" onclick="saveSetup()">${ar ? 'حفظ' : 'Save'}</button>
+    <div style="height:30px"></div>`;
+}
+window.setupAddSurgery = () => { readSetupDraft(); setupDraft.surgeries.push({ en: '', ar: '', days: (setupDraft.otherDays || [3, 7, 14]).slice() }); renderSetup(); const k = setupDraft.surgeries.length - 1; setTimeout(() => { $('sg_en_' + k)?.focus(); }, 50); };
+window.setupRemoveSurgery = k => {
+  readSetupDraft();
+  const sg = setupDraft.surgeries[k];
+  if (sg && (sg.en || sg.ar) && !confirm((appLanguage === 'ar' ? 'حذف هذه العملية من القائمة؟ المرضى المسجّلون بها لن يُحذفوا.\n' : 'Remove this surgery from the list? Patients already saved with it are kept.\n') + (sg.en || sg.ar))) return;
+  setupDraft.surgeries.splice(k, 1);
+  renderSetup();
+};
+window.saveSetup = async () => {
+  readSetupDraft();
+  const ar = appLanguage === 'ar', d = setupDraft;
+  if (!d.doctorNameAr && !d.doctorNameEn) { alert(ar ? 'يرجى إدخال اسم الطبيب.' : 'Please enter the doctor name.'); return; }
+  if (!d.doctorNameAr) d.doctorNameAr = d.doctorNameEn;
+  if (!d.doctorNameEn) d.doctorNameEn = d.doctorNameAr;
+  if (!d.titleAr) d.titleAr = d.titleEn; if (!d.titleEn) d.titleEn = d.titleAr;
+  if (!d.deptAr) d.deptAr = d.deptEn || DEFAULT_PROFILE.deptAr; if (!d.deptEn) d.deptEn = d.deptAr;
+  if (!d.hospitalAr) d.hospitalAr = d.hospitalEn || DEFAULT_PROFILE.hospitalAr; if (!d.hospitalEn) d.hospitalEn = d.hospitalAr;
+  const list = [];
+  for (const sg of d.surgeries) {
+    if (!sg.en && !sg.ar) continue;
+    const en = sg.en || sg.ar;
+    if (!sg.days.length) { alert((ar ? 'اكتب أيام المتابعة للعملية: ' : 'Enter the follow-up days for: ') + en); return; }
+    if (en === 'Other' || list.some(x => x.en.toLowerCase() === en.toLowerCase())) { alert((ar ? 'اسم العملية مكرر: ' : 'Duplicate surgery name: ') + en); return; }
+    list.push({ en, ar: sg.ar || en, days: sg.days, _old: sg._old });
+  }
+  if (!d.otherDays.length) d.otherDays = [3, 7, 14];
+  // 1) patients already saved keep their current dates (snapshot with the OLD settings)
+  let changed = false;
+  patients.forEach(p => {
+    if (!isOpd(p) && !(p.followDays && p.followDays.length)) { p.followDays = scheduleFor(p.procedure); changed = true; }
+  });
+  // 2) a renamed surgery renames its patients too
+  list.forEach(sg => {
+    if (sg._old && sg._old !== sg.en) patients.forEach(p => { if (!isOpd(p) && p.procedure === sg._old) { p.procedure = sg.en; p.updatedAt = new Date().toISOString(); changed = true; } });
+    delete sg._old;
+  });
+  const next = Object.assign({}, d, { surgeries: list });
+  PROFILE = next;
+  Object.assign(PREOP, next.preop); PROFILE.preop = PREOP;
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(PROFILE));
+  if (changed) { try { await save(true); } catch (_) {} }
+  setupFirstRun = false;
+  closeSetup();
+  applyLanguageStatic();
+  renderPreview();
+  render();
+};
 
 // ---- OPD: fill from a photo or pasted hospital text (same reader as the postoperative form) ----
 function fillOpdFromText(raw) {
@@ -3853,6 +4124,10 @@ async function initializeAuth() {
   render();
   renderConflictBanner();
   updateSyncStatusUI();
+  if (!profileSaved()) {
+    if (patients.length) localStorage.setItem(PROFILE_KEY, JSON.stringify(PROFILE));   // existing user: keep current settings
+    else openSetup(true);                                                              // new doctor: welcome & setup
+  }
 
   // Schedule Android native 11 AM daily notification if running in Capacitor APK
   await syncAndroid11AMNotificationSchedule();
