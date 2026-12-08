@@ -616,7 +616,7 @@ details.monthGrp>.mBody{padding:0 12px 6px}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V14 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V14.1 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -980,7 +980,7 @@ function applyLanguageStatic() {
 
   buildProcedureOptions();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V14 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V14.1 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2357,7 +2357,7 @@ function render() {
       const fileLabel = p.fileNumber ? (appLanguage === 'ar' ? `رقم الملف: ${escapeHtml(p.fileNumber)} · ` : `File No: ${escapeHtml(p.fileNumber)} · `) : '';
       const ageLabel = p.age ? (appLanguage === 'ar' ? `${escapeHtml(String(p.age))} سنوات` : `${escapeHtml(String(p.age))} years`) : (appLanguage === 'ar' ? 'غير مدخل' : 'Not entered');
       return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong><small>${fileLabel}${escapeHtml(procLabel(p))} · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
-      <div class="actions"><button class="secondary" onclick="openPatientPage(${i})">${appLanguage === 'ar' ? 'فتح السجل' : 'Open record'}</button></div><button type="button" class="penBtn cornerPen" onclick="editPatient(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
+      <div class="actions"><button class="secondary" onclick="openCheckMessage(${i})">${appLanguage === 'ar' ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}${p.checkMsgSentAt ? ' ✓' : ''}</button><button class="secondary" onclick="openPatientPage(${i})">${appLanguage === 'ar' ? 'فتح السجل' : 'Open record'}</button></div><button type="button" class="penBtn cornerPen" onclick="editPatient(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
       }).join('');
       return `<details class="monthGrp" data-month="${g.key}"${isOpen ? ' open' : ''}><summary><span>📅 ${monthName(g.key)}</span><span class="mCount">${g.items.length}</span></summary><div class="mBody">${rows}</div></details>`;
     }).join('');
@@ -3063,7 +3063,7 @@ let preopId = null, preopLang = 'ar', waMode = 'preop';
 function setPreopText() {
   const p = patients.find(x => x.id === preopId);
   if (!p) return;
-  $('preopText').value = waMode === 'opd' ? buildOpdMessage(p, preopLang) : buildPreopMessage(p, preopLang);
+  $('preopText').value = waMode === 'opd' ? buildOpdMessage(p, preopLang) : waMode === 'check' ? buildCheckMessage(p, preopLang) : buildPreopMessage(p, preopLang);
   $('preopText').dir = preopLang === 'ar' ? 'rtl' : 'ltr';
   $('preopAr').classList.toggle('on', preopLang === 'ar');
   $('preopEn').classList.toggle('on', preopLang === 'en');
@@ -3092,11 +3092,12 @@ $('preopSend').addEventListener('click', async () => {
   if (!digits) { alert(appLanguage === 'ar' ? 'لا يوجد رقم واتساب لهذا المريض.' : 'This patient has no WhatsApp number.'); return; }
   window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent($('preopText').value), '_blank', 'noopener');
   const now = new Date().toISOString();
-  patients[idx] = Object.assign({}, p, waMode === 'opd' ? { opdMsgSentAt: now, updatedAt: now } : { preopSentAt: now, updatedAt: now });
+  patients[idx] = Object.assign({}, p, waMode === 'opd' ? { opdMsgSentAt: now, updatedAt: now } : waMode === 'check' ? { checkMsgSentAt: now, updatedAt: now } : { preopSentAt: now, updatedAt: now });
   try { await save(true); } catch (_) {}
   closePreop();
   renderDashboard();
-  renderOpdList();
+  render();
+  if (ppIdx !== null && $('patientPage').classList.contains('open')) renderPatientPage();
   if (ppIdx !== null) renderPatientPage();
 });
 // offered right after a NEW patient is saved (only when the surgery date is today or later)
@@ -3190,10 +3191,12 @@ function renderPatientPage() {
       ${p.complications ? `<p style="margin:0"><b>${ar ? 'المضاعفات:' : 'Complications:'}</b> ${escapeHtml(p.complications)}</p>` : ''}</div>` : ''}
     ${imgs.length ? `<div class="ppCard"><h3>${ar ? 'الصور' : 'Images'} (${imgs.length})</h3><div class="thumbGrid">${imgs.map(src => `<img class="ctThumb" src="${src}" alt="">`).join('')}</div></div>` : ''}
     <div class="actions">
+      <button type="button" class="primary" onclick="openCheckMessage(${i})">${ar ? 'واتساب: الاطمئنان على المريض' : 'WhatsApp: check on patient'}</button>
       <button type="button" class="secondary" onclick="openPreop(${i})">${ar ? 'واتساب: تعليمات ما قبل العملية' : 'WhatsApp: pre-op instructions'}</button>
       <button type="button" class="secondary" onclick="sendAll(${i})">${ar ? 'واتساب - كل المواعيد' : 'WhatsApp all dates'}</button>
       <button type="button" class="remove" onclick="removePatient(${i})">${ar ? 'حذف المريض' : 'Delete patient'}</button>
-    </div>`;
+    </div>
+    ${p.checkMsgSentAt ? `<div class="hint">✓ ${ar ? 'آخر رسالة اطمئنان: ' : 'Last check-up message: '}${fmtDT(p.checkMsgSentAt)}</div>` : ''}`;
 }
 document.addEventListener('click', e => {
   if (e.target.id === 'ppBack') closePatientPage();
@@ -4008,6 +4011,41 @@ window.saveSetup = async () => {
   applyLanguageStatic();
   renderPreview();
   render();
+};
+
+
+// ---- Postoperative: WhatsApp "check on the patient" message (any time) ----
+function buildCheckMessage(p, lang) {
+  if (lang === 'ar') {
+    return [
+      `عزيزي/عزيزتي ${pName(p)}`, '',
+      `معكم قسم ${deptTxt('ar')} – ${hospitalTxt('ar')}.`, '',
+      'نود الاطمئنان على حالتكم الصحية ومعرفة المستجدات ومدى التحسن وما إذا كانت هناك أي أعراض جديدة.', '',
+      'نتمنى لكم دوام الصحة والعافية.', '',
+      'قسم ' + deptTxt('ar'),
+      hospitalTxt('ar')
+    ].join('\n');
+  }
+  return [
+    `Dear ${pName(p)},`, '',
+    `This is the ${deptTxt('en')} Department – ${hospitalTxt('en')}.`, '',
+    'We would like to check on your health and know about any updates, how much you have improved, and whether you have any new symptoms.', '',
+    'We wish you continued good health.', '',
+    deptTxt('en') + ' Department',
+    hospitalTxt('en')
+  ].join('\n');
+}
+window.openCheckMessage = (i, lang) => {
+  const p = patients[i];
+  if (!p) return;
+  preopId = p.id;
+  waMode = 'check';
+  preopLang = lang || (appLanguage === 'ar' ? 'ar' : 'en');
+  $('preopTitle').textContent = (appLanguage === 'ar' ? 'واتساب: الاطمئنان على المريض - ' : 'WhatsApp: check on patient - ') + pName(p);
+  $('preopSend').textContent = appLanguage === 'ar' ? 'إرسال عبر واتساب' : 'Send on WhatsApp';
+  $('preopSkip').textContent = appLanguage === 'ar' ? 'إلغاء' : 'Cancel';
+  setPreopText();
+  $('preopModal').hidden = false;
 };
 
 // ---- OPD: fill from a photo or pasted hospital text (same reader as the postoperative form) ----
