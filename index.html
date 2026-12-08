@@ -328,6 +328,8 @@ details.monthGrp>.mBody{padding:0 12px 6px}
 .chkRow{display:flex;align-items:center;gap:10px;font-weight:600}
 .chkRow input{width:auto}
 .settingsBtn{width:100%;margin-top:14px;background:#fff;color:var(--purple);border:1px solid var(--border)}
+.openFileBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#650568;color:#fff;border:0}
+.openFileBtn svg{width:20px;height:20px;flex:none}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -616,7 +618,7 @@ details.monthGrp>.mBody{padding:0 12px 6px}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V14.1 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V14.2 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -980,7 +982,7 @@ function applyLanguageStatic() {
 
   buildProcedureOptions();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V14.1 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V14.2 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2297,6 +2299,7 @@ function validPhone(phone) {
 }
 
 // "AHMED ALI" / "ahmed ali" -> "Ahmed Ali" (Arabic letters are left as they are)
+const FOLDER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg>';
 function properName(n) {
   return String(n || '').replace(/\s+/g, ' ').trim().split(' ').map(w =>
     w.toLowerCase().replace(/(^|[-'’])([a-z])/g, (m, sep, c) => sep + c.toUpperCase())).join(' ');
@@ -2357,7 +2360,7 @@ function render() {
       const fileLabel = p.fileNumber ? (appLanguage === 'ar' ? `رقم الملف: ${escapeHtml(p.fileNumber)} · ` : `File No: ${escapeHtml(p.fileNumber)} · `) : '';
       const ageLabel = p.age ? (appLanguage === 'ar' ? `${escapeHtml(String(p.age))} سنوات` : `${escapeHtml(String(p.age))} years`) : (appLanguage === 'ar' ? 'غير مدخل' : 'Not entered');
       return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong><small>${fileLabel}${escapeHtml(procLabel(p))} · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
-      <div class="actions"><button class="secondary" onclick="openCheckMessage(${i})">${appLanguage === 'ar' ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}${p.checkMsgSentAt ? ' ✓' : ''}</button><button class="secondary" onclick="openPatientPage(${i})">${appLanguage === 'ar' ? 'فتح السجل' : 'Open record'}</button></div><button type="button" class="penBtn cornerPen" onclick="editPatient(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
+      <div class="actions"><button class="secondary" onclick="openCheckMessage(${i})">${appLanguage === 'ar' ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}${p.checkMsgSentAt ? ' ✓' : ''}</button><button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${appLanguage === 'ar' ? 'فتح الملف' : 'Open file'}</button></div><button type="button" class="penBtn cornerPen" onclick="editPatient(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
       }).join('');
       return `<details class="monthGrp" data-month="${g.key}"${isOpen ? ' open' : ''}><summary><span>📅 ${monthName(g.key)}</span><span class="mCount">${g.items.length}</span></summary><div class="mBody">${rows}</div></details>`;
     }).join('');
@@ -2394,7 +2397,7 @@ function renderMissed() {
     return `<div class="patient"><strong><span class="numBadge red">${n + 1}</span>${escapeHtml(pName(p))}</strong>
       <small>${file}${escapeHtml(procLabel(p))} · ${dayTxt} · ${pretty(f.date)} · ${escapeHtml(p.phone || '')}</small>
       ${visitControlsHtml(p, i, f.day, 'm', f.date)}
-      <div class="actions"><button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div></div>`;
+      <div class="actions"><button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div></div>`;
   }).join('');
 }
 
@@ -2430,7 +2433,7 @@ function renderDueList(elementId, targetDate, kind) {
       return `<div class="patient dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>`;
     }
     const head = handled ? `<div class="dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>` : `<strong>${nameHtml}</strong>`;
-    return `<div class="patient">${head}<small>${fileTxt}${escapeHtml(procLabel(p))} · ${dayTxt} · ${escapeHtml(p.phone)}${friTxt}</small><div class="actions"><button class="secondary" onclick="sendDay(${i},${day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button><button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div>${kind === 'today' ? visitControlsHtml(p, i, day, 'd', targetDate) : ''}</div>`;
+    return `<div class="patient">${head}<small>${fileTxt}${escapeHtml(procLabel(p))} · ${dayTxt} · ${escapeHtml(p.phone)}${friTxt}</small><div class="actions"><button class="secondary" onclick="sendDay(${i},${day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button><button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div>${kind === 'today' ? visitControlsHtml(p, i, day, 'd', targetDate) : ''}</div>`;
   }).join('');
 }
 
@@ -3245,7 +3248,7 @@ function renderUpcoming() {
     const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
     html += `<div class="upRow ${overdue ? 'overdue' : ''}"><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong>
       <small>${file}${escapeHtml(procLabel(p))} · ${ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day}${overdue ? (ar ? ' · لم تُسجَّل الحالة' : ' · not recorded') : ''}</small>
-      <div class="actions"><button class="secondary" onclick="openPatientFile(${i})">${ar ? 'فتح السجل' : 'Open record'}</button>
+      <div class="actions"><button class="openFileBtn" onclick="openPatientFile(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button>
       <button class="secondary" onclick="sendDay(${i},${f.day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button></div></div>`;
   });
   root.innerHTML = html;
@@ -3696,7 +3699,7 @@ function renderOpdList() {
     return `<div class="patient histRow"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}${sent}</strong>
       <small>${file}${ar ? 'الزيارة:' : 'Visit:'} ${pretty(p.visitDate)} · ${escapeHtml(p.phone || '')}</small>${cc}${dx}</div>
       <div class="actions"><button class="secondary" onclick="openOpdMessage(${i})">${ar ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}</button>
-      <button class="secondary" onclick="openPatientPage(${i})">${ar ? 'فتح السجل' : 'Open record'}</button></div>
+      <button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div>
       <button type="button" class="penBtn cornerPen" onclick="editOpd(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
   }).join('');
 }
