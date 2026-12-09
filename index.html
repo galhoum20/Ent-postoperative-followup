@@ -437,6 +437,24 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 .tlHead{font-weight:700;font-size:.9rem;margin-bottom:4px}
 .tlHead.next{color:var(--teal-dark)}.tlHead.future{color:var(--muted)}
 .pfMeta{font-size:.8rem;color:var(--muted);text-align:center;margin-top:6px}
+.wkStrip{display:flex;gap:4px;margin:6px 0 10px}
+.wkDay{flex:1;min-width:0;padding:6px 0;border-radius:12px;background:#fff;border:1px solid var(--border);color:var(--text);display:flex;flex-direction:column;align-items:center;line-height:1.15;font-weight:600}
+.wkDay span{font-size:.68rem;color:var(--muted)}
+.wkDay b{font-size:1.15rem;font-weight:800;margin:2px 0}
+.wkDay small{font-size:.66rem;color:var(--purple);font-weight:700;white-space:nowrap}
+.wkDay.none small{color:#b0bcc0}
+.wkDay.fri{background:#f4f7f8;color:#b0bcc0}
+.wkDay.today{border-color:var(--teal)}
+.wkDay.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.wkDay.sel span,.wkDay.sel small{color:#fff}
+.wkNav{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.wkNav b{flex:1;text-align:center;color:var(--teal-dark);font-size:.88rem}
+.wkNav button{padding:7px 10px;font-size:.8rem;flex:none}
+.wkNav button:disabled{opacity:.4}
+.wkPt{background:#f7fbfb;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px}
+.wkBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.wkBtns button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;margin:0}
+.wkBtns svg{width:18px;height:18px}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -752,7 +770,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16.1 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16.2 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1128,7 +1146,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.1 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.2 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -3411,7 +3429,6 @@ function renderPatientPage() {
       ${p.complications ? `<p style="margin:0"><b>${ar ? 'المضاعفات:' : 'Complications:'}</b> ${escapeHtml(p.complications)}</p>` : ''}</div>` : ''}
     ${imgs.length ? `<div class="ppCard"><h3>${ar ? 'الصور' : 'Images'} (${imgs.length})</h3><div class="thumbGrid">${imgs.map(src => `<img class="ctThumb" src="${src}" alt="">`).join('')}</div></div>` : ''}
     <div class="actions">
-      <button type="button" class="primary" onclick="openCheckMessage(${i})">${ar ? 'واتساب: الاطمئنان على المريض' : 'WhatsApp: check on patient'}</button>
       <button type="button" class="remove" onclick="removePatient(${i})">${ar ? 'حذف المريض' : 'Delete patient'}</button>
     </div>`;
 }
@@ -3437,38 +3454,51 @@ document.addEventListener('click', e => {
 
 // ---- All remaining follow-ups bar ----
 window.openPatientFile = i => openPatientPage(i);
+// Design B: one week at a time — tap a day to see its patients
+let upWeekStart = null, upSelDay = null;
 function renderUpcoming() {
   const root = $('upcomingDashboard');
   if (!root) return;
   const ar = appLanguage === 'ar';
   const today = localToday();
-  const overdueFrom = addDays(today, -7);
   const rows = [];
   patients.forEach((p, i) => allFollowups(p).forEach(f => {
     if (isAttended(p, f.day) || isMissedV(p, f.day)) return;   // already handled
-    if (f.date >= today) rows.push({ p, i, f, overdue: false });
+    if (f.date >= today) rows.push({ p, i, f });
   }));
   rows.sort((a, b) => a.f.date.localeCompare(b.f.date) || String(a.p.name).localeCompare(String(b.p.name)));
   const h2 = document.querySelector('[data-i18n="upcomingTitle"]');
   if (h2) h2.textContent = t('upcomingTitle') + ' (' + rows.length + ')';
   if (!rows.length) { root.innerHTML = `<div class="empty">${ar ? 'لا توجد متابعات متبقية.' : 'No remaining follow-ups.'}</div>`; return; }
-  let html = '', lastDate = '';
-  rows.slice(0, 150).forEach(({ p, i, f, overdue }, n) => {
-    if (f.date !== lastDate) {
-      lastDate = f.date;
-      const diff = Math.round((new Date(f.date + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
-      const rel = diff === 0 ? (ar ? 'اليوم' : 'Today') : diff === 1 ? (ar ? 'غدًا' : 'Tomorrow')
-        : diff > 1 ? (ar ? 'بعد ' + diff + ' أيام' : 'in ' + diff + ' days') : (ar ? 'متأخر' : 'Overdue');
-      html += `<div class="upDate">${pretty(f.date)} · ${rel}</div>`;
-    }
-    const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
-    html += `<div class="upRow ${overdue ? 'overdue' : ''}"><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong>
-      <small>${file}${escapeHtml(procLabel(p))} · ${ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day}${overdue ? (ar ? ' · لم تُسجَّل الحالة' : ' · not recorded') : ''}</small>
-      <div class="actions"><button class="openFileBtn" onclick="openPatientFile(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button>
-      <button class="secondary" onclick="sendDay(${i},${f.day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button></div></div>`;
-  });
-  root.innerHTML = html;
+  if (!upWeekStart || upWeekStart < today) upWeekStart = today;
+  const days = Array.from({ length: 7 }, (_, k) => addDays(upWeekStart, k));
+  if (!upSelDay || !days.includes(upSelDay)) upSelDay = days.find(d => rows.some(r => r.f.date === d)) || days[0];
+  const byDay = d => rows.filter(r => r.f.date === d);
+  const loc = ar ? 'ar-SA-u-ca-gregory' : 'en-GB';
+  const strip = days.map(d => {
+    const dt = new Date(d + 'T00:00:00'), n = byDay(d).length;
+    const fri = dt.getDay() === 5 && PROFILE.fridayToSaturday !== false;
+    const cls = ['wkDay', d === upSelDay ? 'sel' : '', d === today ? 'today' : '', !n ? 'none' : '', fri ? 'fri' : ''].join(' ');
+    return `<button type="button" class="${cls}" onclick="pickUpDay('${d}')"><span>${dt.toLocaleDateString(loc, { weekday: 'short' })}</span><b>${dt.getDate()}</b><small>${n ? n + (ar ? ' مريض' : n > 1 ? ' pts' : ' pt') : '—'}</small></button>`;
+  }).join('');
+  const later = rows.filter(r => r.f.date > days[6]).length;
+  const sel = byDay(upSelDay);
+  const diff = Math.round((new Date(upSelDay + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+  const rel = diff === 0 ? (ar ? 'اليوم' : 'Today') : diff === 1 ? (ar ? 'غدًا' : 'Tomorrow') : (ar ? 'بعد ' + diff + ' أيام' : 'in ' + diff + ' days');
+  const list = sel.length ? sel.map(({ p, i, f }) => {
+    const file = p.fileNumber ? escapeHtml(p.fileNumber) + ' · ' : '';
+    return `<div class="wkPt dueCard"><div class="dueTop"><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(pName(p))}</strong><small>${file}${escapeHtml(procLabel(p))}</small></div><span class="dayChip">${f.extra ? (ar ? 'إضافية · ' : 'Extra · ') : ''}${ar ? 'اليوم ' : 'Day '}${f.day}</span></div>
+      <div class="wkBtns"><button type="button" class="secondary" onclick="sendDay(${i},${f.day})">${WA_SVG}${ar ? 'تذكير' : 'Reminder'}</button><button type="button" class="openFileBtn" onclick="openPatientFile(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div></div>`;
+  }).join('') : `<div class="empty">${ar ? 'لا توجد متابعات في هذا اليوم.' : 'No follow-ups on this day.'}</div>`;
+  root.innerHTML = `<div class="wkStrip">${strip}</div>
+    <div class="wkNav"><button type="button" class="secondary" onclick="moveUpWeek(-7)" ${upWeekStart <= today ? 'disabled' : ''}>‹ ${ar ? 'السابق' : 'Prev'}</button>
+      <b>${pretty(upSelDay)} · ${rel}</b>
+      <button type="button" class="secondary" onclick="moveUpWeek(7)">${ar ? 'التالي' : 'Next'} ›</button></div>
+    <div class="wkList">${list}</div>
+    ${later ? `<div class="hint" style="text-align:center;margin-top:8px">${ar ? `${later} متابعة بعد هذا الأسبوع — اضغط "التالي"` : `${later} more after this week — tap Next`}</div>` : ''}`;
 }
+window.pickUpDay = d => { upSelDay = d; renderUpcoming(); };
+window.moveUpWeek = n => { const today = localToday(); upWeekStart = addDays(upWeekStart || today, n); if (upWeekStart < today) upWeekStart = today; upSelDay = null; renderUpcoming(); };
 
 // ============================================================================
 // FILL NEW-PATIENT FORM FROM A HOSPITAL-SYSTEM SCREEN / STICKER (photo OCR or pasted text)
@@ -4580,6 +4610,17 @@ async function buildPatientReport(p) {
       if (v.comment) para((ar ? 'تعليق: ' : 'Comment: ') + v.comment, 25, '#1d2b30', false, 24);
       y += 6;
     });
+    const m = medInputs(p);
+    if (MED_PROCEDURES.includes(p.procedure) && m.w !== null) {
+      section(ar ? 'الوصفة الطبية' : 'Prescription');
+      const h = rxHeaderInfo(p, m.w);
+      para(`${h.weight} · ${h.date}`, 25, '#4c5b60');
+      y += 4;
+      rxLines(m.w, m.abx, m.analg, m.cefDays).forEach((l, n) => {
+        const fixed = ar ? l.replace(/(\d+(?:[.,]\d+)?)(\s+[\u0600-\u06FF])/g, '\u200F$1$2') : l;   // keep "3 مرات" together in Arabic
+        para(`${n + 1}. ${fixed}`, 25, '#1d2b30', false, 10);
+      });
+    }
     if (p.notes || p.complications) {
       section(ar ? 'الملاحظات والمضاعفات' : 'Notes & complications');
       if (p.notes) rowKV(ar ? 'الملاحظات' : 'Notes', p.notes);
