@@ -418,7 +418,9 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 .dueCtl select,.dueCtl textarea,.dueCtl input{width:100%;min-width:0;box-sizing:border-box}
 /* patient file design A */
 .pfHero{background:var(--purple);color:#fff;text-align:center;border-radius:18px;padding:18px 12px 16px;margin-bottom:10px}
-.pfHero .initials{width:62px;height:62px;font-size:1.35rem;background:#e3f4f5;color:var(--teal-dark);margin:0 auto 8px}
+.pfHero .initials{display:none}
+.ppHead #ppShare{background:rgba(255,255,255,.18);width:38px;height:38px;max-width:38px;padding:0;color:#fff;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;margin-inline-start:auto;flex:none}
+.ppHead #ppShare svg{width:20px;height:20px}
 .pfHero h3{margin:0;color:#fff;font-size:1.15rem}
 .pfHero .pfSub{opacity:.88;font-size:.86rem;margin-top:2px}
 .pfChips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
@@ -450,7 +452,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
     <div class="actions"><button type="button" class="primary" id="preopSend">Send on WhatsApp</button><button type="button" class="secondary" id="preopSkip">Skip</button></div>
   </div>
 </div>
-<div id="patientPage"><div class="ppHead"><button type="button" id="ppBack">‹ Back</button><h2 id="ppTitle"></h2><button type="button" id="ppEdit" class="penBtn" aria-label="Edit"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div><div class="ppBody" id="ppBody"></div></div>
+<div id="patientPage"><div class="ppHead"><button type="button" id="ppBack">‹ Back</button><h2 id="ppTitle"></h2><button type="button" id="ppShare" class="penBtn" aria-label="Share PDF"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button><button type="button" id="ppEdit" class="penBtn" aria-label="Edit"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div><div class="ppBody" id="ppBody"></div></div>
 <div id="settingsPage"><div class="ppHead"><button type="button" id="settingsBack" onclick="closeSettings()">‹</button><h2 id="settingsTitleH" data-i18n="settingsTitle">الإعدادات</h2></div><div id="settingsBody">
   <section id="backupCard" class="card card-accent-teal"><h2 data-i18n="backupTitle">النسخ الاحتياطي</h2>
 <div class="grid" style="align-items:end">
@@ -750,7 +752,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16.1 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1126,7 +1128,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.1 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -3374,15 +3376,16 @@ function renderPatientPage() {
     }
     return `<div class="tlItem"><span class="tlDot ${cls}"></span><div class="tlBody"><div class="tlHead ${hcls}">${dayLabel(f)} · ${followupDateLabel(f)}</div>${ctrl}</div></div>`;
   }).join('');
+  const dash = '—';
   const chips = [
-    p.fileNumber ? (ar ? 'ملف ' : 'File ') + escapeHtml(p.fileNumber) : '',
-    p.age ? escapeHtml(p.age) + (ar ? ' سنوات' : ' years') : '',
-    p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '',
-    p.documentId ? (ar ? 'هوية ' : 'ID ') + escapeHtml(p.documentId) : '',
-    p.phone ? '📱 ' + escapeHtml(p.phone) : ''
-  ].filter(Boolean).map(c => `<span>${c}</span>`).join('');
+    (ar ? 'ملف: ' : 'File: ') + (p.fileNumber ? escapeHtml(p.fileNumber) : dash),
+    (ar ? 'هوية: ' : 'ID: ') + (p.documentId ? escapeHtml(p.documentId) : dash),
+    (ar ? 'النوع: ' : 'Type: ') + (p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : dash),
+    (ar ? 'العمر: ' : 'Age: ') + (p.age ? escapeHtml(p.age) + (ar ? ' سنوات' : ' years') : dash),
+    '📱 ' + (p.phone ? escapeHtml(p.phone) : dash)
+  ].map(c => `<span>${c}</span>`).join('');
   $('ppBody').innerHTML = `
-    <div class="pfHero"><span class="initials">${escapeHtml(initialsOf(p))}</span><h3>${escapeHtml(pName(p))}</h3>
+    <div class="pfHero"><h3>${escapeHtml(pName(p))}</h3>
       <div class="pfSub">${escapeHtml(procLabel(p))} · ${pretty(p.operationDate)}</div>
       <div class="pfChips">${chips}</div></div>
     <div class="pfQuick">
@@ -3414,6 +3417,7 @@ function renderPatientPage() {
 }
 document.addEventListener('click', e => {
   if (e.target.id === 'ppBack') closePatientPage();
+  else if (e.target.closest && e.target.closest('#ppShare')) { if (ppIdx !== null) sharePatientPdf(ppIdx); }
   else if (e.target.closest && e.target.closest('#ppEdit')) { const i = ppIdx; closePatientPage(); if (i !== null) { if (isOpd(patients[i])) editOpd(i); else editPatient(i); } }
 });
 (function () {
@@ -4443,6 +4447,189 @@ window.openCheckMessage = (i, lang) => {
   $('preopSkip').textContent = appLanguage === 'ar' ? 'إلغاء' : 'Cancel';
   setPreopText();
   $('preopModal').hidden = false;
+};
+
+
+// ============================================================================
+// V16.1  Share the patient file as a PDF (drawn on canvas -> JPEG pages -> PDF)
+// ============================================================================
+function loadImg(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+function pdfFromJpegs(pages) {           // pages: [{ bytes: Uint8Array, w, h }]
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); };
+  const W = 595.28, H = 841.89, n = pages.length;
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => push('<< /Type /Pages /Count ' + n + ' /Kids [' + pages.map((_, k) => (3 + k * 3) + ' 0 R').join(' ') + '] >>'));
+  pages.forEach((pg, k) => {
+    const po = 3 + k * 3, co = po + 1, io = po + 2;
+    const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(po, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${io} 0 R >> >> /Contents ${co} 0 R >>`));
+    obj(co, () => { push(`<< /Length ${content.length} >>\nstream\n`); push(content); push('\nendstream'); });
+    obj(io, () => { push(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`); push(pg.bytes); push('\nendstream'); });
+  });
+  const total = 3 + n * 3, xref = len;
+  let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+  for (let k = 1; k < total; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+  push(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+  const out = new Uint8Array(len); let o = 0; parts.forEach(b => { out.set(b, o); o += b.length; });
+  return out;
+}
+async function buildPatientReport(p) {
+  const ar = appLanguage === 'ar', rtl = ar;
+  const W = 1240, H = 1754, M = 80, CW = W - 2 * M;
+  const FONT = (getComputedStyle(document.body).fontFamily || 'sans-serif');
+  const pages = []; let c, g, y;
+  const newPage = () => {
+    c = document.createElement('canvas'); c.width = W; c.height = H; g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+    g.direction = rtl ? 'rtl' : 'ltr'; g.textBaseline = 'top';
+    pages.push(c); y = M;
+  };
+  const font = (sz, bold) => { g.font = `${bold ? '700 ' : ''}${sz}px ${FONT}`; };
+  const X0 = rtl ? W - M : M;
+  const align = () => { g.textAlign = rtl ? 'right' : 'left'; };
+  const ensure = h => { if (y + h > H - M - 40) newPage(); };
+  const wrap = (text, maxW) => {
+    const out = [];
+    String(text || '').split('\n').forEach(par => {
+      let line = '';
+      par.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+      out.push(line);
+    });
+    return out;
+  };
+  const para = (text, sz = 26, color = '#1d2b30', bold = false, indent = 0) => {
+    font(sz, bold); g.fillStyle = color; align();
+    wrap(text, CW - indent).forEach(l => { ensure(sz * 1.45); g.fillText(l, rtl ? X0 - indent : X0 + indent, y); y += sz * 1.45; });
+  };
+  const section = title => {
+    ensure(90); y += 18;
+    g.fillStyle = '#650568'; g.fillRect(M, y, CW, 4); y += 16;
+    para(title, 32, '#650568', true); y += 4;
+  };
+  const rowKV = (k, v) => {
+    font(25, true); const kw = 300;
+    const lines = (() => { font(25, false); return wrap(v || '—', CW - kw - 20); })();
+    ensure(lines.length * 37 + 10);
+    font(25, true); g.fillStyle = '#4c5b60'; align(); g.fillText(k, X0, y);
+    font(25, false); g.fillStyle = '#1d2b30';
+    lines.forEach((l, n) => g.fillText(l, rtl ? X0 - kw : X0 + kw, y + n * 37));
+    y += lines.length * 37 + 8;
+    g.strokeStyle = '#e1e8ea'; g.lineWidth = 1; g.beginPath(); g.moveTo(M, y - 4); g.lineTo(W - M, y - 4); g.stroke(); y += 6;
+  };
+
+  newPage();
+  // header band
+  g.fillStyle = '#650568'; g.fillRect(0, 0, W, 200);
+  g.fillStyle = '#10A2AE'; g.fillRect(0, 200, W, 8);
+  const logo = await loadImg(hospLogoSrc());
+  if (logo) { g.fillStyle = '#fff'; g.fillRect(rtl ? M : W - M - 130, 35, 130, 130); g.drawImage(logo, rtl ? M + 5 : W - M - 125, 40, 120, 120); }
+  g.fillStyle = '#ffffff'; align();
+  font(40, true); g.fillText(doctorTxt(), X0, 42);
+  font(27, false); g.fillText(titleTxt() + ' — ' + (ar ? 'قسم ' : '') + deptTxt() + (ar ? '' : ' Department'), X0, 98);
+  font(25, false); g.fillText(hospitalTxt(), X0, 140);
+  y = 250;
+  para((ar ? 'ملف المريض' : 'Patient file') + (isOpd(p) ? (ar ? ' — العيادة الخارجية' : ' — Outpatient clinic') : (ar ? ' — ما بعد العملية' : ' — Postoperative')), 38, '#650568', true);
+  para((ar ? 'تاريخ الإصدار: ' : 'Issued: ') + fmtDT(new Date().toISOString()), 22, '#6b7b80');
+  y += 10;
+
+  section(ar ? 'بيانات المريض' : 'Patient details');
+  const type = p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '';
+  rowKV(ar ? 'اسم المريض' : 'Name', pName(p));
+  rowKV(ar ? 'رقم الملف' : 'File No', p.fileNumber);
+  rowKV(ar ? 'رقم الوثيقة' : 'Document ID', p.documentId);
+  rowKV(ar ? 'النوع' : 'Type', type);
+  rowKV(ar ? 'العمر' : 'Age', p.age ? p.age + (ar ? ' سنوات' : ' years') : '');
+  rowKV('WhatsApp', p.phone);
+
+  if (isOpd(p)) {
+    rowKV(ar ? 'تاريخ الزيارة' : 'Visit date', pretty(p.visitDate));
+    section(ar ? 'الشكوى والتشخيص' : 'Complaint & diagnosis');
+    rowKV(ar ? 'الشكوى' : 'Complaint', p.complaint);
+    rowKV(ar ? 'التشخيص' : 'Diagnosis', p.diagnosis);
+    if (p.notes) rowKV(ar ? 'الملاحظات' : 'Notes', p.notes);
+    const checks = getChecks(p);
+    if (checks.length) {
+      section(ar ? 'متابعة الاطمئنان واستجابة المريض' : 'Check-ups & patient response');
+      checks.forEach((ck, n) => {
+        const r = OPD_RESP.find(x => x.k === ck.response);
+        para(`#${n + 1} · ${ck.sentAt ? (ar ? 'رسالة: ' : 'Message: ') + fmtDT(ck.sentAt) : (ar ? 'بدون رسالة' : 'No message')}`, 26, '#0b6b73', true);
+        para((ar ? 'الاستجابة: ' : 'Response: ') + (r ? (ar ? r.ar : r.en).replace(/^\S+\s/, '') : '—') + (ck.respAt ? ' (' + fmtDT(ck.respAt) + ')' : ''), 25, '#1d2b30', false, 24);
+        if (ck.comment) para((ar ? 'تعليق: ' : 'Comment: ') + ck.comment, 25, '#1d2b30', false, 24);
+        y += 6;
+      });
+    }
+  } else {
+    rowKV(ar ? 'العملية' : 'Operation', procLabel(p));
+    rowKV(ar ? 'تاريخ العملية' : 'Operation date', pretty(p.operationDate));
+    if (p.preopSentAt) rowKV(ar ? 'رسالة ما قبل العملية' : 'Pre-op message', fmtDT(p.preopSentAt));
+    section(ar ? 'زيارات المتابعة' : 'Follow-up visits');
+    const today = localToday();
+    allFollowups(p).forEach(f => {
+      const v = (p.visits || {})[f.day] || {};
+      const att = isAttended(p, f.day), miss = isMissedV(p, f.day);
+      const status = att ? (ar ? '✓ حضر' : '✓ Attended') + (v.actualDate && v.actualDate !== f.date ? (ar ? ' بتاريخ ' : ' on ') + pretty(v.actualDate) : '')
+        : miss ? (ar ? '✗ لم يحضر' : '✗ Missed') : f.date >= today ? (ar ? 'موعد قادم' : 'Upcoming') : (ar ? 'لم تُسجَّل' : 'Not recorded');
+      const head = (f.extra ? (ar ? 'زيارة إضافية · اليوم ' : 'Extra visit · Day ') : (ar ? 'اليوم ' : 'Day ')) + f.day + ' · ' + pretty(f.date);
+      ensure(80);
+      para(head, 27, att ? '#2e7d32' : miss ? '#c62828' : '#0b6b73', true);
+      para((ar ? 'الحالة: ' : 'Status: ') + status + (att ? ' · ' + (ar ? 'الحالة الصحية: ' : 'Condition: ') + condLabel(v.status === 'still' ? 'still' : 'good') : ''), 25, '#1d2b30', false, 24);
+      if (v.comment) para((ar ? 'تعليق: ' : 'Comment: ') + v.comment, 25, '#1d2b30', false, 24);
+      y += 6;
+    });
+    if (p.notes || p.complications) {
+      section(ar ? 'الملاحظات والمضاعفات' : 'Notes & complications');
+      if (p.notes) rowKV(ar ? 'الملاحظات' : 'Notes', p.notes);
+      if (p.complications) rowKV(ar ? 'المضاعفات' : 'Complications', p.complications);
+    }
+    const imgs = getImages(p);
+    if (imgs.length) {
+      section((ar ? 'الصور' : 'Images') + ' (' + imgs.length + ')');
+      for (const src of imgs) {
+        const im = await loadImg(src); if (!im) continue;
+        const sc = Math.min(CW / im.width, 900 / im.height, 1.6);
+        const w = im.width * sc, h = im.height * sc;
+        ensure(h + 20); g.drawImage(im, (W - w) / 2, y, w, h); y += h + 20;
+      }
+    }
+  }
+  // footers
+  pages.forEach((pc, k) => {
+    const gg = pc.getContext('2d'); gg.font = `22px ${FONT}`; gg.fillStyle = '#8a989c'; gg.textBaseline = 'alphabetic'; gg.textAlign = 'center'; gg.direction = rtl ? 'rtl' : 'ltr';
+    gg.fillText(`${hospitalTxt()} · ${doctorTxt()} · ${k + 1} / ${pages.length}`, W / 2, H - 40);
+  });
+  return pages;
+}
+function b64FromBytes(bytes) { let s = ''; const CH = 0x8000; for (let k = 0; k < bytes.length; k += CH) s += String.fromCharCode.apply(null, bytes.subarray(k, k + CH)); return btoa(s); }
+async function shareBinary(filename, bytes, mime) {
+  const Filesystem = window.Capacitor?.Plugins?.Filesystem, Share = window.Capacitor?.Plugins?.Share;
+  if (isNativeApp()) {
+    if (!Filesystem || !Share) throw new Error('Native file plugins are missing in this build.');
+    const w = await Filesystem.writeFile({ path: filename, data: b64FromBytes(bytes), directory: 'CACHE' });
+    await Share.share({ title: filename, url: w.uri, dialogTitle: appLanguage === 'ar' ? 'مشاركة ملف المريض' : 'Share patient file' });
+    return;
+  }
+  const file = new File([bytes], filename, { type: mime });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: filename }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+window.sharePatientPdf = async i => {
+  const p = patients[i]; if (!p) return;
+  const btn = $('ppShare'); btn.disabled = true; btn.style.opacity = .5;
+  try {
+    const canv = await buildPatientReport(p);
+    const pages = canv.map(cv => { const d = cv.toDataURL('image/jpeg', 0.88); const bin = atob(d.split(',')[1]); const b = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) b[k] = bin.charCodeAt(k); return { bytes: b, w: cv.width, h: cv.height }; });
+    const pdf = pdfFromJpegs(pages);
+    const safe = pName(p).replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '_') || 'patient';
+    await shareBinary(`${safe}_${p.fileNumber || 'file'}.pdf`, pdf, 'application/pdf');
+  } catch (err) {
+    alert((appLanguage === 'ar' ? 'تعذّر إنشاء ملف PDF: ' : 'Could not create the PDF: ') + (err.message || err));
+  } finally { btn.disabled = false; btn.style.opacity = ''; }
 };
 
 // ---- OPD: fill from a photo or pasted hospital text (same reader as the postoperative form) ----
