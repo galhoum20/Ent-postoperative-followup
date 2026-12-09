@@ -471,6 +471,16 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 .dueBtns .iconBtn{height:48px;width:48px;min-width:48px;max-width:48px;border-radius:12px}
 .dueBtns .dueCtl .actions button{height:48px;min-height:48px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;font-size:.95rem;border-radius:12px}
 .dueBtns.formOpen .dueCtl .actions button{height:auto}
+.histRow2{padding:10px 4px;border-top:1px solid #e6eef0}
+.mBody .histRow2:first-child{border-top:0}
+.hName{font-weight:750;font-size:1rem;display:inline-block}
+.hMeta{color:var(--muted);font-size:.84rem;margin-top:2px}
+.vDots{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:7px}
+.vDot{display:inline-flex;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:13px;align-items:center;justify-content:center;font-size:.72rem;font-weight:750}
+.vDot.ok{background:#2e7d32;color:#fff}.vDot.ms{background:#c62828;color:#fff}.vDot.no{background:#e3e8ea;color:#6b7b80}
+.vDot.ex{outline:2px dashed rgba(16,162,174,.6);outline-offset:1px}
+.vSum{color:var(--muted);font-size:.8rem;margin-inline-start:4px}
+.allDone{background:#e6f4ea;color:#1e7a35;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;margin-inline-start:4px}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -786,7 +796,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16.4 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16.5 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1162,7 +1172,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.4 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.5 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2561,8 +2571,22 @@ function render() {
       const ds = allFollowups(p);
       const fileLabel = p.fileNumber ? (appLanguage === 'ar' ? `رقم الملف: ${escapeHtml(p.fileNumber)} · ` : `File No: ${escapeHtml(p.fileNumber)} · `) : '';
       const ageLabel = p.age ? (appLanguage === 'ar' ? `${escapeHtml(String(p.age))} سنوات` : `${escapeHtml(String(p.age))} years`) : (appLanguage === 'ar' ? 'غير مدخل' : 'Not entered');
-      return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong><small>${fileLabel}<b class="opName">${escapeHtml(procLabel(p))}</b> · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
-      <div class="actions"><button class="secondary" onclick="openCheckMessage(${i})">${appLanguage === 'ar' ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}${p.checkMsgSentAt ? ' ✓' : ''}</button><button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${appLanguage === 'ar' ? 'فتح الملف' : 'Open file'}</button></div><button type="button" class="penBtn cornerPen" onclick="editPatient(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
+      const ar = appLanguage === 'ar';
+      const imgN = getImages(p).length;
+      const shortDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString(ar ? 'ar-SA-u-ca-gregory' : 'en-GB', { day: '2-digit', month: 'short' }) : '';
+      const meta = [p.fileNumber ? escapeHtml(p.fileNumber) : '', `<b class="opName">${escapeHtml(procLabel(p))}</b>`, shortDate(p.operationDate), p.age ? escapeHtml(String(p.age)) + (ar ? ' س' : ' y') : '', imgN ? '📷 ' + imgN : ''].filter(Boolean).join(' · ');
+      let done = 0, missed = 0, left = 0;
+      const dots = ds.map(f => {
+        const st = isAttended(p, f.day) ? 'ok' : isMissedV(p, f.day) ? 'ms' : 'no';
+        if (st === 'ok') done++; else if (st === 'ms') missed++; else left++;
+        return `<span class="vDot ${st}${f.extra ? ' ex' : ''}" title="${ar ? 'اليوم ' : 'Day '}${f.day}">${f.day}</span>`;
+      }).join('');
+      const summary = ds.length && done === ds.length
+        ? `<span class="allDone">✓ ${ar ? 'اكتملت كل الزيارات' : 'All done'}</span>`
+        : `<span class="vSum">${[done + (ar ? ' تمت' : ' done'), missed ? missed + (ar ? ' فائتة' : ' missed') : '', left + (ar ? ' متبقية' : ' left')].filter(Boolean).join(' · ')}</span>`;
+      return `<div class="histRow2" id="pt_${i}"><div class="nameLink hName" role="button" onclick="openPatientPage(${i})">${escapeHtml(pName(p))}</div>
+        <div class="hMeta">${meta}</div>
+        <div class="vDots">${dots}${summary}</div></div>`;
       }).join('');
       return `<details class="monthGrp" data-month="${g.key}"${isOpen ? ' open' : ''}><summary><span>📅 ${monthName(g.key)}</span><span class="mCount">${g.items.length}</span></summary><div class="mBody">${rows}</div></details>`;
     }).join('');
