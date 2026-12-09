@@ -464,6 +464,13 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 .wkBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .wkBtns button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;margin:0}
 .wkBtns svg{width:18px;height:18px}
+.nameLink{color:var(--purple);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(101,5,104,.3);text-underline-offset:3px}
+.dueInfo[role=button],.wkInfo[role=button]{cursor:pointer}
+.opName{font-weight:700;color:inherit}
+.dueBtns{align-items:stretch}
+.dueBtns .iconBtn{height:48px;width:48px;min-width:48px;max-width:48px;border-radius:12px}
+.dueBtns .dueCtl .actions button{height:48px;min-height:48px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;font-size:.95rem;border-radius:12px}
+.dueBtns.formOpen .dueCtl .actions button{height:auto}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -779,7 +786,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16.3 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16.4 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1155,7 +1162,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.3 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.4 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2554,7 +2561,7 @@ function render() {
       const ds = allFollowups(p);
       const fileLabel = p.fileNumber ? (appLanguage === 'ar' ? `رقم الملف: ${escapeHtml(p.fileNumber)} · ` : `File No: ${escapeHtml(p.fileNumber)} · `) : '';
       const ageLabel = p.age ? (appLanguage === 'ar' ? `${escapeHtml(String(p.age))} سنوات` : `${escapeHtml(String(p.age))} years`) : (appLanguage === 'ar' ? 'غير مدخل' : 'Not entered');
-      return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong><small>${fileLabel}${escapeHtml(procLabel(p))} · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
+      return `<div class="patient histRow" id="pt_${i}"><div><strong><span class="numBadge">${n + 1}</span>${escapeHtml(pName(p))}</strong><small>${fileLabel}<b class="opName">${escapeHtml(procLabel(p))}</b> · ${appLanguage === 'ar' ? 'العملية:' : 'Surgery:'} ${pretty(p.operationDate)} · ${appLanguage === 'ar' ? 'العمر:' : 'Age:'} ${ageLabel} · WhatsApp: ${escapeHtml(p.phone)}${getImages(p).length ? ' · 📷 ' + getImages(p).length : ''}</small></div>
       <div class="actions"><button class="secondary" onclick="openCheckMessage(${i})">${appLanguage === 'ar' ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}${p.checkMsgSentAt ? ' ✓' : ''}</button><button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${appLanguage === 'ar' ? 'فتح الملف' : 'Open file'}</button></div><button type="button" class="penBtn cornerPen" onclick="editPatient(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
       }).join('');
       return `<details class="monthGrp" data-month="${g.key}"${isOpen ? ' open' : ''}><summary><span>📅 ${monthName(g.key)}</span><span class="mCount">${g.items.length}</span></summary><div class="mBody">${rows}</div></details>`;
@@ -2591,7 +2598,7 @@ function renderMissed() {
     const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
     const dayTxt = f.extra ? (ar ? 'زيارة إضافية · اليوم ' : 'Extra visit · Day ') + f.day : (ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day);
     return `<div class="patient"><strong><span class="numBadge red">${n + 1}</span>${escapeHtml(shortName(p))}</strong>
-      <small>${file}${escapeHtml(procLabel(p))} · ${dayTxt} · ${pretty(f.date)} · ${escapeHtml(p.phone || '')}</small>
+      <small>${file}<b class="opName">${escapeHtml(procLabel(p))}</b> · ${dayTxt} · ${pretty(f.date)} · ${escapeHtml(p.phone || '')}</small>
       ${visitControlsHtml(p, i, f.day, 'm', f.date)}
       <div class="actions"><button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div></div>`;
   }).join('');
@@ -2626,12 +2633,12 @@ function renderDueList(elementId, targetDate, kind) {
     const chip = handled ? `<span class="statusChip ${attendedNow ? 'ok' : 'miss'}">${attendedNow ? '✓ ' + (ar ? 'حضر' : 'Attended') : '✗ ' + (ar ? 'لم يحضر' : 'Missed')}</span>` : '';
     const nameHtml = `<span class="numBadge${missedNow ? ' red' : ''}">${n + 1}</span>${escapeHtml(pName(p))}`;
     if (handled && !dueExpanded.has(dkey)) {         // collapsed: just name + status; tap to open options
-      return `<div class="patient dueCard"><div class="dueTop" onclick="toggleDue('${dkey}')"><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(shortName(p))}</strong><small>${ar ? 'اليوم ' : 'Day '}${day}</small></div>${chip}</div></div>`;
+      return `<div class="patient dueCard"><div class="dueTop" onclick="toggleDue('${dkey}')"><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo" onclick="event.stopPropagation();openPatientPage(${i})" role="button"><strong class="nameLink">${escapeHtml(shortName(p))}</strong><small>${ar ? 'اليوم ' : 'Day '}${day}</small></div>${chip}</div></div>`;
     }
     const head = handled ? `<div class="dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>` : `<strong>${nameHtml}</strong>`;
-    const metaTxt = `${fileTxt}${escapeHtml(procLabel(p))} · ${escapeHtml(p.phone)}${friTxt}`;
-    const top = `<div class="dueTop"${handled ? ` onclick="toggleDue('${dkey}')"` : ''}><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(shortName(p))}</strong><small>${metaTxt}</small></div>${handled ? chip : `<span class="dayChip">${ar ? 'اليوم ' : 'Day '}${day}</span>`}</div>`;
-    return `<div class="patient dueCard">${top}<div class="dueBtns${attendOpen.has('d_' + i + '_' + day) || visitOther.has('d_' + i + '_' + day) || visitEdit.has('d_' + i + '_' + day) ? ' formOpen' : ''}"><button type="button" class="iconBtn wa" onclick="sendDay(${i},${day})" aria-label="${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}">${WA_SVG}</button><button type="button" class="iconBtn file" onclick="openPatientPage(${i})" aria-label="${ar ? 'فتح الملف' : 'Open file'}">${FOLDER_SVG}</button>${kind === 'today' ? `<div class="dueCtl">${visitControlsHtml(p, i, day, 'd', targetDate)}</div>` : ''}</div></div>`;
+    const metaTxt = `${fileTxt}<b class="opName">${escapeHtml(procLabel(p))}</b> · ${escapeHtml(p.phone)}${friTxt}`;
+    const top = `<div class="dueTop"${handled ? ` onclick="toggleDue('${dkey}')"` : ''}><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo" onclick="event.stopPropagation();openPatientPage(${i})" role="button"><strong class="nameLink">${escapeHtml(shortName(p))}</strong><small>${metaTxt}</small></div>${handled ? chip : `<span class="dayChip">${ar ? 'اليوم ' : 'Day '}${day}</span>`}</div>`;
+    return `<div class="patient dueCard">${top}<div class="dueBtns${attendOpen.has('d_' + i + '_' + day) || visitOther.has('d_' + i + '_' + day) || visitEdit.has('d_' + i + '_' + day) ? ' formOpen' : ''}"><button type="button" class="iconBtn wa" onclick="sendDay(${i},${day})" aria-label="${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}">${WA_SVG}</button>${kind === 'today' ? `<div class="dueCtl">${visitControlsHtml(p, i, day, 'd', targetDate)}</div>` : ''}</div></div>`;
   }).join('');
 }
 
@@ -3500,10 +3507,10 @@ function renderUpcoming() {
   const relOf = d => { const df = Math.round((new Date(d + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000); return df === 0 ? (ar ? 'اليوم' : 'Today') : df === 1 ? (ar ? 'غدًا' : 'Tomorrow') : (ar ? 'بعد ' + df + ' أيام' : 'in ' + df + ' days'); };
   const list = groups.length ? groups.map(g => `<div class="wkGroup${g.d === upSelDay ? ' sel' : ''}" id="wkg_${g.d}">
       <div class="wkHead"><span>${pretty(g.d)} · ${relOf(g.d)}</span><span class="wkCnt">${g.items.length}</span></div>
-      ${g.items.map(({ p, i, f }) => `<div class="wkRow"><div class="wkInfo"><strong>${escapeHtml(shortName(p))}</strong><small>${p.fileNumber ? escapeHtml(p.fileNumber) + ' · ' : ''}${escapeHtml(procLabel(p))}</small></div>
+      ${g.items.map(({ p, i, f }) => `<div class="wkRow"><div class="wkInfo" onclick="openPatientFile(${i})" role="button"><strong class="nameLink">${escapeHtml(shortName(p))}</strong><small>${p.fileNumber ? escapeHtml(p.fileNumber) + ' · ' : ''}<b class="opName">${escapeHtml(procLabel(p))}</b></small></div>
         <span class="dayChip">${f.extra ? (ar ? 'إضافية · ' : 'Extra · ') : ''}${ar ? 'اليوم ' : 'Day '}${f.day}</span>
         <button type="button" class="iconBtn wa sm" onclick="sendDay(${i},${f.day})" aria-label="${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}">${WA_SVG}</button>
-        <button type="button" class="iconBtn file sm" onclick="openPatientFile(${i})" aria-label="${ar ? 'فتح الملف' : 'Open file'}">${FOLDER_SVG}</button></div>`).join('')}
+</div>`).join('')}
     </div>`).join('') : `<div class="empty">${ar ? 'لا توجد متابعات في هذا الأسبوع.' : 'No follow-ups this week.'}</div>`;
   root.innerHTML = `<div class="wkStrip">${strip}</div>
     <div class="wkNav"><button type="button" class="secondary" onclick="moveUpWeek(-7)" ${upWeekStart <= today ? 'disabled' : ''}>‹ ${ar ? 'الأسبوع السابق' : 'Prev week'}</button>
