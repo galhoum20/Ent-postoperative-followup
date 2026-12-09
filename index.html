@@ -419,6 +419,8 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 /* patient file design A */
 .pfHero{background:var(--purple);color:#fff;text-align:center;border-radius:18px;padding:18px 12px 16px;margin-bottom:10px}
 .pfHero .initials{display:none}
+.ppHead #ppEdit{background:rgba(255,255,255,.18)!important;width:38px!important;height:38px!important;max-width:38px!important;color:#fff!important;border-radius:10px!important;flex:none}
+.ppHead #ppEdit svg{width:19px;height:19px}
 .ppHead #ppShare{background:rgba(255,255,255,.18);width:38px;height:38px;max-width:38px;padding:0;color:#fff;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;margin-inline-start:auto;flex:none}
 .ppHead #ppShare svg{width:20px;height:20px}
 .pfHero h3{margin:0;color:#fff;font-size:1.15rem}
@@ -451,6 +453,13 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 .wkNav b{flex:1;text-align:center;color:var(--teal-dark);font-size:.88rem}
 .wkNav button{padding:7px 10px;font-size:.8rem;flex:none}
 .wkNav button:disabled{opacity:.4}
+.wkGroup{margin-bottom:10px;scroll-margin-top:12px}
+.wkHead{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--purple);font-size:.9rem;margin:6px 0}
+.wkCnt{background:#efe3f0;color:var(--purple);border-radius:999px;padding:1px 9px;font-size:.78rem}
+.wkGroup.sel .wkHead{color:var(--teal-dark)}.wkGroup.sel .wkCnt{background:var(--teal);color:#fff}
+.wkRow{display:flex;align-items:center;gap:6px;background:#f7fbfb;border:1px solid var(--border);border-radius:12px;padding:8px;margin-bottom:6px}
+.wkInfo{flex:1;min-width:0}.wkInfo strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkInfo small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconBtn.sm{width:38px;height:38px;min-width:38px;max-width:38px;border-radius:10px}.iconBtn.sm svg{width:19px;height:19px}
 .wkPt{background:#f7fbfb;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px}
 .wkBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .wkBtns button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;margin:0}
@@ -770,7 +779,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16.2 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16.3 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1146,7 +1155,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.2 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.3 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2481,6 +2490,11 @@ function properName(n) {
     w.toLowerCase().replace(/(^|[-'’])([a-z])/g, (m, sep, c) => sep + c.toUpperCase())).join(' ');
 }
 function pName(p) { return properName(p && p.name); }
+function shortName(p) {
+  let w = pName(p).split(' ').filter(Boolean);
+  while (w.length > 2 && w[w.length - 1].replace(/[^\p{L}]/gu, '').length < 2) w.pop();   // skip a cut-off last letter ("… Ahmed A")
+  return w.length > 2 ? w[0] + ' ' + w[w.length - 1] : w.join(' ');
+}
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -2576,7 +2590,7 @@ function renderMissed() {
   root.innerHTML = rows.map(({ p, i, f }, n) => {
     const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
     const dayTxt = f.extra ? (ar ? 'زيارة إضافية · اليوم ' : 'Extra visit · Day ') + f.day : (ar ? 'اليوم ' + f.day + ' بعد العملية' : 'Postoperative day ' + f.day);
-    return `<div class="patient"><strong><span class="numBadge red">${n + 1}</span>${escapeHtml(pName(p))}</strong>
+    return `<div class="patient"><strong><span class="numBadge red">${n + 1}</span>${escapeHtml(shortName(p))}</strong>
       <small>${file}${escapeHtml(procLabel(p))} · ${dayTxt} · ${pretty(f.date)} · ${escapeHtml(p.phone || '')}</small>
       ${visitControlsHtml(p, i, f.day, 'm', f.date)}
       <div class="actions"><button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div></div>`;
@@ -2612,11 +2626,11 @@ function renderDueList(elementId, targetDate, kind) {
     const chip = handled ? `<span class="statusChip ${attendedNow ? 'ok' : 'miss'}">${attendedNow ? '✓ ' + (ar ? 'حضر' : 'Attended') : '✗ ' + (ar ? 'لم يحضر' : 'Missed')}</span>` : '';
     const nameHtml = `<span class="numBadge${missedNow ? ' red' : ''}">${n + 1}</span>${escapeHtml(pName(p))}`;
     if (handled && !dueExpanded.has(dkey)) {         // collapsed: just name + status; tap to open options
-      return `<div class="patient dueCard"><div class="dueTop" onclick="toggleDue('${dkey}')"><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(pName(p))}</strong><small>${ar ? 'اليوم ' : 'Day '}${day}</small></div>${chip}</div></div>`;
+      return `<div class="patient dueCard"><div class="dueTop" onclick="toggleDue('${dkey}')"><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(shortName(p))}</strong><small>${ar ? 'اليوم ' : 'Day '}${day}</small></div>${chip}</div></div>`;
     }
     const head = handled ? `<div class="dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>` : `<strong>${nameHtml}</strong>`;
     const metaTxt = `${fileTxt}${escapeHtml(procLabel(p))} · ${escapeHtml(p.phone)}${friTxt}`;
-    const top = `<div class="dueTop"${handled ? ` onclick="toggleDue('${dkey}')"` : ''}><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(pName(p))}</strong><small>${metaTxt}</small></div>${handled ? chip : `<span class="dayChip">${ar ? 'اليوم ' : 'Day '}${day}</span>`}</div>`;
+    const top = `<div class="dueTop"${handled ? ` onclick="toggleDue('${dkey}')"` : ''}><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(shortName(p))}</strong><small>${metaTxt}</small></div>${handled ? chip : `<span class="dayChip">${ar ? 'اليوم ' : 'Day '}${day}</span>`}</div>`;
     return `<div class="patient dueCard">${top}<div class="dueBtns${attendOpen.has('d_' + i + '_' + day) || visitOther.has('d_' + i + '_' + day) || visitEdit.has('d_' + i + '_' + day) ? ' formOpen' : ''}"><button type="button" class="iconBtn wa" onclick="sendDay(${i},${day})" aria-label="${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}">${WA_SVG}</button><button type="button" class="iconBtn file" onclick="openPatientPage(${i})" aria-label="${ar ? 'فتح الملف' : 'Open file'}">${FOLDER_SVG}</button>${kind === 'today' ? `<div class="dueCtl">${visitControlsHtml(p, i, day, 'd', targetDate)}</div>` : ''}</div></div>`;
   }).join('');
 }
@@ -3338,7 +3352,7 @@ function renderPatientPage() {
   if (!p) { closePatientPage(); return; }
   if (isOpd(p)) { renderOpdPage(p, ppIdx); return; }
   const i = ppIdx, ar = appLanguage === 'ar', today = localToday();
-  $('ppTitle').textContent = pName(p);
+  $('ppTitle').textContent = shortName(p);
   $('ppBack').textContent = ar ? 'رجوع ›' : '‹ Back';
   const row = (l, v) => (v || v === 0) && String(v) !== '' ? `<div class="ppRow"><b>${l}</b><span>${escapeHtml(v)}</span></div>` : '';
   const all = allFollowups(p);
@@ -3482,22 +3496,23 @@ function renderUpcoming() {
     return `<button type="button" class="${cls}" onclick="pickUpDay('${d}')"><span>${dt.toLocaleDateString(loc, { weekday: 'short' })}</span><b>${dt.getDate()}</b><small>${n ? n + (ar ? ' مريض' : n > 1 ? ' pts' : ' pt') : '—'}</small></button>`;
   }).join('');
   const later = rows.filter(r => r.f.date > days[6]).length;
-  const sel = byDay(upSelDay);
-  const diff = Math.round((new Date(upSelDay + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
-  const rel = diff === 0 ? (ar ? 'اليوم' : 'Today') : diff === 1 ? (ar ? 'غدًا' : 'Tomorrow') : (ar ? 'بعد ' + diff + ' أيام' : 'in ' + diff + ' days');
-  const list = sel.length ? sel.map(({ p, i, f }) => {
-    const file = p.fileNumber ? escapeHtml(p.fileNumber) + ' · ' : '';
-    return `<div class="wkPt dueCard"><div class="dueTop"><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(pName(p))}</strong><small>${file}${escapeHtml(procLabel(p))}</small></div><span class="dayChip">${f.extra ? (ar ? 'إضافية · ' : 'Extra · ') : ''}${ar ? 'اليوم ' : 'Day '}${f.day}</span></div>
-      <div class="wkBtns"><button type="button" class="secondary" onclick="sendDay(${i},${f.day})">${WA_SVG}${ar ? 'تذكير' : 'Reminder'}</button><button type="button" class="openFileBtn" onclick="openPatientFile(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div></div>`;
-  }).join('') : `<div class="empty">${ar ? 'لا توجد متابعات في هذا اليوم.' : 'No follow-ups on this day.'}</div>`;
+  const groups = days.map(d => ({ d, items: byDay(d) })).filter(g => g.items.length);
+  const relOf = d => { const df = Math.round((new Date(d + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000); return df === 0 ? (ar ? 'اليوم' : 'Today') : df === 1 ? (ar ? 'غدًا' : 'Tomorrow') : (ar ? 'بعد ' + df + ' أيام' : 'in ' + df + ' days'); };
+  const list = groups.length ? groups.map(g => `<div class="wkGroup${g.d === upSelDay ? ' sel' : ''}" id="wkg_${g.d}">
+      <div class="wkHead"><span>${pretty(g.d)} · ${relOf(g.d)}</span><span class="wkCnt">${g.items.length}</span></div>
+      ${g.items.map(({ p, i, f }) => `<div class="wkRow"><div class="wkInfo"><strong>${escapeHtml(shortName(p))}</strong><small>${p.fileNumber ? escapeHtml(p.fileNumber) + ' · ' : ''}${escapeHtml(procLabel(p))}</small></div>
+        <span class="dayChip">${f.extra ? (ar ? 'إضافية · ' : 'Extra · ') : ''}${ar ? 'اليوم ' : 'Day '}${f.day}</span>
+        <button type="button" class="iconBtn wa sm" onclick="sendDay(${i},${f.day})" aria-label="${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}">${WA_SVG}</button>
+        <button type="button" class="iconBtn file sm" onclick="openPatientFile(${i})" aria-label="${ar ? 'فتح الملف' : 'Open file'}">${FOLDER_SVG}</button></div>`).join('')}
+    </div>`).join('') : `<div class="empty">${ar ? 'لا توجد متابعات في هذا الأسبوع.' : 'No follow-ups this week.'}</div>`;
   root.innerHTML = `<div class="wkStrip">${strip}</div>
-    <div class="wkNav"><button type="button" class="secondary" onclick="moveUpWeek(-7)" ${upWeekStart <= today ? 'disabled' : ''}>‹ ${ar ? 'السابق' : 'Prev'}</button>
-      <b>${pretty(upSelDay)} · ${rel}</b>
-      <button type="button" class="secondary" onclick="moveUpWeek(7)">${ar ? 'التالي' : 'Next'} ›</button></div>
+    <div class="wkNav"><button type="button" class="secondary" onclick="moveUpWeek(-7)" ${upWeekStart <= today ? 'disabled' : ''}>‹ ${ar ? 'الأسبوع السابق' : 'Prev week'}</button>
+      <span class="hint" style="flex:1;text-align:center;margin:0">${ar ? 'اضغط على اليوم للانتقال إليه' : 'Tap a day to jump to it'}</span>
+      <button type="button" class="secondary" onclick="moveUpWeek(7)">${ar ? 'الأسبوع التالي' : 'Next week'} ›</button></div>
     <div class="wkList">${list}</div>
-    ${later ? `<div class="hint" style="text-align:center;margin-top:8px">${ar ? `${later} متابعة بعد هذا الأسبوع — اضغط "التالي"` : `${later} more after this week — tap Next`}</div>` : ''}`;
+    ${later ? `<div class="hint" style="text-align:center;margin-top:8px">${ar ? `${later} متابعة بعد هذا الأسبوع — اضغط "الأسبوع التالي"` : `${later} more after this week — tap Next week`}</div>` : ''}`;
 }
-window.pickUpDay = d => { upSelDay = d; renderUpcoming(); };
+window.pickUpDay = d => { upSelDay = d; renderUpcoming(); const g = $('wkg_' + d); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 window.moveUpWeek = n => { const today = localToday(); upWeekStart = addDays(upWeekStart || today, n); if (upWeekStart < today) upWeekStart = today; upSelDay = null; renderUpcoming(); };
 
 // ============================================================================
@@ -3995,7 +4010,7 @@ function respBlocksHtml(p, i) {
 }
 function renderOpdPage(p, i) {
   const ar = appLanguage === 'ar';
-  $('ppTitle').textContent = pName(p);
+  $('ppTitle').textContent = shortName(p);
   $('ppBack').textContent = ar ? 'رجوع ›' : '‹ Back';
   const row = (l, v) => (v || v === 0) && String(v) !== '' ? `<div class="ppRow"><b>${l}</b><span>${escapeHtml(v)}</span></div>` : '';
   const block = (l, v) => v ? `<p style="margin:0 0 8px;white-space:pre-wrap"><b>${l}</b> ${escapeHtml(v)}</p>` : '';
