@@ -458,7 +458,6 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
     <button type="button" class="homeBtn opd" onclick="setMode('opd')"><span class="hbIcon">🩺</span><span><span data-i18n="homeOpd">العيادة الخارجية (OPD)</span><small data-i18n="homeOpdSub">مرضى العيادة: الشكوى والتشخيص ورسالة الاطمئنان عبر واتساب</small></span></button>
     <button type="button" class="homeBtn postop" onclick="setMode('postop')" id="homePostopBtn"><span class="hbIcon">🏥</span><span><span data-i18n="homePostop">متابعة ما بعد العمليات</span><small data-i18n="homePostopSub">العمليات ومواعيد المتابعة والتذكيرات</small></span></button>
   </div>
-  <button type="button" class="settingsBtn" onclick="openSetup()" data-i18n="settingsBtn">⚙️ الطبيب والعمليات ومواعيد المتابعة</button>
 </section>
 
 <!-- V13: OPD (outpatient) section -->
@@ -688,7 +687,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V15.1 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V15.2 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1062,7 +1061,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V15.1 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V15.2 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -3767,7 +3766,6 @@ function buildOpdMessage(p, lang) {
     ].join('\n');
   }
   return [
-    'Assalamu Alaikum wa Rahmatullahi wa Barakatuh,', '',
     `Dear Mr./Ms. ${pName(p)},`, '',
     `This is the ${deptTxt('en')} Department – ${hospitalTxt('en')}.`, '',
     `We would like to check on your health after your visit to our department on ${opdDate(p.visitDate, 'en')}, and to know how much you have improved and whether you have any new symptoms or concerns.`, '',
@@ -4275,7 +4273,6 @@ function buildRevisitMessage(p, lang) {
     'قسم ' + deptTxt('ar'), hospitalTxt('ar')
   ].join('\n');
   return [
-    'Assalamu Alaikum wa Rahmatullahi wa Barakatuh,', '',
     `Dear Mr./Ms. ${pName(p)},`, '',
     `This is the ${deptTxt('en')} Department – ${hospitalTxt('en')}.`, '',
     'Following up on your condition, we kindly ask you to visit the clinic again for a re-examination and assessment.', '',
