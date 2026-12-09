@@ -309,7 +309,7 @@ details#opdAddTab[open]>summary.tabBar{margin-bottom:12px}
 .dxChips:empty{display:none}
 .dxChip{display:inline-flex;align-items:center;gap:6px;background:var(--purple-light);color:var(--purple);border:1px solid #e3cde5;border-radius:999px;padding:6px 12px;font-size:.84rem;font-weight:600}
 .dxChip .x{color:#a12626;font-weight:800;padding:0 2px}
-details#historyTab[open]>summary.tabBar{margin-bottom:4px}
+details#historyTab[open]>summary.tabBar,details#opdListCard[open]>summary.tabBar{margin-bottom:8px}
 details.monthGrp{border:1px solid var(--border);border-radius:12px;margin:0 0 10px;background:#fbfdfd}
 details.monthGrp>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:700;color:var(--teal-dark);display:flex;justify-content:space-between;align-items:center}
 details.monthGrp>summary::-webkit-details-marker{display:none}
@@ -367,6 +367,9 @@ html.mode-home #syncMini{display:none!important}
 .respBtn.on.good{background:#e6f4ea;border-color:#2e7d32;color:#1e5e22}
 .respBtn.on.same{background:#fff6e0;border-color:#c58a00;color:#7a5600}
 .respBtn.on.worse{background:#fdecec;border-color:#c62828;color:#8e1c1c}
+.respBtn.on.noreply{background:#eceff1;border-color:#607d8b;color:#37474f}
+.respGrid .respBtn.noreply{grid-column:1 / -1}
+.respChip.noreply{background:#eceff1;color:#37474f}
 .respBtn.on.revisit{background:#efe3f0;border-color:#650568;color:#650568}
 .respChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650}
 .respChip.good{background:#e6f4ea;color:#1e7a35}.respChip.same{background:#fff6e0;color:#7a5600}.respChip.worse{background:#fdecec;color:#8e1c1c}.respChip.revisit{background:#efe3f0;color:#650568}
@@ -499,8 +502,8 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 </form>
 </details>
 
-<section id="opdListCard" class="card card-accent-purple">
-<div class="cardHead"><h2 data-i18n="opdListTitle">مرضى العيادة الخارجية</h2><button type="button" class="searchBtn" id="opdSearchBtn" onclick="toggleTools(event,'opdTools',null,'opdSearch')" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></button></div>
+<details id="opdListCard" class="card card-accent-purple">
+<summary class="tabBar"><span data-i18n="opdListTitle">مرضى العيادة الخارجية</span><button type="button" class="searchBtn" id="opdSearchBtn" onclick="toggleTools(event,'opdTools','opdListCard','opdSearch')" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></button></summary>
 <div id="opdTools" class="toolsPanel" hidden>
 <div class="grid" style="align-items:end">
  <div class="field"><label for="opdSearch" data-i18n="searchLabel">البحث عن المرضى</label><input id="opdSearch" type="search" data-i18n-ph="opdSearchPh" placeholder="الاسم أو رقم الملف أو التشخيص..."></div>
@@ -509,7 +512,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 </div>
 <div id="opdCount" class="hint"></div>
 <div id="opdList"></div>
-</section>
+</details>
 </div>
 
 <div id="postopSection">
@@ -687,7 +690,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V15.2 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V15.3 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1061,7 +1064,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V15.2 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V15.3 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -4241,7 +4244,8 @@ const OPD_RESP = [
   { k: 'good', ar: '😊 بحالة جيدة', en: '😊 Good' },
   { k: 'same', ar: '😐 نفس الأعراض', en: '😐 Same symptoms' },
   { k: 'worse', ar: '😟 أسوأ', en: '😟 Worse' },
-  { k: 'revisit', ar: '🏥 طلب الحضور مرة أخرى', en: '🏥 Ask to come again' }
+  { k: 'revisit', ar: '🏥 طلب الحضور مرة أخرى', en: '🏥 Ask to come again' },
+  { k: 'noreply', ar: '📵 لم يرد', en: '📵 No response' }
 ];
 window.setOpdResponse = async (i, idx, k) => {
   const p = patients[i]; if (!p) return;
