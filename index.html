@@ -385,6 +385,56 @@ summary.tabBar .searchBtn{margin-inline-start:auto}
 .respHead{font-weight:700;color:var(--teal-dark);font-size:.88rem;margin-bottom:8px}
 .respBlock textarea{margin-top:8px;min-height:60px}
 html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
+.initials{width:40px;height:40px;border-radius:50%;background:#efe3f0;color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;flex:none}
+/* new patient as a button + counts bar */
+#addPatientTab:not([open]){background:transparent;border:0;box-shadow:none;padding:0;margin-bottom:10px}
+#addPatientTab:not([open])>summary.tabBar{background:var(--purple);color:#fff;border-radius:16px;padding:16px;justify-content:center;font-size:1.05rem;box-shadow:0 4px 12px rgba(101,5,104,.25)}
+#addPatientTab:not([open])>summary.tabBar::before{color:#fff}
+#addPatientTab:not([open])>summary.tabBar span{color:#fff}
+.countBar{display:flex;gap:4px;background:#fff;border-radius:14px;padding:5px;margin:0 0 6px;box-shadow:var(--shadow, 0 1px 3px rgba(0,0,0,.06));border:1px solid var(--border)}
+.countBar button{flex:1;min-width:0;background:transparent;border:0;border-radius:10px;padding:7px 2px;font-size:.8rem;font-weight:650;line-height:1.2;display:flex;flex-direction:column;align-items:center}
+.countBar button b{font-size:1.25rem;font-weight:800;margin-top:2px}
+.countBar .cbToday{color:var(--teal-dark)}.countBar .cbToday.has{background:var(--teal);color:#fff}
+.countBar .cbTom{color:var(--purple)}
+.countBar .cbMiss{color:#c62828}.countBar .cbMiss.has{background:#fdecec}
+.countBar .cbNext{color:#3d4f8a}
+.countHint{text-align:center;font-size:.75rem;color:var(--muted);margin:0 0 12px}
+/* today rows */
+.dueCard .dueTop{display:flex;align-items:center;gap:10px}
+.dueCard .dueInfo{flex:1;min-width:0}
+.dueCard .dueInfo strong{display:block;line-height:1.3}
+.dayChip{background:var(--teal-light);color:var(--teal-dark);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700;white-space:nowrap;flex:none}
+.dueBtns{display:flex;gap:6px;align-items:flex-start;margin-top:10px}
+.iconBtn{width:46px;height:46px;min-width:46px;max-width:46px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.iconBtn svg{width:22px;height:22px}
+.iconBtn.wa{background:var(--teal-light);color:var(--teal-dark);border:0}
+.iconBtn.file{background:var(--purple);color:#fff;border:0}
+.dueBtns .dueCtl{flex:1;min-width:0}
+.dueBtns .dueCtl .visitCtl{margin:0;padding:0;border:0;background:none}
+.dueBtns .dueCtl .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.dueBtns .dueCtl .actions button{margin:0;min-height:46px;padding:6px;min-width:0;width:100%}
+.dueBtns{flex-wrap:wrap}
+.dueBtns.formOpen .dueCtl{flex-basis:100%}
+.dueCtl select,.dueCtl textarea,.dueCtl input{width:100%;min-width:0;box-sizing:border-box}
+/* patient file design A */
+.pfHero{background:var(--purple);color:#fff;text-align:center;border-radius:18px;padding:18px 12px 16px;margin-bottom:10px}
+.pfHero .initials{width:62px;height:62px;font-size:1.35rem;background:#e3f4f5;color:var(--teal-dark);margin:0 auto 8px}
+.pfHero h3{margin:0;color:#fff;font-size:1.15rem}
+.pfHero .pfSub{opacity:.88;font-size:.86rem;margin-top:2px}
+.pfChips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.pfChips span{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:.78rem}
+.pfQuick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.pfQuick button,.pfQuick a{background:#fff;color:var(--teal-dark);border:1px solid var(--border);border-radius:14px;padding:10px 2px;font-size:.72rem;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;line-height:1.2;text-align:center}
+.pfQuick svg{width:22px;height:22px}
+.tl{position:relative}
+.tlItem{display:flex;gap:12px;position:relative;padding-bottom:12px}
+.tlItem:not(:last-child)::before{content:'';position:absolute;inset-inline-start:7px;top:18px;bottom:0;width:2px;background:#d7e2e5}
+.tlDot{width:16px;height:16px;border-radius:50%;flex:none;margin-top:2px;box-sizing:border-box;border:2px solid #b8c6ca;background:#fff;z-index:1}
+.tlDot.ok{background:#2e7d32;border-color:#2e7d32}.tlDot.miss{background:#c62828;border-color:#c62828}.tlDot.next{border:4px solid var(--teal)}
+.tlBody{flex:1;min-width:0}
+.tlHead{font-weight:700;font-size:.9rem;margin-bottom:4px}
+.tlHead.next{color:var(--teal-dark)}.tlHead.future{color:var(--muted)}
+.pfMeta{font-size:.8rem;color:var(--muted);text-align:center;margin-top:6px}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -564,6 +614,24 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 </form>
 </details>
 
+<div class="countBar" id="postopBar">
+  <button type="button" class="cbToday" onclick="jumpTo('todayCard')"><span data-i18n="cbToday">اليوم</span><b id="cbTodayN">0</b></button>
+  <button type="button" class="cbTom" onclick="jumpTo('tomorrowTab')"><span data-i18n="cbTomorrow">غدًا</span><b id="cbTomN">0</b></button>
+  <button type="button" class="cbMiss" onclick="jumpTo('missedTab')"><span data-i18n="cbMissed">لم يحضر</span><b id="cbMissN">0</b></button>
+  <button type="button" class="cbNext" onclick="jumpTo('upcomingTab')"><span data-i18n="cbNext">القادمة</span><b id="cbNextN">0</b></button>
+</div>
+<div class="countHint" data-i18n="cbHint">اضغط على الرقم للانتقال إلى القائمة</div>
+
+
+
+<!-- Today's Follow-ups -->
+<section id="todayCard" class="card card-accent-teal">
+<h2 data-i18n="todayTitle">متابعات اليوم</h2>
+<div class="hint" style="margin:-8px 0 10px" data-i18n="todaySubtitle">المرضى الذين يحين موعد متابعتهم بعد العملية اليوم.</div>
+<div id="todayDashboard"><div class="empty">لا توجد متابعات مستحقة اليوم.</div></div>
+</section>
+
+<!-- Tomorrow's Follow-ups -->
 <!-- Missed follow-ups (red; shown only when a patient missed a visit) -->
 <details id="missedTab" class="card hidden">
 <summary class="tabBar"><span data-i18n="missedTitle">مرضى لم يحضروا لموعد المتابعة</span></summary>
@@ -571,19 +639,11 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 <div id="missedDashboard"></div>
 </details>
 
-<!-- Today's Follow-ups -->
-<section class="card card-accent-teal">
-<h2 data-i18n="todayTitle">متابعات اليوم</h2>
-<div class="hint" style="margin:-8px 0 10px" data-i18n="todaySubtitle">المرضى الذين يحين موعد متابعتهم بعد العملية اليوم.</div>
-<div id="todayDashboard"><div class="empty">لا توجد متابعات مستحقة اليوم.</div></div>
-</section>
-
-<!-- Tomorrow's Follow-ups -->
-<section class="card card-accent-purple">
-<h2 data-i18n="tomorrowTitle">متابعات الغد</h2>
+<details id="tomorrowTab" class="card card-accent-purple">
+<summary class="tabBar"><span data-i18n="tomorrowTitle">متابعات الغد</span></summary>
 <div class="hint" style="margin:-8px 0 10px" data-i18n="tomorrowSubtitle">المرضى الذين يحين موعد متابعتهم بعد العملية غدًا.</div>
 <div id="tomorrowDashboard"><div class="empty">لا توجد متابعات مستحقة غدًا.</div></div>
-</section>
+</details>
 
 <!-- All remaining follow-ups (tap to open downward) -->
 <details id="upcomingTab" class="card card-accent-teal">
@@ -690,7 +750,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V15.3 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -870,6 +930,7 @@ const I18N = {
     opdDxPickPh: '📋 اختر من التشخيصات المحفوظة',
     settingsBtn: '⚙️ الطبيب والعمليات ومواعيد المتابعة',
     settingsTitle: 'الإعدادات',
+    cbToday: 'اليوم', cbTomorrow: 'غدًا', cbMissed: 'لم يحضر', cbNext: 'القادمة', cbHint: 'اضغط على الرقم للانتقال إلى القائمة',
     backupTitle: 'النسخ الاحتياطي',
     procedureSaveHint: 'سيُحفظ اسم العملية وأيام متابعتها في القائمة لتختارها مع المرضى التاليين.',
     procedureOtherDaysLabel: 'أيام المتابعة بعد العملية (اكتب الأرقام، مثال: 5, 10, 21)',
@@ -997,6 +1058,7 @@ const I18N = {
     opdDxPickPh: '📋 Choose from saved diagnoses',
     settingsBtn: '⚙️ Doctor, surgeries & follow-up days',
     settingsTitle: 'Settings',
+    cbToday: 'Today', cbTomorrow: 'Tomorrow', cbMissed: 'Missed', cbNext: 'Next', cbHint: 'Tap a number to jump to its list',
     backupTitle: 'Backup',
     procedureSaveHint: 'The operation name and its follow-up days are saved to the list so you can choose them for the next patients.',
     procedureOtherDaysLabel: 'Follow-up days after the operation (type the numbers, e.g. 5, 10, 21)',
@@ -1064,7 +1126,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V15.3 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2388,6 +2450,11 @@ function validPhone(phone) {
 }
 
 // "AHMED ALI" / "ahmed ali" -> "Ahmed Ali" (Arabic letters are left as they are)
+const WA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/><path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/></svg>';
+const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg>';
+const FILE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></svg>';
+const CAL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/></svg>';
+const HEART_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg>';
 const FOLDER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg>';
 function properName(n) {
   return String(n || '').replace(/\s+/g, ' ').trim().split(' ').map(w =>
@@ -2470,6 +2537,7 @@ function renderDashboard() {
   renderDueList('tomorrowDashboard', tomorrowStr, 'tomorrow');
   renderUpcoming();
   renderMissed();
+  updatePostopBar();
 }
 
 // Red card: every visit marked "missed" that has not been followed by attendance.
@@ -2524,10 +2592,12 @@ function renderDueList(elementId, targetDate, kind) {
     const chip = handled ? `<span class="statusChip ${attendedNow ? 'ok' : 'miss'}">${attendedNow ? '✓ ' + (ar ? 'حضر' : 'Attended') : '✗ ' + (ar ? 'لم يحضر' : 'Missed')}</span>` : '';
     const nameHtml = `<span class="numBadge${missedNow ? ' red' : ''}">${n + 1}</span>${escapeHtml(pName(p))}`;
     if (handled && !dueExpanded.has(dkey)) {         // collapsed: just name + status; tap to open options
-      return `<div class="patient dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>`;
+      return `<div class="patient dueCard"><div class="dueTop" onclick="toggleDue('${dkey}')"><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(pName(p))}</strong><small>${ar ? 'اليوم ' : 'Day '}${day}</small></div>${chip}</div></div>`;
     }
     const head = handled ? `<div class="dueRow" onclick="toggleDue('${dkey}')"><strong>${nameHtml}</strong>${chip}</div>` : `<strong>${nameHtml}</strong>`;
-    return `<div class="patient">${head}<small>${fileTxt}${escapeHtml(procLabel(p))} · ${dayTxt} · ${escapeHtml(p.phone)}${friTxt}</small><div class="actions"><button class="secondary" onclick="sendDay(${i},${day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button><button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div>${kind === 'today' ? visitControlsHtml(p, i, day, 'd', targetDate) : ''}</div>`;
+    const metaTxt = `${fileTxt}${escapeHtml(procLabel(p))} · ${escapeHtml(p.phone)}${friTxt}`;
+    const top = `<div class="dueTop"${handled ? ` onclick="toggleDue('${dkey}')"` : ''}><span class="initials">${escapeHtml(initialsOf(p))}</span><div class="dueInfo"><strong>${escapeHtml(pName(p))}</strong><small>${metaTxt}</small></div>${handled ? chip : `<span class="dayChip">${ar ? 'اليوم ' : 'Day '}${day}</span>`}</div>`;
+    return `<div class="patient dueCard">${top}<div class="dueBtns${attendOpen.has('d_' + i + '_' + day) || visitOther.has('d_' + i + '_' + day) || visitEdit.has('d_' + i + '_' + day) ? ' formOpen' : ''}"><button type="button" class="iconBtn wa" onclick="sendDay(${i},${day})" aria-label="${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}">${WA_SVG}</button><button type="button" class="iconBtn file" onclick="openPatientPage(${i})" aria-label="${ar ? 'فتح الملف' : 'Open file'}">${FOLDER_SVG}</button>${kind === 'today' ? `<div class="dueCtl">${visitControlsHtml(p, i, day, 'd', targetDate)}</div>` : ''}</div></div>`;
   }).join('');
 }
 
@@ -2773,11 +2843,15 @@ function visitControlsHtml(p, i, day, ctx, date) {
     </div>`;
   }
   const pastNote = date < localToday() ? `<div class="hint">${ar ? 'لم تُسجَّل هذه الزيارة بعد' : 'Not recorded yet'}</div>` : '';
+  if (!attendOpen.has(key)) {
+    return `<div class="visitCtl">${pastNote}<div class="actions"><button type="button" class="primary" onclick="openAttend('${key}')">✓ ${ar ? 'حضر' : 'Attended'}</button>
+    <button type="button" class="redBtn" onclick="markMissed(${args})">✗ ${ar ? 'لم يحضر' : 'Missed'}</button></div></div>`;
+  }
   return `<div class="visitCtl">${pastNote}
     <select id="vs_${key}" class="visitSel good">${condOptions('good')}</select>
     ${commentBlock(key, '', false)}
-    <div class="actions"><button type="button" class="primary" onclick="attendVisit(${args})">✓ ${ar ? 'حضر المريض' : 'Patient attended'}</button>
-    <button type="button" class="redBtn" onclick="markMissed(${args})">✗ ${ar ? 'لم يحضر' : 'Missed follow-up'}</button></div></div>`;
+    <div class="actions"><button type="button" class="primary" onclick="attendOpen.delete('${key}');attendVisit(${args})">✓ ${ar ? 'حفظ الحضور' : 'Save attendance'}</button>
+    <button type="button" class="secondary" onclick="closeAttend('${key}')">${ar ? 'إلغاء' : 'Cancel'}</button></div></div>`;
 }
 
 function refreshVisitUI() {
@@ -2831,6 +2905,27 @@ window.saveVisitEdit = (i, day, ctx) => {
   visitEdit.delete(key);
   return commitVisit(i, day, v => Object.assign(v, { attended: true, status: f.status, comment: f.comment, actualDate: f.date || v.actualDate || localToday() }));
 };
+const attendOpen = new Set();
+window.openAttend = key => { attendOpen.add(key); refreshVisitUI(); };
+window.closeAttend = key => { attendOpen.delete(key); refreshVisitUI(); };
+window.jumpTo = id => {
+  const el = $(id); if (!el) return;
+  if (el.tagName === 'DETAILS') el.open = true;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+function initialsOf(p) {
+  const w = pName(p).replace(/^(dr\.?|د\.)\s*/i, '').split(' ').filter(Boolean);
+  if (!w.length) return '?';
+  return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
+}
+function updatePostopBar() {
+  const n = sel => { const el = document.querySelector(sel); const m = el && el.textContent.match(/\((\d+)\)\s*$/); return m ? +m[1] : 0; };
+  const today = n('#todayCard [data-i18n="todayTitle"]'), tom = n('#tomorrowTab [data-i18n="tomorrowTitle"]');
+  const miss = $('missedTab').classList.contains('hidden') ? 0 : n('#missedTab [data-i18n="missedTitle"]'), next = n('#upcomingTab [data-i18n="upcomingTitle"]');
+  $('cbTodayN').textContent = today; $('cbTomN').textContent = tom; $('cbMissN').textContent = miss; $('cbNextN').textContent = next;
+  document.querySelector('.cbToday').classList.toggle('has', today > 0);
+  document.querySelector('.cbMiss').classList.toggle('has', miss > 0);
+}
 window.visitOtherDay = key => { if (visitOther.has(key)) visitOther.delete(key); else visitOther.add(key); refreshVisitUI(); };
 window.saveOtherDay = (i, day, ctx) => {
   dueExpanded.delete(i + '_' + day);
@@ -3263,21 +3358,46 @@ function renderPatientPage() {
       <div class="actions"><button type="button" class="primary" onclick="addExtraVisits(${i})">${ar ? 'إضافة الزيارات' : 'Add visits'}</button>
       <button type="button" class="secondary" onclick="toggleExtraForm()">${ar ? 'إلغاء' : 'Cancel'}</button></div></div>` : '';
 
+  // ---- timeline of every visit (design A) ----
+  let nextMarked = false;
+  const tlHtml = all.map(f => {
+    const att = isAttended(p, f.day), miss = isMissedV(p, f.day);
+    let cls = '', hcls = 'future', ctrl;
+    if (att) { cls = 'ok'; hcls = ''; ctrl = visitControlsHtml(p, i, f.day, 'p', f.date); }
+    else if (miss) { cls = 'miss'; hcls = ''; ctrl = visitControlsHtml(p, i, f.day, 'p', f.date); }
+    else {
+      const isNext = !nextMarked; nextMarked = true;
+      cls = isNext ? 'next' : ''; hcls = isNext ? 'next' : 'future';
+      ctrl = f.date <= today
+        ? visitControlsHtml(p, i, f.day, 'p', f.date)
+        : `<div class="hint">${f.date === addDays(today, 1) ? (ar ? 'غدًا' : 'Tomorrow') : (ar ? 'موعد قادم' : 'Upcoming')}</div><div class="actions"><button type="button" class="secondary" onclick="sendDay(${i},${f.day})">${ar ? 'تذكير واتساب' : 'WhatsApp reminder'}</button>${f.extra ? `<button type="button" class="remove" onclick="removeExtraVisit(${i},${f.day})">${ar ? 'حذف الزيارة' : 'Remove visit'}</button>` : ''}</div>`;
+    }
+    return `<div class="tlItem"><span class="tlDot ${cls}"></span><div class="tlBody"><div class="tlHead ${hcls}">${dayLabel(f)} · ${followupDateLabel(f)}</div>${ctrl}</div></div>`;
+  }).join('');
+  const chips = [
+    p.fileNumber ? (ar ? 'ملف ' : 'File ') + escapeHtml(p.fileNumber) : '',
+    p.age ? escapeHtml(p.age) + (ar ? ' سنوات' : ' years') : '',
+    p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '',
+    p.documentId ? (ar ? 'هوية ' : 'ID ') + escapeHtml(p.documentId) : '',
+    p.phone ? '📱 ' + escapeHtml(p.phone) : ''
+  ].filter(Boolean).map(c => `<span>${c}</span>`).join('');
   $('ppBody').innerHTML = `
-    <div class="ppCard"><h3>${ar ? 'بيانات المريض' : 'Patient details'}</h3>
-      ${row(ar ? 'اسم المريض' : 'Name', pName(p))}
-      ${row(ar ? 'رقم الملف' : 'File No', p.fileNumber)}
-      ${row(ar ? 'رقم الوثيقة' : 'Document ID', p.documentId)}
-      ${row(ar ? 'النوع' : 'Type', p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '')}
-      ${row(ar ? 'العمر' : 'Age', p.age ? p.age + (ar ? ' سنوات' : ' years') : '')}
-      ${row('WhatsApp', p.phone)}
-      ${row(ar ? 'العملية' : 'Operation', procLabel(p))}
-      ${row(ar ? 'تاريخ العملية' : 'Operation date', pretty(p.operationDate))}
-      ${row(ar ? 'رسالة ما قبل العملية' : 'Pre-op message sent', p.preopSentAt ? fmtDT(p.preopSentAt) : '')}
+    <div class="pfHero"><span class="initials">${escapeHtml(initialsOf(p))}</span><h3>${escapeHtml(pName(p))}</h3>
+      <div class="pfSub">${escapeHtml(procLabel(p))} · ${pretty(p.operationDate)}</div>
+      <div class="pfChips">${chips}</div></div>
+    <div class="pfQuick">
+      <button type="button" onclick="openCheckMessage(${i})">${HEART_SVG}${ar ? 'اطمئنان' : 'Check-up'}</button>
+      <a href="tel:+${escapeHtml(String(p.phone || '').replace(/\D/g, ''))}">${PHONE_SVG}${ar ? 'اتصال' : 'Call'}</a>
+      <button type="button" onclick="openPreop(${i})">${FILE_SVG}${ar ? 'ما قبل العملية' : 'Pre-op msg'}</button>
+      <button type="button" onclick="sendAll(${i})">${CAL_SVG}${ar ? 'كل المواعيد' : 'All dates'}</button>
     </div>
-    <div class="ppCard"><h3>${ar ? 'الزيارات السابقة (حضر / لم يحضر)' : 'Past visits (attended / missed)'}</h3>${histHtml}</div>
-    <div class="ppCard"><h3>${ar ? 'الزيارات القادمة' : 'Upcoming visits'}</h3>
-      ${upHtml}${doneMsg}
+    ${p.preopSentAt || p.checkMsgSentAt ? `<div class="pfMeta" style="margin:-4px 0 10px">${p.preopSentAt ? (ar ? '✓ رسالة ما قبل العملية: ' : '✓ Pre-op message: ') + fmtDT(p.preopSentAt) : ''}${p.preopSentAt && p.checkMsgSentAt ? ' · ' : ''}${p.checkMsgSentAt ? (ar ? '✓ آخر رسالة اطمئنان: ' : '✓ Last check-up: ') + fmtDT(p.checkMsgSentAt) : ''}</div>` : ''}
+    <div class="ppCard"><h3>${ar ? 'الزيارات' : 'Visits'}</h3>
+      <div class="tl">
+        <div class="tlItem"><span class="tlDot" style="background:var(--purple);border-color:var(--purple)"></span><div class="tlBody"><div class="tlHead">${ar ? 'يوم العملية' : 'Operation day'} · ${pretty(p.operationDate)}</div><div class="hint">${escapeHtml(procLabel(p))}</div></div></div>
+        ${tlHtml}
+      </div>
+      ${doneMsg}
       <button type="button" class="plusBtn" style="width:100%;margin-top:8px" onclick="toggleExtraForm()">＋ ${ar ? 'يحتاج زيارات إضافية' : 'Needs more visits'}</button>
       ${extraForm}
     </div>
@@ -3289,11 +3409,8 @@ function renderPatientPage() {
     ${imgs.length ? `<div class="ppCard"><h3>${ar ? 'الصور' : 'Images'} (${imgs.length})</h3><div class="thumbGrid">${imgs.map(src => `<img class="ctThumb" src="${src}" alt="">`).join('')}</div></div>` : ''}
     <div class="actions">
       <button type="button" class="primary" onclick="openCheckMessage(${i})">${ar ? 'واتساب: الاطمئنان على المريض' : 'WhatsApp: check on patient'}</button>
-      <button type="button" class="secondary" onclick="openPreop(${i})">${ar ? 'واتساب: تعليمات ما قبل العملية' : 'WhatsApp: pre-op instructions'}</button>
-      <button type="button" class="secondary" onclick="sendAll(${i})">${ar ? 'واتساب - كل المواعيد' : 'WhatsApp all dates'}</button>
       <button type="button" class="remove" onclick="removePatient(${i})">${ar ? 'حذف المريض' : 'Delete patient'}</button>
-    </div>
-    ${p.checkMsgSentAt ? `<div class="hint">✓ ${ar ? 'آخر رسالة اطمئنان: ' : 'Last check-up message: '}${fmtDT(p.checkMsgSentAt)}</div>` : ''}`;
+    </div>`;
 }
 document.addEventListener('click', e => {
   if (e.target.id === 'ppBack') closePatientPage();
