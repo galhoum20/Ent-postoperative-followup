@@ -370,6 +370,18 @@ html.mode-home #syncMini{display:none!important}
 .respBtn.on.revisit{background:#efe3f0;border-color:#650568;color:#650568}
 .respChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650}
 .respChip.good{background:#e6f4ea;color:#1e7a35}.respChip.same{background:#fff6e0;color:#7a5600}.respChip.worse{background:#fdecec;color:#8e1c1c}.respChip.revisit{background:#efe3f0;color:#650568}
+.searchBtn{width:38px;height:38px;min-width:38px;max-width:38px;padding:0;border-radius:12px;background:var(--teal-light);color:var(--teal-dark);border:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.searchBtn svg{width:20px;height:20px}
+.searchBtn.on{background:var(--teal);color:#fff}
+.cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cardHead h2{margin:0}
+summary.tabBar .searchBtn{margin-inline-start:auto}
+.toolsPanel{margin-top:12px;padding:12px;border:1px dashed var(--border);border-radius:12px;background:#fbfdfd}
+.respBlock{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.respBlock.old{background:#fafbfc}
+.respHead{font-weight:700;color:var(--teal-dark);font-size:.88rem;margin-bottom:8px}
+.respBlock textarea{margin-top:8px;min-height:60px}
+html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -387,6 +399,13 @@ html.mode-home #syncMini{display:none!important}
 </div>
 <div id="patientPage"><div class="ppHead"><button type="button" id="ppBack">‹ Back</button><h2 id="ppTitle"></h2><button type="button" id="ppEdit" class="penBtn" aria-label="Edit"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div><div class="ppBody" id="ppBody"></div></div>
 <div id="settingsPage"><div class="ppHead"><button type="button" id="settingsBack" onclick="closeSettings()">‹</button><h2 id="settingsTitleH" data-i18n="settingsTitle">الإعدادات</h2></div><div id="settingsBody">
+  <section id="backupCard" class="card card-accent-teal"><h2 data-i18n="backupTitle">النسخ الاحتياطي</h2>
+<div class="grid" style="align-items:end">
+ <div class="field"><button type="button" class="primary" style="width:100%" onclick="createEncryptedBackup()" data-i18n="downloadBackupBtn">تنزيل نسخة احتياطية مشفرة</button></div>
+ <div class="field"><button type="button" class="secondary-purple" style="width:100%" onclick="document.getElementById('backupFile').click()" data-i18n="restoreBackupBtn">استعادة نسخة احتياطية</button><input id="backupFile" type="file" accept=".json,application/json" class="hidden"></div>
+</div>
+<div class="hint" data-i18n="backupHint">يتم تشفير النسخة الاحتياطية اليدوية بكلمة مرور تختارها عند إنشائها. احتفظ بكلمة المرور؛ ستحتاج إليها لاستعادة النسخة على هذا الجهاز أو جهاز آخر.</div>
+</section>
   <section class="card card-accent-teal"><button type="button" class="primary" style="width:100%" onclick="openSetup()" data-i18n="settingsBtn">⚙️ الطبيب والعمليات ومواعيد المتابعة</button></section>
 </div></div>
 <div id="setupPage"><div class="ppHead"><button type="button" id="setupBack" onclick="closeSetup()">‹</button><h2 id="setupTitle"></h2></div><div id="setupBody"></div></div>
@@ -481,11 +500,13 @@ html.mode-home #syncMini{display:none!important}
 </form>
 </details>
 
-<section class="card">
-<h2 data-i18n="opdListTitle">مرضى العيادة الخارجية</h2>
+<section id="opdListCard" class="card card-accent-purple">
+<div class="cardHead"><h2 data-i18n="opdListTitle">مرضى العيادة الخارجية</h2><button type="button" class="searchBtn" id="opdSearchBtn" onclick="toggleTools(event,'opdTools',null,'opdSearch')" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></button></div>
+<div id="opdTools" class="toolsPanel" hidden>
 <div class="grid" style="align-items:end">
  <div class="field"><label for="opdSearch" data-i18n="searchLabel">البحث عن المرضى</label><input id="opdSearch" type="search" data-i18n-ph="opdSearchPh" placeholder="الاسم أو رقم الملف أو التشخيص..."></div>
  <div class="field"><button type="button" class="secondary" style="width:100%" onclick="exportOpd()" data-i18n="exportCsvBtn">تصدير إلى Excel (CSV)</button></div>
+</div>
 </div>
 <div id="opdCount" class="hint"></div>
 <div id="opdList"></div>
@@ -527,7 +548,7 @@ html.mode-home #syncMini{display:none!important}
 <option value="Septoplasty + Turbinate Reduction">Septoplasty + Turbinate Reduction</option>
 <option value="Other">Other</option>
 </select></div>
-<div class="field" id="procedureOtherField" hidden><label for="procedureOther" data-i18n="procedureOtherLabel">Write the surgery</label><input id="procedureOther" type="text" maxlength="120" data-i18n-ph="procedureOtherPh" placeholder="Name of the surgery"><div class="hint" data-i18n="procedureSaveHint">سيُحفظ اسم العملية في القائمة لتختاره مع المرضى التاليين.</div></div>
+<div class="field" id="procedureOtherField" hidden><label for="procedureOther" data-i18n="procedureOtherLabel">Write the surgery</label><input id="procedureOther" type="text" maxlength="120" data-i18n-ph="procedureOtherPh" placeholder="Name of the surgery"><label for="procedureOtherDays" data-i18n="procedureOtherDaysLabel" style="margin-top:10px">أيام المتابعة بعد العملية</label><input id="procedureOtherDays" type="text" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="5, 10, 21"><div class="hint" data-i18n="procedureSaveHint">سيُحفظ اسم العملية في القائمة لتختاره مع المرضى التاليين.</div></div>
 <div class="field"><label for="operationDate" data-i18n="opDateLabel">تاريخ العملية</label><input id="operationDate" type="date" required></div>
 </div>
 <div class="grid">
@@ -571,8 +592,9 @@ html.mode-home #syncMini{display:none!important}
 
 <!-- Patient History & Backup -->
 <details id="historyTab" class="card card-accent-purple">
-<summary class="tabBar"><span data-i18n="historyTitle">سجل المرضى</span></summary>
+<summary class="tabBar"><span data-i18n="historyTitle">سجل المرضى</span><button type="button" class="searchBtn" id="histSearchBtn" onclick="toggleTools(event,'histTools','historyTab','searchPatients')" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></button></summary>
 <div class="hint" style="margin:10px 0 12px" data-i18n="historySubtitle">تصفح جميع المرضى، والتصفية حسب نوع العملية، والترتيب حسب تاريخ العملية. اختر سجل المريض للمراجعة أو التعديل.</div>
+<div id="histTools" class="toolsPanel" hidden>
 <div class="history-tools">
  <div class="field"><label for="historyProcedure" data-i18n="filterOpLabel">تصفية حسب العملية</label><select id="historyProcedure"><option value="all">All operations</option><option value="Adenotonsillectomy">Adenotonsillectomy</option><option value="Adenoidectomy">Adenoidectomy</option><option value="Tonsillectomy">Tonsillectomy</option><option value="Septoplasty + Turbinate Reduction">Septoplasty + Turbinate Reduction</option><option value="Other">Other</option>
 </select></div>
@@ -582,11 +604,7 @@ html.mode-home #syncMini{display:none!important}
  <div class="field"><label for="searchPatients" data-i18n="searchLabel">البحث عن المرضى</label><input id="searchPatients" type="search" placeholder="الاسم أو رقم الملف أو الهاتف أو الملاحظات..."></div>
  <div class="field"><button type="button" class="secondary" style="width:100%" onclick="exportPatients()" data-i18n="exportCsvBtn">تصدير إلى Excel (CSV)</button></div>
 </div>
-<div class="grid" style="align-items:end">
- <div class="field"><button type="button" class="primary" style="width:100%" onclick="createEncryptedBackup()" data-i18n="downloadBackupBtn">تنزيل نسخة احتياطية مشفرة</button></div>
- <div class="field"><button type="button" class="secondary-purple" style="width:100%" onclick="document.getElementById('backupFile').click()" data-i18n="restoreBackupBtn">استعادة نسخة احتياطية</button><input id="backupFile" type="file" accept=".json,application/json" class="hidden"></div>
 </div>
-<div class="hint" data-i18n="backupHint">يتم تشفير النسخة الاحتياطية اليدوية بكلمة مرور تختارها عند إنشائها. احتفظ بكلمة المرور؛ ستحتاج إليها لاستعادة النسخة على هذا الجهاز أو جهاز آخر.</div>
 <div id="historyCount" class="hint"></div><div id="patientList"><div class="empty">لا توجد سجلات مرضى محفوظة حتى الآن.</div></div>
 </details>
 
@@ -670,7 +688,7 @@ html.mode-home #syncMini{display:none!important}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V15 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V15.1 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -850,7 +868,9 @@ const I18N = {
     opdDxPickPh: '📋 اختر من التشخيصات المحفوظة',
     settingsBtn: '⚙️ الطبيب والعمليات ومواعيد المتابعة',
     settingsTitle: 'الإعدادات',
-    procedureSaveHint: 'سيُحفظ اسم العملية في القائمة لتختاره مع المرضى التاليين.',
+    backupTitle: 'النسخ الاحتياطي',
+    procedureSaveHint: 'سيُحفظ اسم العملية وأيام متابعتها في القائمة لتختارها مع المرضى التاليين.',
+    procedureOtherDaysLabel: 'أيام المتابعة بعد العملية (اكتب الأرقام، مثال: 5, 10, 21)',
     opdDxHint: 'كل تشخيص تحفظه يُضاف تلقائيًا إلى القائمة لاستخدامه مع المرضى التاليين. اضغط ✕ لإزالة تشخيص من القائمة.',
     opdListTitle: 'مرضى العيادة الخارجية',
     opdSearchPh: 'الاسم أو رقم الملف أو الهاتف أو التشخيص...',
@@ -975,7 +995,9 @@ const I18N = {
     opdDxPickPh: '📋 Choose from saved diagnoses',
     settingsBtn: '⚙️ Doctor, surgeries & follow-up days',
     settingsTitle: 'Settings',
-    procedureSaveHint: 'The operation name is saved to the list so you can choose it for the next patients.',
+    backupTitle: 'Backup',
+    procedureSaveHint: 'The operation name and its follow-up days are saved to the list so you can choose them for the next patients.',
+    procedureOtherDaysLabel: 'Follow-up days after the operation (type the numbers, e.g. 5, 10, 21)',
     opdDxHint: 'Every diagnosis you save is added to the list for the next patients. Tap ✕ to remove a diagnosis from the list.',
     opdListTitle: 'OPD patients',
     opdSearchPh: 'Name, file number, phone, diagnosis...',
@@ -1040,7 +1062,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V15 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V15.1 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -1110,7 +1132,12 @@ function renderPreview() {
   const iso = $('operationDate').value;
   if (!iso) { $('preview').innerHTML = ''; return; }
   const dayWord = appLanguage === 'ar' ? 'اليوم' : 'DAY';
-  $('preview').innerHTML = '<div class="dates">' + followups(iso, $('procedure').value).map(x =>
+  let fixed = null;
+  if ($('procedure').value === 'Other') {
+    fixed = parseDays($('procedureOtherDays').value);
+    if (!fixed.length) { $('preview').innerHTML = `<div class="hint">${appLanguage === 'ar' ? 'اكتب أيام المتابعة لتظهر المواعيد هنا.' : 'Type the follow-up days to see the dates here.'}</div>`; return; }
+  }
+  $('preview').innerHTML = '<div class="dates">' + followups(iso, $('procedure').value, fixed).map(x =>
     `<div class="datebox"><b>${dayWord} ${x.day}</b><span>${followupDateLabel(x)}</span></div>`
   ).join('') + '</div>';
 }
@@ -1126,12 +1153,14 @@ function toggleOtherSurgery() {
   const other = $('procedure').value === 'Other';
   $('procedureOtherField').hidden = !other;
   $('procedureOther').required = other;
-  if (!other) $('procedureOther').value = '';
+  $('procedureOtherDays').required = other;
+  if (!other) { $('procedureOther').value = ''; $('procedureOtherDays').value = ''; }
 }
 $('procedure').addEventListener('change', toggleOtherSurgery);
 $('patientForm').addEventListener('reset', () => setTimeout(toggleOtherSurgery, 0));
 $('operationDate').addEventListener('change', renderPreview);
 $('procedure').addEventListener('change', renderPreview);
+$('procedureOtherDays').addEventListener('input', renderPreview);
 
 // ============================================================================
 // 3. LOCAL ENCRYPTED STORAGE (PRESERVING V11 KEYS & FORMAT) & V8 BACKUPS
@@ -2370,7 +2399,11 @@ function escapeHtml(s) {
 const histMonthOpen = new Map();   // remembers which months you opened/closed
 document.addEventListener('toggle', e => {
   const d = e.target;
-  if (d && d.classList && d.classList.contains('monthGrp') && !(($('searchPatients')?.value || '').trim())) histMonthOpen.set(d.dataset.month, d.open);
+  if (d && d.classList && d.classList.contains('monthGrp')) {
+    const opd = String(d.dataset.month || '').startsWith('opd:');
+    const q = ((opd ? $('opdSearch') : $('searchPatients'))?.value || '').trim();
+    if (!q) histMonthOpen.set(d.dataset.month, d.open);
+  }
 }, true);
 function render() {
   buildProcedureOptions();
@@ -3154,7 +3187,7 @@ $('preopSend').addEventListener('click', async () => {
   if (!digits) { alert(appLanguage === 'ar' ? 'لا يوجد رقم واتساب لهذا المريض.' : 'This patient has no WhatsApp number.'); return; }
   window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent($('preopText').value), '_blank', 'noopener');
   const now = new Date().toISOString();
-  patients[idx] = Object.assign({}, p, waMode === 'opd' ? { opdMsgSentAt: now, updatedAt: now } : waMode === 'check' ? { checkMsgSentAt: now, updatedAt: now } : waMode === 'revisit' ? { revisitMsgSentAt: now, updatedAt: now } : { preopSentAt: now, updatedAt: now });
+  patients[idx] = Object.assign({}, p, waMode === 'opd' ? { opdMsgSentAt: now, updatedAt: now, opdChecks: getChecks(p).concat([{ sentAt: now, response: '', comment: '', respAt: '' }]) } : waMode === 'check' ? { checkMsgSentAt: now, updatedAt: now } : waMode === 'revisit' ? { revisitMsgSentAt: now, updatedAt: now } : { preopSentAt: now, updatedAt: now });
   try { await save(true); } catch (_) {}
   closePreop();
   renderDashboard();
@@ -3592,6 +3625,11 @@ $('patientForm').addEventListener('submit', async e => {
     alert(appLanguage === 'ar' ? 'يرجى الانتظار حتى تنتهي معالجة الصور.' : 'Please wait until the images finish processing.');
     return;
   }
+  if ($('procedure').value === 'Other' && !parseDays($('procedureOtherDays').value).length) {
+    alert(appLanguage === 'ar' ? 'اكتب أيام المتابعة بعد العملية (مثال: 5, 10, 21).' : 'Type the follow-up days after the operation (e.g. 5, 10, 21).');
+    $('procedureOtherDays').focus();
+    return;
+  }
   const submitButton = $('submitPatientBtn');
   submitButton.disabled = true;
   submitButton.textContent = t('savingBtn');
@@ -3600,11 +3638,12 @@ $('patientForm').addEventListener('submit', async e => {
     const ctImage = ctImages[0] || '';
     // A new operation typed under "Other" is added to the doctor's operation list (uses the "Other" follow-up days)
     let procVal = $('procedure').value, procOther = procVal === 'Other' ? $('procedureOther').value.trim() : '';
+    const typedDays = procVal === 'Other' ? parseDays($('procedureOtherDays').value) : null;
     if (procVal === 'Other' && procOther) {
       const ex = (PROFILE.surgeries || []).find(x => x.en.toLowerCase() === procOther.toLowerCase() || (x.ar || '') === procOther);
       if (ex) procVal = ex.en;
       else {
-        PROFILE.surgeries.push({ en: procOther, ar: procOther, days: (PROFILE.otherDays && PROFILE.otherDays.length ? PROFILE.otherDays : [3, 7, 14]).slice() });
+        PROFILE.surgeries.push({ en: procOther, ar: procOther, days: typedDays.slice() });
         localStorage.setItem(PROFILE_KEY, JSON.stringify(PROFILE));
         procVal = procOther;
       }
@@ -3621,7 +3660,8 @@ $('patientForm').addEventListener('submit', async e => {
       procedure: procVal,
       procedureOther: procOther,
       operationDate,
-      followDays: (editingIndex !== null && patients[editingIndex].procedure === procVal && patients[editingIndex].followDays)
+      followDays: typedDays && typedDays.length ? typedDays
+        : (editingIndex !== null && patients[editingIndex].procedure === procVal && patients[editingIndex].followDays)
         ? patients[editingIndex].followDays : scheduleFor(procVal),
       age: $('age').value,
       notes: $('notes').value.trim(),
@@ -3763,9 +3803,14 @@ function renderOpdList() {
   if (h) h.textContent = t('opdListTitle') + ' (' + all.length + ')';
   if (!all.length) { root.innerHTML = `<div class="empty">${ar ? 'لا يوجد مرضى عيادة خارجية بعد.' : 'No OPD patients yet.'}</div>`; return; }
   if (!list.length) { root.innerHTML = `<div class="empty">${ar ? 'لم يتم العثور على مرضى مطابقين.' : 'No matching patients found.'}</div>`; return; }
-  root.innerHTML = list.map(({ p, i }, n) => {
+  const groups = [];
+  list.forEach(m => { const key = String(m.p.visitDate || '').slice(0, 7) || 'none'; let g = groups[groups.length - 1]; if (!g || g.key !== key) { g = { key, items: [] }; groups.push(g); } g.items.push(m); });
+  root.innerHTML = groups.map((g, gi) => {
+    const mk = 'opd:' + g.key;
+    const isOpen = !!q || (histMonthOpen.has(mk) ? histMonthOpen.get(mk) : gi === 0);
+    const rows = g.items.map(({ p, i }, n) => {
     const file = p.fileNumber ? (ar ? 'رقم الملف: ' : 'File No: ') + escapeHtml(p.fileNumber) + ' · ' : '';
-    const rs = OPD_RESP.find(r => r.k === p.opdResponse);
+    const lc = latestCheck(p), rs = lc ? OPD_RESP.find(r => r.k === lc.response) : null;
     const sent = (p.opdMsgSentAt ? `<span class="sentChip">✓ ${ar ? 'أُرسلت الرسالة' : 'Message sent'}</span>` : '') + (rs ? `<span class="respChip ${rs.k}">${ar ? rs.ar : rs.en}</span>` : '');
     const dx = p.diagnosis ? `<span class="opdDx"><b>${ar ? 'التشخيص:' : 'Dx:'}</b> ${escapeHtml(p.diagnosis)}</span>` : '';
     const cc = p.complaint ? `<span class="opdDx"><b>${ar ? 'الشكوى:' : 'C/O:'}</b> ${escapeHtml(p.complaint)}</span>` : '';
@@ -3774,10 +3819,28 @@ function renderOpdList() {
       <div class="actions"><button class="secondary" onclick="openOpdMessage(${i})">${ar ? 'واتساب: الاطمئنان' : 'WhatsApp check-up'}</button>
       <button class="openFileBtn" onclick="openPatientPage(${i})">${FOLDER_SVG}${ar ? 'فتح الملف' : 'Open file'}</button></div>
       <button type="button" class="penBtn cornerPen" onclick="editOpd(${i})" aria-label="Edit">${PEN_SVG}</button></div>`;
+    }).join('');
+    return `<details class="monthGrp" data-month="${mk}"${isOpen ? ' open' : ''}><summary><span>📅 ${monthLabel(g.key)}</span><span class="mCount">${g.items.length}</span></summary><div class="mBody">${rows}</div></details>`;
   }).join('');
 }
 $('opdSearch').addEventListener('input', renderOpdList);
 
+
+function respBlocksHtml(p, i) {
+  const ar = appLanguage === 'ar';
+  let checks = getChecks(p);
+  if (!checks.length) checks = [{ sentAt: '', response: '', comment: '', respAt: '' }];
+  return checks.map((c, idx) => ({ c, idx })).reverse().map(({ c, idx }, n) => `
+    <div class="respBlock${n ? ' old' : ''}">
+      <div class="respHead">📩 ${c.sentAt ? (ar ? 'رسالة الاطمئنان: ' : 'Check-up message: ') + fmtDT(c.sentAt) : (ar ? 'لم تُرسل رسالة اطمئنان بعد' : 'No check-up message sent yet')}${checks.length > 1 ? ` · #${idx + 1}` : ''}</div>
+      <div class="respGrid">
+        ${OPD_RESP.map(r => `<button type="button" class="respBtn ${r.k}${c.response === r.k ? ' on' : ''}" onclick="setOpdResponse(${i},${idx},'${r.k}')">${c.response === r.k ? '✓ ' : ''}${ar ? r.ar : r.en}</button>`).join('')}
+      </div>
+      <textarea rows="2" placeholder="${ar ? 'تعليق على استجابة المريض...' : 'Comment on the patient response...'}" onchange="setOpdComment(${i},${idx},this.value)">${escapeHtml(c.comment || '')}</textarea>
+      ${c.respAt ? `<div class="hint" style="margin-top:6px">${ar ? 'وقت تسجيل الاستجابة: ' : 'Response recorded: '}${fmtDT(c.respAt)}</div>` : ''}
+      ${c.response === 'revisit' && n === 0 ? `<button type="button" class="primary" style="width:100%;margin-top:10px" onclick="openRevisitMessage(${i})">${ar ? 'واتساب: طلب الحضور مرة أخرى' : 'WhatsApp: ask to come again'}${p.revisitMsgSentAt ? ' ✓' : ''}</button>` : ''}
+    </div>`).join('');
+}
 function renderOpdPage(p, i) {
   const ar = appLanguage === 'ar';
   $('ppTitle').textContent = pName(p);
@@ -3793,7 +3856,7 @@ function renderOpdPage(p, i) {
       ${row(ar ? 'العمر' : 'Age', p.age ? p.age + (ar ? ' سنوات' : ' years') : '')}
       ${row('WhatsApp', p.phone)}
       ${row(ar ? 'تاريخ الزيارة' : 'Visit date', pretty(p.visitDate))}
-      ${row(ar ? 'رسالة الاطمئنان' : 'Check-up message sent', p.opdMsgSentAt ? fmtDT(p.opdMsgSentAt) : '')}
+      ${row(ar ? 'آخر رسالة اطمئنان' : 'Last check-up message', p.opdMsgSentAt ? fmtDT(p.opdMsgSentAt) + (getChecks(p).filter(c => c.sentAt).length > 1 ? ' (×' + getChecks(p).filter(c => c.sentAt).length + ')' : '') : '')}
     </div>
     <div class="ppCard"><h3>${ar ? 'الشكوى والتشخيص' : 'Complaint & diagnosis'}</h3>
       ${block(ar ? 'الشكوى:' : 'Complaint:', p.complaint)}
@@ -3802,11 +3865,7 @@ function renderOpdPage(p, i) {
       ${!p.complaint && !p.diagnosis && !p.notes ? `<div class="empty">${ar ? 'لم يُدخل شيء.' : 'Nothing entered.'}</div>` : ''}
     </div>
     <div class="ppCard"><h3>${ar ? 'استجابة المريض' : 'Patient response'}</h3>
-      <div class="respGrid">
-        ${OPD_RESP.map(r => `<button type="button" class="respBtn ${r.k}${p.opdResponse === r.k ? ' on' : ''}" onclick="setOpdResponse(${i},'${r.k}')">${p.opdResponse === r.k ? '✓ ' : ''}${ar ? r.ar : r.en}</button>`).join('')}
-      </div>
-      ${p.opdResponseAt ? `<div class="hint" style="margin-top:8px">${ar ? 'آخر تحديث: ' : 'Updated: '}${fmtDT(p.opdResponseAt)}</div>` : ''}
-      ${p.opdResponse === 'revisit' ? `<button type="button" class="primary" style="width:100%;margin-top:10px" onclick="openRevisitMessage(${i})">${ar ? 'واتساب: طلب الحضور مرة أخرى' : 'WhatsApp: ask to come again'}${p.revisitMsgSentAt ? ' ✓' : ''}</button>` : ''}
+      ${respBlocksHtml(p, i)}
     </div>
     <div class="actions">
       <button type="button" class="primary" onclick="openOpdMessage(${i})">${ar ? 'واتساب: رسالة الاطمئنان' : 'WhatsApp: check-up message'}</button>
@@ -3890,8 +3949,8 @@ window.exportOpd = () => {
   const list = patients.filter(isOpd);
   if (!list.length) { alert(appLanguage === 'ar' ? 'لا توجد سجلات لتصديرها.' : 'There are no records to export.'); return; }
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const cols = ['Patient name', 'Hospital file number', 'Document ID', 'Type', 'Age (years)', 'WhatsApp number', 'Visit date', 'Complaint', 'Diagnosis', 'Clinical notes', 'Check-up message sent'];
-  const rows = list.map(p => [pName(p), p.fileNumber, p.documentId, p.payType, p.age, p.phone, p.visitDate, p.complaint, p.diagnosis, p.notes, p.opdMsgSentAt ? fmtDT(p.opdMsgSentAt) : ''].map(q).join(','));
+  const cols = ['Patient name', 'Hospital file number', 'Document ID', 'Type', 'Age (years)', 'WhatsApp number', 'Visit date', 'Complaint', 'Diagnosis', 'Clinical notes', 'Check-up message sent', 'Latest patient response', 'Response comment'];
+  const rows = list.map(p => [pName(p), p.fileNumber, p.documentId, p.payType, p.age, p.phone, p.visitDate, p.complaint, p.diagnosis, p.notes, p.opdMsgSentAt ? fmtDT(p.opdMsgSentAt) : '', (() => { const c = latestCheck(p), r = c && OPD_RESP.find(x => x.k === c.response); return r ? r.en.replace(/^\S+\s/, '') : ''; })(), (latestCheck(p) || {}).comment || ''].map(q).join(','));
   const csv = '﻿' + [cols.map(q).join(','), ...rows].join('\r\n');
   saveOrShareFile('ENT_OPD_patients_' + localToday() + '.csv', csv, 'text/csv;charset=utf-8;')
     .catch(err => alert('Export failed: ' + (err.message || err)));
@@ -4150,6 +4209,35 @@ window.saveSetup = async () => {
 
 
 
+
+// ---- search icon: show / hide the search + export tools ----
+window.toggleTools = (e, id, detailsId, focusId) => {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const panel = $(id); if (!panel) return;
+  if (detailsId && !$(detailsId).open) { $(detailsId).open = true; panel.hidden = false; }
+  else panel.hidden = !panel.hidden;
+  const btn = e && e.currentTarget; if (btn) btn.classList.toggle('on', !panel.hidden);
+  if (!panel.hidden && focusId) setTimeout(() => $(focusId)?.focus(), 50);
+};
+function monthLabel(key) {
+  const ar = appLanguage === 'ar';
+  if (!key || key === 'none') return ar ? 'بدون تاريخ' : 'No date';
+  const [y, m] = key.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(ar ? 'ar-SA-u-ca-gregory' : 'en-GB', { month: 'long', year: 'numeric' });
+}
+// ---- OPD check-up history: every check-up message gets its own response + comment ----
+function getChecks(p) {
+  if (Array.isArray(p.opdChecks)) return p.opdChecks.map(c => Object.assign({}, c));
+  if (p.opdMsgSentAt || p.opdResponse) return [{ sentAt: p.opdMsgSentAt || '', response: p.opdResponse || '', comment: '', respAt: p.opdResponseAt || '' }];
+  return [];
+}
+function latestCheck(p) { const c = getChecks(p); return c[c.length - 1] || null; }
+async function saveChecks(i, checks) {
+  const now = new Date().toISOString(), last = checks[checks.length - 1] || {};
+  patients[i] = Object.assign({}, patients[i], { opdChecks: checks, opdResponse: last.response || '', opdResponseAt: last.respAt || '', updatedAt: now });
+  try { await save(true); } catch (_) {}
+}
+
 // ---- OPD: patient response after the check-up message ----
 const OPD_RESP = [
   { k: 'good', ar: '😊 بحالة جيدة', en: '😊 Good' },
@@ -4157,14 +4245,25 @@ const OPD_RESP = [
   { k: 'worse', ar: '😟 أسوأ', en: '😟 Worse' },
   { k: 'revisit', ar: '🏥 طلب الحضور مرة أخرى', en: '🏥 Ask to come again' }
 ];
-window.setOpdResponse = async (i, k) => {
+window.setOpdResponse = async (i, idx, k) => {
   const p = patients[i]; if (!p) return;
+  const checks = getChecks(p);
+  while (checks.length <= idx) checks.push({ sentAt: '', response: '', comment: '', respAt: '' });
   const now = new Date().toISOString();
-  const v = p.opdResponse === k ? '' : k;   // tap again to clear
-  patients[i] = Object.assign({}, p, { opdResponse: v, opdResponseAt: v ? now : '', updatedAt: now });
-  try { await save(true); } catch (_) {}
+  const v = checks[idx].response === k ? '' : k;   // tap again to clear
+  checks[idx].response = v; checks[idx].respAt = v ? now : '';
+  await saveChecks(i, checks);
   renderPatientPage(); renderOpdList();
   if (v === 'revisit') openRevisitMessage(i);
+};
+window.setOpdComment = async (i, idx, text) => {
+  const p = patients[i]; if (!p) return;
+  const checks = getChecks(p);
+  while (checks.length <= idx) checks.push({ sentAt: '', response: '', comment: '', respAt: '' });
+  if ((checks[idx].comment || '') === text.trim()) return;
+  checks[idx].comment = text.trim(); checks[idx].commentAt = new Date().toISOString();
+  await saveChecks(i, checks);
+  renderOpdList();
 };
 function buildRevisitMessage(p, lang) {
   if (lang === 'ar') return [
