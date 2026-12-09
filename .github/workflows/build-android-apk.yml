@@ -63,6 +63,12 @@ jobs:
       - name: Apply app icon
         run: unzip -o app-icon.zip -d android/app/src/main/res
 
+      - name: Set app name
+        run: |
+          F=android/app/src/main/res/values/strings.xml
+          sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Elfereh Follow up</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">Elfereh Follow up</string>|' "$F"
+          grep -E 'app_name|title_activity_main' "$F"
+          
       - name: Install fixed signing key
         env:
           KS_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
