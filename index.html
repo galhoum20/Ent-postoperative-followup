@@ -5050,6 +5050,7 @@ if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {
 #medPage *,#medPage *::before,#medPage *::after{animation:none!important;transition:none!important}
 #medPage .list{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px}
 #medPage .list button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);font-weight:500}
+#medPage .cls{display:inline-block;border:1px solid var(--blue);color:var(--blue);border-radius:14px;padding:1px 10px;font-size:13px;margin-top:6px}
 #medPage .list .cat{position:sticky;top:0;background:var(--blue2);color:var(--blue);font-size:13px;font-weight:700;padding:6px 12px}
 #medPage .list button small{display:block;color:var(--mute);font-weight:400}
 #medPage .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -5102,7 +5103,7 @@ if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {
   <h2>Medication</h2>
   <div id="dc_favs"></div>
   <label for="dc_q">Type the medication name</label>
-  <input id="dc_q" placeholder="e.g. Augmentin, Zinnat, paracetamol" autocomplete="off">
+  <input id="dc_q" placeholder="Name, brand or class – e.g. Kapron, NSAIDs" autocomplete="off">
   <div class="list" id="dc_list"></div>
   <div id="dc_pick"></div>
 </section>
@@ -5293,8 +5294,45 @@ const DRUGS=[
 {cat:'Other adult medicines',id:'beta24',name:'Betahistine 24 mg tablet',comp:'Betahistine dihydrochloride 24 mg (e.g. Betaserc)',form:'tab',perTab:24,adultOnly:1,tip:FOOD,ind:[{n:'Vertigo / Ménière\'s disease',f:12,d:[30],ad:24}],max:{dose:24,day:48}},
 {cat:'Other adult medicines',id:'beta16',name:'Betahistine 16 mg tablet',comp:'Betahistine dihydrochloride 16 mg (e.g. Betaserc)',form:'tab',perTab:16,adultOnly:1,tip:FOOD,ind:[{n:'Vertigo / Ménière\'s disease',f:8,d:[30],ad:16}],max:{dose:24,day:48}},
 {cat:'Other adult medicines',id:'eso40',name:'Esomeprazole 40 mg tablet',comp:'Esomeprazole 40 mg (e.g. Nexium)',form:'tab',perTab:40,adultOnly:1,tip:BEFORE,ind:[
- {n:'Laryngopharyngeal reflux (LPR)',f:24,d:[56],ad:40},{n:'Gastro-oesophageal reflux (GERD)',f:24,d:[28],ad:40}],max:{dose:40,day:80}}
+ {n:'Laryngopharyngeal reflux (LPR)',f:24,d:[56],ad:40},{n:'Gastro-oesophageal reflux (GERD)',f:24,d:[28],ad:40}],max:{dose:40,day:80}},
+// ---------- Bleeding
+{cat:'Bleeding (antifibrinolytics)',cls:'Antifibrinolytics',id:'kapron',name:'Kapron 500 mg capsule',comp:'Tranexamic acid 500 mg (e.g. Kapron, Cyklokapron)',form:'tab',perTab:500,cap:1,whole:1,ind:[
+ {n:'Epistaxis',k:[15,25],per:'dose',f:8,d:[5,7],max:1500,ad:1000},
+ {n:'Post-tonsillectomy bleeding',k:[15,25],per:'dose',f:8,d:[5,7],max:1500,ad:1000},
+ {n:'Bleeding after other ENT surgery',k:[15,25],per:'dose',f:8,d:[5],max:1500,ad:1000}],
+ max:{kgDose:25,dose:1500,day:4500},caution:'Tranexamic acid: avoid with an active clot (DVT/PE), past thrombosis or seizures; reduce the dose in kidney disease.'},
+// ---------- Beta-blockers
+{cat:'Beta-blockers',cls:'Beta-blockers (non-selective)',id:'indral10',name:'Indral 10 mg tablet',comp:'Propranolol 10 mg (e.g. Inderal, Indral)',form:'tab',perTab:10,adultOnly:1,ind:[
+ {n:'Vestibular migraine / migraine prevention (starting dose)',f:12,d:[30],ad:20},
+ {n:'Essential tremor / anxiety (low dose)',f:12,d:[30],ad:10}],max:{dose:120,day:240},caution:'Propranolol: avoid in asthma, heart block, very slow pulse and uncontrolled heart failure. Do not stop suddenly.'},
+{cat:'Beta-blockers',cls:'Beta-blockers (non-selective)',id:'indral40',name:'Indral 40 mg tablet',comp:'Propranolol 40 mg (e.g. Inderal, Indral)',form:'tab',perTab:40,adultOnly:1,ind:[
+ {n:'Vestibular migraine / migraine prevention',f:12,d:[90],ad:40},
+ {n:'Essential tremor / anxiety',f:12,d:[30],ad:40}],max:{dose:120,day:240},caution:'Propranolol: avoid in asthma, heart block, very slow pulse and uncontrolled heart failure. Do not stop suddenly.'},
+{cat:'Beta-blockers',cls:'Beta-blockers (non-selective)',id:'hemangiol',name:'Propranolol 3.75 mg/ml oral solution',comp:'Propranolol 3.75 mg/ml (e.g. Hemangiol) · infants',form:'liquid',per5:18.75,
+ tip:{en:'Give during or right after a feed. Skip the dose if the baby is not feeding or is vomiting.',ar:'يُعطى أثناء الرضاعة أو بعدها مباشرة. لا تُعطَ الجرعة إذا كان الطفل لا يرضع أو يتقيأ.'},ind:[
+ {n:'Infantile haemangioma incl. subglottic (target dose)',k:[3],per:'day',f:12,d:[180]}],max:{kgDay:3},
+ age:[{min:1.2,lvl:'err',msg:'Propranolol for haemangioma is started from 5 weeks of age (corrected age).'}],
+ caution:'Start at 1 mg/kg/day and increase each week by 1 mg/kg/day up to 3 mg/kg/day. Check heart rate and blood pressure; avoid in asthma, heart block and if at risk of low blood sugar.'},
+// ---------- Neuralgia and nerve pain
+{cat:'Neuralgia and nerve pain',cls:'Anticonvulsants (sodium-channel blockers)',id:'tegretol',name:'Tegretol 200 mg tablet',comp:'Carbamazepine 200 mg',form:'tab',perTab:200,adultOnly:1,tip:{en:'Take after food.',ar:'يؤخذ بعد الأكل.'},ind:[
+ {n:'Trigeminal / glossopharyngeal neuralgia (starting dose)',f:12,d:[7],ad:100},
+ {n:'Trigeminal / glossopharyngeal neuralgia (usual dose)',f:8,d:[30],ad:200}],max:{dose:400,day:1200},
+ caution:'Carbamazepine: check blood count, sodium and liver tests. Risk of severe skin reaction (test HLA-B*1502 in Asian ancestry). Many interactions (contraceptive pill, warfarin).'},
+{cat:'Neuralgia and nerve pain',cls:'Anticonvulsants (sodium-channel blockers)',id:'trileptal',name:'Trileptal 300 mg tablet',comp:'Oxcarbazepine 300 mg',form:'tab',perTab:300,adultOnly:1,ind:[
+ {n:'Trigeminal neuralgia',f:12,d:[30],ad:300}],max:{dose:1200,day:2400},
+ caution:'Oxcarbazepine: can lower sodium – check it; risk of skin reaction; makes the contraceptive pill less effective.'},
+{cat:'Neuralgia and nerve pain',cls:'Gabapentinoids (anticonvulsants)',id:'gaba300',name:'Gabapentin 300 mg capsule',comp:'Gabapentin 300 mg (e.g. Neurontin)',form:'tab',perTab:300,cap:1,whole:1,adultOnly:1,
+ tip:{en:'Start with 1 capsule at night on day 1, twice a day on day 2, then 3 times a day. Do not stop suddenly.',ar:'ابدأ بكبسولة واحدة ليلاً في اليوم الأول، ومرتين في اليوم الثاني، ثم ٣ مرات يومياً. لا تتوقف عنه فجأة.'},ind:[
+ {n:'Neuropathic pain / neuralgia',f:8,d:[30],ad:300},
+ {n:'Chronic refractory cough / laryngeal neuropathy (off-label)',f:8,d:[56],ad:300}],max:{dose:1200,day:3600},
+ caution:'Gabapentin: reduce the dose in kidney disease. Causes drowsiness and dizziness (care with driving); can be misused; extra care with opioids.'},
+{cat:'Neuralgia and nerve pain',cls:'Gabapentinoids (anticonvulsants)',id:'lyrica75',name:'Lyrica 75 mg capsule',comp:'Pregabalin 75 mg',form:'tab',perTab:75,cap:1,whole:1,adultOnly:1,
+ tip:{en:'Do not stop suddenly.',ar:'لا تتوقف عنه فجأة.'},ind:[
+ {n:'Neuropathic pain / neuralgia',f:12,d:[30],ad:75}],max:{dose:300,day:600},
+ caution:'Pregabalin: reduce the dose in kidney disease. Causes drowsiness and dizziness (care with driving); can be misused; extra care with opioids.'}
 ];
+const CLS=[['aug','Penicillins + β-lactamase inhibitor'],['amox','Penicillins'],['cfx','Cephalosporins (1st generation)'],['zin','Cephalosporins (2nd generation)'],['cefix','Cephalosporins (3rd generation)'],['cefd','Cephalosporins (3rd generation)'],['azi','Macrolides'],['kla','Macrolides'],['clin','Lincosamides'],['metro','Nitroimidazoles'],['levo','Fluoroquinolones'],['par','Analgesics / antipyretics'],['ibu','NSAIDs'],['diclo','NSAIDs'],['pred','Corticosteroids (systemic)'],['cet','Antihistamines (2nd generation)'],['deslo','Antihistamines (2nd generation)'],['fexo','Antihistamines (2nd generation)'],['ambro','Mucolytics'],['onda','Antiemetics (5-HT3 antagonists)'],['mome','Intranasal corticosteroids'],['flu','Intranasal corticosteroids'],['xylo','Nasal decongestants (α-agonists)'],['ciprodex','Quinolone + corticosteroid ear drops'],['clotri','Antifungals (azoles)'],['vala','Antivirals'],['beta','Antivertigo (histamine analogues)'],['eso','Proton pump inhibitors']];
+DRUGS.forEach(d=>{if(!d.cls){const c=CLS.find(([p])=>d.id.startsWith(p));if(c)d.cls=c[1]}if(['amox500','clin300','cefix400'].includes(d.id)){d.cap=1;d.whole=1}});
 
 let fav=[];try{fav=JSON.parse(localStorage.getItem('rxFav')||'[]')}catch(e){}
 let custom=[];try{custom=JSON.parse(localStorage.getItem('rxCustom')||'[]')}catch(e){}
@@ -5308,8 +5346,8 @@ const save=()=>{try{localStorage.setItem('rxFav',JSON.stringify(fav));localStora
 const FR={24:['once a day','مرة واحدة يومياً'],12:['twice a day – every 12 hours (morning and evening)','مرتين يومياً – كل ١٢ ساعة (صباحاً ومساءً)'],8:['3 times a day – every 8 hours','٣ مرات يومياً – كل ٨ ساعات'],6:['4 times a day – every 6 hours','٤ مرات يومياً – كل ٦ ساعات']};
 let mode='child',drug=null,ind=null,lang='both';
 
-function tabEn(q){const w=Math.floor(q),h=q-w>0.01?'½':'';return (w?w:'')+h+(q>1?' tablets':' tablet')}
-function tabAr(q){return {0.5:'نصف قرص',1:'قرص واحد',1.5:'قرص ونصف',2:'قرصين',2.5:'قرصين ونصف',3:'٣ أقراص'}[q]||q+' قرص'}
+function tabEn(q,cap){const w=Math.floor(q),h=q-w>0.01?'½':'',t=cap?'capsule':'tablet';return (w?w:'')+h+' '+t+(q>1?'s':'')}
+function tabAr(q,cap){if(cap)return {1:'كبسولة واحدة',2:'كبسولتين'}[q]||q+' كبسولات';return {0.5:'نصف قرص',1:'قرص واحد',1.5:'قرص ونصف',2:'قرصين',2.5:'قرصين ونصف',3:'٣ أقراص'}[q]||q+' قرص'}
 function daysAr(d){return d==1?'يوم واحد':d==2?'يومين':d<=10?d+' أيام':d+' يوماً'}
 
 function ageMonths(){const v=parseFloat($('age').value);if(!(v>=0)||$('age').value==='')return null;return $('ageU').value==='y'?v*12:v}
@@ -5350,7 +5388,7 @@ function doseAlerts(q,f){
 let cur=null,danger=false,armed=false;
 function showAlerts(){
   if(!cur||!$('alerts'))return;
-  const al=patAlerts().concat(doseAlerts(parseFloat($('eq').value),+$('ef').value));
+  const al=(drug.caution?[{lvl:'warn',msg:drug.caution}]:[]).concat(patAlerts()).concat(doseAlerts(parseFloat($('eq').value),+$('ef').value));
   $('alerts').innerHTML=al.map(a=>'<div class="al '+a.lvl+'">'+(a.lvl==='err'?'Stop: ':a.lvl==='warn'?'Caution: ':'')+esc(a.msg)+'</div>').join('');
   danger=al.some(a=>a.lvl==='err');armed=false;
   const b=$('add');b.textContent='Add to prescription';b.className='pri';
@@ -5394,7 +5432,7 @@ function calc(){
   let unit;
   if(fixed)unit='u';
   else if(drug.form==='liquid'){const c=drug.per5/5;q=Math.round(mg/c*10)/10;unit='ml';lines.push(fmt(mg)+' mg ÷ '+fmt(c)+' mg/ml = '+q+' ml')}
-  else{q=Math.max(0.5,Math.round(mg/drug.perTab*2)/2);unit='tab';lines.push(fmt(mg)+' mg ÷ '+drug.perTab+' mg/tablet ≈ '+q+' tablet(s)')}
+  else{q=drug.whole?Math.max(1,Math.round(mg/drug.perTab)):Math.max(0.5,Math.round(mg/drug.perTab*2)/2);unit='tab';lines.push(fmt(mg)+' mg ÷ '+drug.perTab+' mg/'+(drug.cap?'capsule':'tablet')+' ≈ '+q+(drug.whole?' (whole capsules only)':''))}
   const d=Math.round(avg(ind.d));
   if(ind.d.length>1&&ind.d[1]!=null)lines.push('Duration '+ind.d[0]+'–'+ind.d[1]+' days → average '+d+' days');
   if(unit==='ml'&&!ind.prn)lines.push('Total for the course: '+fmt(q*(24/f)*d)+' ml');
@@ -5403,9 +5441,9 @@ function calc(){
 
 function listDrugs(){
   const s=$('q').value.trim().toLowerCase();
-  const m=all().filter(x=>!s||(x.name+' '+(x.comp||'')).toLowerCase().includes(s));
+  const m=all().filter(x=>!s||(x.name+' '+(x.comp||'')+' '+(x.cls||'')+' '+(x.cat||'')).toLowerCase().includes(s));
   let lc='';
-  $('list').innerHTML=m.length?m.map(x=>{const c=x.cat||'Your medicines',h=c!==lc?'<div class="cat">'+esc(c)+'</div>':'';lc=c;return h+'<button data-id="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.comp||'')+'</small></button>'}).join(''):'<div class="empty" style="padding:12px">No match – add it below under "Add your own medication".</div>';
+  $('list').innerHTML=m.length?m.map(x=>{const c=x.cat||'Your medicines',h=c!==lc?'<div class="cat">'+esc(c)+'</div>':'';lc=c;return h+'<button data-id="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.comp||'')+(x.cls?' · '+esc(x.cls):'')+'</small></button>'}).join(''):'<div class="empty" style="padding:12px">No match – add it below under "Add your own medication".</div>';
   $('list').style.display=drug&&!s?'none':'block';
 }
 function renderFavs(){
@@ -5415,7 +5453,7 @@ function renderFavs(){
 function selectDrug(id){drug=all().find(x=>x.id===id);if(!drug)return;ind=drug.ind.length===1?drug.ind[0]:null;$('q').value='';listDrugs();render()}
 function showPick(){
   if(!drug){$('pick').innerHTML='';return}
-  $('pick').innerHTML='<div style="margin-top:12px"><b>'+esc(drug.name)+'</b> <button id="dc_chg" style="min-height:32px;padding:2px 10px;margin-inline-start:6px">Change</button> <button id="dc_star" style="min-height:32px;padding:2px 10px">'+(fav.includes(drug.id)?'★ Favourite':'☆ Add to favourites')+'</button><div class="small">'+esc(drug.comp||'')+'</div></div><label>Choose the diagnosis</label><div class="chips">'+drug.ind.map((x,i)=>'<button data-i="'+i+'" class="'+(ind===x?'on':'')+'">'+esc(x.n)+'</button>').join('')+'</div>';
+  $('pick').innerHTML='<div style="margin-top:12px"><b>'+esc(drug.name)+'</b> <button id="dc_chg" style="min-height:32px;padding:2px 10px;margin-inline-start:6px">Change</button> <button id="dc_star" style="min-height:32px;padding:2px 10px">'+(fav.includes(drug.id)?'★ Favourite':'☆ Add to favourites')+'</button><div class="small">'+esc(drug.comp||'')+'</div>'+(drug.cls?'<span class="cls">'+esc(drug.cls)+'</span>':'')+'</div><label>Choose the diagnosis</label><div class="chips">'+drug.ind.map((x,i)=>'<button data-i="'+i+'" class="'+(ind===x?'on':'')+'">'+esc(x.n)+'</button>').join('')+'</div>';
 }
 function render(){
   showPick();
@@ -5424,23 +5462,23 @@ function render(){
   if(!r){$('out').innerHTML='';return}
   if(r.err){$('out').innerHTML='<section class="card"><div class="warn">'+esc(r.err)+'</div></section>';return}
   const child=mode==='child'&&!(parseFloat($('wt').value)>=40)&&!!ind.k&&!ind.byAge,per=ind.per||'day',wt=parseFloat($('wt').value),fx=isFixed(drug);
-  const uLbl=r.unit==='ml'?'ml':r.unit==='tab'?'tablets':drug.u.en[1];
+  const uLbl=r.unit==='ml'?'ml':r.unit==='tab'?(drug.cap?'capsules':'tablets'):drug.u.en[1];
   const fo=[24,12,8,6].map(h=>'<option value="'+h+'"'+(h===r.f?' selected':'')+'>'+{24:'24 h (once)',12:'12 h (twice)',8:'8 h (3 times)',6:'6 h (4 times)'}[h]+'</option>').join('');
   $('out').innerHTML='<section class="card"><h2>Dose</h2><div class="res"><div class="big" id="dc_bigD"></div><div style="font-weight:600;margin-top:4px" id="dc_bigS"></div>'+r.warn.map(w=>'<div class="warn">'+esc(w)+'</div>').join('')+'<div class="calc">'+r.lines.map(esc).join('<br>')+'</div></div>'+
    '<h2 style="margin-top:16px">Change dose, time or days</h2><div class="row">'+
    (fx?'':child?'<div><label for="dc_ek">mg/kg/'+per+'</label><input id="dc_ek" type="number" inputmode="decimal" step="0.5"></div>':'<div><label for="dc_emg">mg per dose</label><input id="dc_emg" type="number" inputmode="decimal" step="any"></div>')+
-   '<div><label for="dc_eq">Dose ('+uLbl+')</label><input id="dc_eq" type="number" inputmode="decimal" step="'+(r.unit==='ml'?'0.1':fx?'1':'0.5')+'" value="'+r.q+'"></div>'+
+   '<div><label for="dc_eq">Dose ('+uLbl+')</label><input id="dc_eq" type="number" inputmode="decimal" step="'+(r.unit==='ml'?'0.1':fx||drug.whole?'1':'0.5')+'" value="'+r.q+'"></div>'+
    '<div><label for="dc_ef">Every</label><select id="dc_ef">'+fo+'</select></div><div><label for="dc_ed">Days</label><input id="dc_ed" type="number" inputmode="numeric" value="'+r.d+'"></div></div>'+
    '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="dc_ep" style="width:22px;min-height:22px"'+(r.prn?' checked':'')+'> Only when needed</label>'+
    '<div id="dc_alerts"></div><div class="calc">'+(fx?'':limText())+'</div><div class="acts"><button class="pri" id="dc_add">Add to prescription</button></div></section>';
   cur=r;
-  const c=conc(),rnd=v=>r.unit==='ml'?Math.round(v*10)/10:Math.max(0.5,Math.round(v*2)/2);
+  const c=conc(),rnd=v=>r.unit==='ml'?Math.round(v*10)/10:drug.whole?Math.max(1,Math.round(v)):Math.max(0.5,Math.round(v*2)/2);
   const n=()=>24/+$('ef').value;
   const fromQ=()=>{const q=parseFloat($('eq').value),mg=q*c;
     if(child&&$('ek'))$('ek').value=q>0?fmt(per==='day'?mg*n()/wt:mg/wt):'';
     if($('emg'))$('emg').value=q>0?fmt(mg):'';upd()};
   const upd=()=>{const q=parseFloat($('eq').value),f=+$('ef').value,d=$('ed').value,prn=$('ep').checked;
-    $('bigD').textContent=q>0?(r.unit==='ml'?q+' ml':r.unit==='tab'?tabEn(q):uW(drug,q,'en')+' '+drug.site.en):'–';
+    $('bigD').textContent=q>0?(r.unit==='ml'?q+' ml':r.unit==='tab'?tabEn(q,drug.cap):uW(drug,q,'en')+' '+drug.site.en):'–';
     $('bigS').textContent=(prn?'when needed, up to every '+f+' hours':'every '+f+' hours')+' · '+d+' days';showAlerts()};
   $('eq').addEventListener('input',fromQ);
   if($('ek'))$('ek').addEventListener('input',()=>{const k=parseFloat($('ek').value);if(k>0){$('eq').value=rnd(per==='day'?k*wt/n()/c:k*wt/c)}upd()});
@@ -5452,21 +5490,21 @@ function render(){
     const q=parseFloat($('eq').value),d=parseInt($('ed').value,10),f=+$('ef').value;
     if(!(q>0)||!(d>0))return;
     if(danger&&!armed){armed=true;$('add').textContent='Add anyway – I have checked';$('add').className='danger';return}
-    rx.push({name:drug.name,unit:r.unit,u:drug.u||null,site:drug.site||null,q,f,d,prn:$('ep').checked,dx:ind.n,tip:drug.tip||null,liq:drug.form==='liquid'});
+    rx.push({name:drug.name,cap:!!drug.cap,unit:r.unit,u:drug.u||null,site:drug.site||null,q,f,d,prn:$('ep').checked,dx:ind.n,tip:drug.tip||null,liq:drug.form==='liquid'});
     save();renderRx();drug=null;ind=null;$('q').value='';listDrugs();render();
     $('rxBox').scrollIntoView({behavior:'smooth'});
   };
 }
 function lineEn(x){
   if(x.unit==='u'){const t=x.tip?x.tip.en:'';return {h:x.name,b:'Use '+uW(x,x.q,'en')+' '+x.site.en+' '+FR[x.f][0]+' for '+x.d+' days.',t}}
-  const dose=x.unit==='ml'?x.q+' ml':tabEn(x.q),n=24/x.f;
+  const dose=x.unit==='ml'?x.q+' ml':tabEn(x.q,x.cap),n=24/x.f;
   const how=x.prn?'when needed for fever or pain, up to '+n+' times a day (at least '+x.f+' hours apart), for up to '+x.d+' days':FR[x.f][0]+' for '+x.d+' days';
   const tips=[x.liq?T.liq:'',x.tip?x.tip.en:''].filter(Boolean).join(' ');
   return {h:x.name,b:(x.liq?'Give ':'Take ')+dose+' by mouth '+how+'.',t:tips};
 }
 function lineAr(x){
   if(x.unit==='u'){const t=x.tip?x.tip.ar:'';return {h:x.name,b:uW(x,x.q,'ar')+' '+x.site.ar+' '+FR[x.f][1]+' لمدة '+daysAr(x.d)+'.',t}}
-  const dose=x.unit==='ml'?x.q+' مل':tabAr(x.q),n=24/x.f;
+  const dose=x.unit==='ml'?x.q+' مل':tabAr(x.q,x.cap),n=24/x.f;
   const how=x.prn?'عند اللزوم للحرارة أو الألم، حتى '+n+' مرات يومياً (بين كل جرعة '+x.f+' ساعات على الأقل)، لمدة أقصاها '+daysAr(x.d):FR[x.f][1]+' لمدة '+daysAr(x.d);
   const tips=[x.liq?T.liqA:'',x.tip?x.tip.ar:''].filter(Boolean).join(' ');
   return {h:x.name,b:dose+' بالفم '+how+'.',t:tips};
