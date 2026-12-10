@@ -481,6 +481,36 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 .vDot.ex{outline:2px dashed rgba(16,162,174,.6);outline-offset:1px}
 .vSum{color:var(--muted);font-size:.8rem;margin-inline-start:4px}
 .allDone{background:#e6f4ea;color:#1e7a35;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;margin-inline-start:4px}
+.menuGroup{background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 3px rgba(16,42,51,.05)}
+.menuGroup>details.card{margin:0;border:0;border-radius:0;box-shadow:none;padding:0;border-top:1px solid #e6eef0;background:#fff}
+.menuGroup>details.card:first-child,.menuGroup>details.card.hidden+details.card{border-top:0}
+.menuGroup>details.card>*:not(summary){margin-inline:14px}
+.menuGroup>details.card[open]{padding-bottom:12px}
+details#missedTab.has{background:#fff5f5;border:0}
+summary.menuRow{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0!important;font-size:1rem}
+summary.menuRow::before,details[open]>summary.menuRow::before{content:none}
+summary.menuRow::-webkit-details-marker{display:none}
+.srcTitle{display:none}
+.mIco{width:38px;height:38px;min-width:38px;max-width:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;border:0}
+.mIco svg{width:21px;height:21px}
+.mIco.red{background:#fdecec;color:#c62828}.mIco.pu{background:#efe3f0;color:var(--purple)}.mIco.te{background:var(--teal-light);color:var(--teal-dark)}
+.mTitle{flex:1;min-width:0;font-weight:750;color:var(--text)}
+#missedTab .mTitle{color:#c62828}
+.mBadge{border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:800;background:#eef2f3;color:#6b7b80;flex:none}
+.mBadge.red{background:#c62828;color:#fff}.mBadge.te{background:var(--teal-light);color:var(--teal-dark)}.mBadge.pu{background:#efe3f0;color:var(--purple)}
+.mChev{color:var(--muted);font-size:1.3rem;line-height:1;transition:transform .15s;flex:none}
+details[open]>summary.menuRow .mChev{transform:rotate(90deg)}
+html[dir=rtl] .mChev{transform:scaleX(-1)}
+html[dir=rtl] details[open]>summary.menuRow .mChev{transform:rotate(90deg)}
+summary.menuRow .searchBtn{width:32px;height:32px;min-width:32px;max-width:32px;margin:0;border-radius:10px}
+.menuSingle{background:#fff;border:1px solid var(--border);border-radius:18px;margin-bottom:12px;box-shadow:0 1px 3px rgba(16,42,51,.05)}
+.menuSingle .menuRow{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.mTxt{flex:1;min-width:0;cursor:pointer}
+.mTxt .mTitle{display:block}
+.mTxt small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:2px}
+.sDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c58a00;margin-inline-end:5px;vertical-align:middle}
+.sDot.ok{background:#2e7d32}.sDot.err{background:#c62828}
+.refreshBtn{cursor:pointer}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -679,28 +709,29 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 <!-- Tomorrow's Follow-ups -->
 <!-- Missed follow-ups (red; shown only when a patient missed a visit) -->
+<div class="menuGroup">
 <details id="missedTab" class="card hidden">
-<summary class="tabBar"><span data-i18n="missedTitle">مرضى لم يحضروا لموعد المتابعة</span></summary>
+<summary class="tabBar menuRow"><span class="srcTitle" data-i18n="missedTitle">مرضى لم يحضروا لموعد المتابعة</span><span class="mIco red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></svg></span><span class="mTitle" data-i18n="menuMissed">لم يحضروا للمتابعة</span><span class="mBadge red" id="mbMiss">0</span><span class="mChev">›</span></summary>
 <div class="hint" style="margin:0 0 10px" data-i18n="missedSubtitle"></div>
 <div id="missedDashboard"></div>
 </details>
 
-<details id="tomorrowTab" class="card card-accent-purple">
-<summary class="tabBar"><span data-i18n="tomorrowTitle">متابعات الغد</span></summary>
+<details id="tomorrowTab" class="card">
+<summary class="tabBar menuRow"><span class="srcTitle" data-i18n="tomorrowTitle">متابعات الغد</span><span class="mIco pu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M16 3l0 4"/><path d="M8 3l0 4"/><path d="M4 11l16 0"/><path d="M8 15h2v2h-2z"/></svg></span><span class="mTitle" data-i18n="menuTomorrow">متابعات الغد</span><span class="mBadge" id="mbTom">0</span><span class="mChev">›</span></summary>
 <div class="hint" style="margin:-8px 0 10px" data-i18n="tomorrowSubtitle">المرضى الذين يحين موعد متابعتهم بعد العملية غدًا.</div>
 <div id="tomorrowDashboard"><div class="empty">لا توجد متابعات مستحقة غدًا.</div></div>
 </details>
 
 <!-- All remaining follow-ups (tap to open downward) -->
-<details id="upcomingTab" class="card card-accent-teal">
-<summary class="tabBar"><span data-i18n="upcomingTitle">كل المتابعات القادمة</span></summary>
+<details id="upcomingTab" class="card">
+<summary class="tabBar menuRow"><span class="srcTitle" data-i18n="upcomingTitle">كل المتابعات القادمة</span><span class="mIco te"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/><path d="M7 14h.013"/><path d="M10.01 14h.005"/><path d="M13.01 14h.005"/><path d="M16.015 14h.005"/><path d="M13.015 17h.005"/><path d="M7.01 17h.005"/><path d="M10.01 17h.005"/></svg></span><span class="mTitle" data-i18n="menuUpcoming">كل المتابعات القادمة</span><span class="mBadge te" id="mbNext">0</span><span class="mChev">›</span></summary>
 <div class="hint" style="margin:0 0 10px" data-i18n="upcomingSubtitle"></div>
 <div id="upcomingDashboard"></div>
 </details>
 
 <!-- Patient History & Backup -->
-<details id="historyTab" class="card card-accent-purple">
-<summary class="tabBar"><span data-i18n="historyTitle">سجل المرضى</span><button type="button" class="searchBtn" id="histSearchBtn" onclick="toggleTools(event,'histTools','historyTab','searchPatients')" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></button></summary>
+<details id="historyTab" class="card">
+<summary class="tabBar menuRow"><span class="srcTitle" data-i18n="historyTitle">سجل المرضى</span><span class="mIco pu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg></span><span class="mTitle" data-i18n="menuHistory">سجل المرضى</span><button type="button" class="searchBtn" id="histSearchBtn" onclick="toggleTools(event,'histTools','historyTab','searchPatients')" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></button><span class="mBadge pu" id="mbHist">0</span><span class="mChev">›</span></summary>
 <div class="hint" style="margin:10px 0 12px" data-i18n="historySubtitle">تصفح جميع المرضى، والتصفية حسب نوع العملية، والترتيب حسب تاريخ العملية. اختر سجل المريض للمراجعة أو التعديل.</div>
 <div id="histTools" class="toolsPanel" hidden>
 <div class="history-tools">
@@ -715,6 +746,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 </div>
 <div id="historyCount" class="hint"></div><div id="patientList"><div class="empty">لا توجد سجلات مرضى محفوظة حتى الآن.</div></div>
 </details>
+</div><!-- /menuGroup -->
 
 <!-- Important Notes -->
 <section id="importantCard" class="card">
@@ -725,13 +757,12 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 </div><!-- /postopSection -->
 
 <!-- Compact settings / sync card (full settings open in their own page) -->
-<section id="syncMini" class="card card-accent-purple">
-  <div class="miniRow">
-    <button type="button" class="miniSettings" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg><span data-i18n="settingsTitle">الإعدادات</span></button>
-    <span id="miniStatus" class="status-pill status-warn"></span>
-    <button type="button" class="secondary miniSync" onclick="triggerDriveSync('manual')" data-i18n="syncNowBtn">مزامنة الآن</button>
+<section id="syncMini" class="menuSingle">
+  <div class="menuRow">
+    <button type="button" class="mIco pu" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg></button>
+    <div class="mTxt" role="button" onclick="openSettings()"><span class="mTitle" data-i18n="settingsTitle">الإعدادات</span><small><span id="miniDot" class="sDot"></span><span id="miniStatus"></span><span id="miniMeta"></span></small></div>
+    <button type="button" class="mIco te refreshBtn" onclick="triggerDriveSync('manual')" aria-label="Sync now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg></button>
   </div>
-  <div id="miniMeta" class="hint"></div>
 </section>
 
 <!-- Google Drive Encrypted Sync & Daily 11 AM Reminder Card -->
@@ -796,7 +827,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16.6 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16.7 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -976,6 +1007,7 @@ const I18N = {
     opdDxPickPh: '📋 اختر من التشخيصات المحفوظة',
     settingsBtn: '⚙️ الطبيب والعمليات ومواعيد المتابعة',
     settingsTitle: 'الإعدادات',
+    menuMissed: 'لم يحضروا للمتابعة', menuTomorrow: 'متابعات الغد', menuUpcoming: 'كل المتابعات القادمة', menuHistory: 'سجل المرضى',
     cbToday: 'اليوم', cbTomorrow: 'غدًا', cbMissed: 'لم يحضر', cbNext: 'القادمة', cbHint: 'اضغط على الرقم للانتقال إلى القائمة',
     backupTitle: 'النسخ الاحتياطي',
     procedureSaveHint: 'سيُحفظ اسم العملية وأيام متابعتها في القائمة لتختارها مع المرضى التاليين.',
@@ -1104,6 +1136,7 @@ const I18N = {
     opdDxPickPh: '📋 Choose from saved diagnoses',
     settingsBtn: '⚙️ Doctor, surgeries & follow-up days',
     settingsTitle: 'Settings',
+    menuMissed: 'Missed follow-up', menuTomorrow: "Tomorrow's follow-ups", menuUpcoming: 'All upcoming', menuHistory: 'Patient history',
     cbToday: 'Today', cbTomorrow: 'Tomorrow', cbMissed: 'Missed', cbNext: 'Next', cbHint: 'Tap a number to jump to its list',
     backupTitle: 'Backup',
     procedureSaveHint: 'The operation name and its follow-up days are saved to the list so you can choose them for the next patients.',
@@ -1172,7 +1205,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.6 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.7 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -3011,6 +3044,8 @@ function updatePostopBar() {
   const today = n('#todayCard [data-i18n="todayTitle"]'), tom = n('#tomorrowTab [data-i18n="tomorrowTitle"]');
   const miss = $('missedTab').classList.contains('hidden') ? 0 : n('#missedTab [data-i18n="missedTitle"]'), next = n('#upcomingTab [data-i18n="upcomingTitle"]');
   $('cbTodayN').textContent = today; $('cbTomN').textContent = tom; $('cbMissN').textContent = miss; $('cbNextN').textContent = next;
+  $('mbMiss').textContent = miss; $('mbTom').textContent = tom; $('mbNext').textContent = next;
+  $('mbHist').textContent = n('#historyTab [data-i18n="historyTitle"]');
   document.querySelector('.cbToday').classList.toggle('has', today > 0);
   document.querySelector('.cbMiss').classList.toggle('has', miss > 0);
 }
@@ -4282,8 +4317,15 @@ window.closeSettings = () => { $('settingsPage').classList.remove('open'); docum
   ['syncCard', 'importantCard'].forEach(id => { const el = $(id); if (el) body.appendChild(el); });
   const mirror = () => {
     const b = $('syncStatusBadge'), m = $('syncMetaText'), mb = $('miniStatus'), mm = $('miniMeta');
-    if (b && mb) { mb.textContent = b.textContent; mb.className = b.className; }
-    if (m && mm) mm.textContent = m.textContent;
+    if (b && mb) {
+      mb.textContent = b.textContent;
+      const c = b.className, dot = $('miniDot');
+      if (dot) dot.className = 'sDot ' + (/ok|success/.test(c) ? 'ok' : /err|bad|danger/.test(c) ? 'err' : 'warn');
+    }
+    if (m && mm) {
+      const t = m.textContent.replace(/^[^:：]*[:：]\s*/, '');
+      mm.textContent = t ? ' · ' + t : '';
+    }
   };
   const ob = new MutationObserver(mirror);
   ['syncStatusBadge', 'syncMetaText'].forEach(id => { const el = $(id); if (el) ob.observe(el, { childList: true, characterData: true, subtree: true, attributes: true }); });
