@@ -421,6 +421,15 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 .pfHero .initials{display:none}
 .ppHead #ppEdit{background:rgba(255,255,255,.18)!important;width:38px!important;height:38px!important;max-width:38px!important;color:#fff!important;border-radius:10px!important;flex:none}
 .ppHead #ppEdit svg{width:19px;height:19px}
+.ppHead #ppRx{background:#fff;color:#0b4f8a;width:38px;height:38px;max-width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;margin-inline-start:auto;flex:none;font-size:1.35rem;font-weight:800;font-family:Georgia,serif;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.ppHead #ppRx~#ppShare{margin-inline-start:0}
+.medsCard{border-top:4px solid #0b4f8a}
+.medsCard h3{color:#0b4f8a!important;display:flex;align-items:center;gap:8px}
+.medsCard .mItem{border-bottom:1px dashed var(--border);padding:8px 0}
+.medsCard .mItem:last-of-type{border-bottom:0}
+.medsCard .mItem b{display:block}
+.medsCard .mItem p{margin:2px 0;font-size:.9rem}
+.medsCard .mItem small{color:var(--muted)}
 .ppHead #ppShare{background:rgba(255,255,255,.18);width:38px;height:38px;max-width:38px;padding:0;color:#fff;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;margin-inline-start:auto;flex:none}
 .ppHead #ppShare svg{width:20px;height:20px}
 .pfHero h3{margin:0;color:#fff;font-size:1.15rem}
@@ -537,12 +546,12 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 <div id="preopModal" hidden>
   <div class="preopBox">
     <h3 id="preopTitle">WhatsApp: pre-operative instructions</h3>
-    <div class="actions"><button type="button" class="secondary langBtn" id="preopAr">العربية</button><button type="button" class="secondary langBtn" id="preopEn">English</button></div>
+    <div class="actions"><button type="button" class="secondary langBtn" id="preopAr">العربية</button><button type="button" class="secondary langBtn" id="preopEn">English</button><button type="button" class="secondary langBtn" id="preopBoth" hidden>English + عربي</button></div>
     <textarea id="preopText" rows="14"></textarea>
     <div class="actions"><button type="button" class="primary" id="preopSend">Send on WhatsApp</button><button type="button" class="secondary" id="preopSkip">Skip</button></div>
   </div>
 </div>
-<div id="patientPage"><div class="ppHead"><button type="button" id="ppBack">‹ Back</button><h2 id="ppTitle"></h2><button type="button" id="ppShare" class="penBtn" aria-label="Share PDF"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button><button type="button" id="ppEdit" class="penBtn" aria-label="Edit"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div><div class="ppBody" id="ppBody"></div></div>
+<div id="patientPage"><div class="ppHead"><button type="button" id="ppBack">‹ Back</button><h2 id="ppTitle"></h2><button type="button" id="ppRx" class="penBtn" aria-label="Add medication">℞</button><button type="button" id="ppShare" class="penBtn" aria-label="Share PDF"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button><button type="button" id="ppEdit" class="penBtn" aria-label="Edit"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div><div class="ppBody" id="ppBody"></div></div>
 <div id="settingsPage"><div class="ppHead"><button type="button" id="settingsBack" onclick="closeSettings()">‹</button><h2 id="settingsTitleH" data-i18n="settingsTitle">الإعدادات</h2></div><div id="settingsBody">
   <section id="backupCard" class="card card-accent-teal"><h2 data-i18n="backupTitle">النسخ الاحتياطي</h2>
 <div class="grid" style="align-items:end">
@@ -851,7 +860,7 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16.8 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V17 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1232,7 +1241,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.8 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2784,10 +2793,11 @@ window.exportPatients = () => {
     .catch(err => alert('Export failed: ' + (err.message || err)));
 };
 
+window.openWaWindow = openWaWindow;
 function openWaWindow(i, mode, extra, title) {
   const p = patients[i]; if (!p) return;
   preopId = p.id; waMode = mode; waDay = extra == null ? null : extra;
-  preopLang = appLanguage === 'ar' ? 'ar' : 'en';
+  preopLang = mode === 'meds' ? 'both' : appLanguage === 'ar' ? 'ar' : 'en';
   $('preopTitle').textContent = 'WhatsApp: ' + title + ' - ' + pName(p);
   $('preopSend').textContent = appLanguage === 'ar' ? 'إرسال عبر واتساب' : 'Send on WhatsApp';
   $('preopSkip').textContent = appLanguage === 'ar' ? 'إلغاء' : 'Cancel';
@@ -3416,8 +3426,12 @@ let preopId = null, preopLang = 'ar', waMode = 'preop', waDay = null;
 function setPreopText() {
   const p = patients.find(x => x.id === preopId);
   if (!p) return;
-  $('preopText').value = waMode === 'all' ? scheduleMessage(p, null, preopLang) : waMode === 'day' ? scheduleMessage(p, waDay, preopLang) : waMode === 'missed' ? missedMessage(p, waDay, preopLang) : waMode === 'rx' ? rxMessageLang(p, preopLang) : waMode === 'opd' ? buildOpdMessage(p, preopLang) : waMode === 'check' ? buildCheckMessage(p, preopLang) : waMode === 'revisit' ? buildRevisitMessage(p, preopLang) : buildPreopMessage(p, preopLang);
+  $('preopBoth').hidden = waMode !== 'meds';
+  $('preopBoth').classList.toggle('on', preopLang === 'both');
+  if (waMode !== 'meds' && preopLang === 'both') preopLang = appLanguage === 'ar' ? 'ar' : 'en';
+  $('preopText').value = waMode === 'meds' ? DC.medsText(p, preopLang) : waMode === 'all' ? scheduleMessage(p, null, preopLang) : waMode === 'day' ? scheduleMessage(p, waDay, preopLang) : waMode === 'missed' ? missedMessage(p, waDay, preopLang) : waMode === 'rx' ? rxMessageLang(p, preopLang) : waMode === 'opd' ? buildOpdMessage(p, preopLang) : waMode === 'check' ? buildCheckMessage(p, preopLang) : waMode === 'revisit' ? buildRevisitMessage(p, preopLang) : buildPreopMessage(p, preopLang);
   $('preopText').dir = preopLang === 'ar' ? 'rtl' : 'ltr';
+  if (preopLang === 'both') { $('preopAr').classList.remove('on'); $('preopEn').classList.remove('on'); }
   $('preopAr').classList.toggle('on', preopLang === 'ar');
   $('preopEn').classList.toggle('on', preopLang === 'en');
 }
@@ -3436,6 +3450,7 @@ window.openPreop = (i, lang) => {
 function closePreop() { $('preopModal').hidden = true; preopId = null; waMode = 'preop'; waDay = null; }
 $('preopAr').addEventListener('click', () => { preopLang = 'ar'; setPreopText(); });
 $('preopEn').addEventListener('click', () => { preopLang = 'en'; setPreopText(); });
+$('preopBoth').addEventListener('click', () => { preopLang = 'both'; setPreopText(); });
 $('preopSkip').addEventListener('click', closePreop);
 $('preopSend').addEventListener('click', async () => {
   const idx = patients.findIndex(x => x.id === preopId);
@@ -3445,7 +3460,7 @@ $('preopSend').addEventListener('click', async () => {
   if (!digits) { alert(appLanguage === 'ar' ? 'لا يوجد رقم واتساب لهذا المريض.' : 'This patient has no WhatsApp number.'); return; }
   window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent($('preopText').value), '_blank', 'noopener');
   const now = new Date().toISOString();
-  if (['all', 'day', 'rx', 'missed'].includes(waMode)) {
+  if (['all', 'day', 'rx', 'missed', 'meds'].includes(waMode)) {
     const mode = waMode, day = waDay;
     closePreop();
     if (mode === 'missed') return commitVisit(idx, day, (v, t) => Object.assign(v, { attended: !!v.attended, missed: true, missedAt: v.missedAt || t, messageSentAt: t }));
@@ -3480,6 +3495,19 @@ function closePatientPage() {
   $('patientPage').classList.remove('open');
   document.documentElement.classList.remove('pageOpen');
 }
+
+function medsCardHtml(p, i) {
+  const items = (p.rxMeds && p.rxMeds.items) || [];
+  if (!items.length || !window.DC) return '';
+  const ar = appLanguage === 'ar';
+  const rows = items.map((x, n) => { const l = ar ? DC.lineAr(x) : DC.lineEn(x); return `<div class="mItem"><b>${n + 1}. ${escapeHtml(x.name)}</b><p${ar ? ' dir="rtl"' : ''}>${escapeHtml(l.b)}</p>${l.t ? `<small>${escapeHtml(l.t)}</small>` : ''}</div>`; }).join('');
+  return `<div class="ppCard medsCard"><h3>℞ ${ar ? 'الوصفة الطبية' : 'Prescription'} (${items.length})</h3>${rows}
+    <div class="hint">${ar ? 'آخر تعديل: ' : 'Updated: '}${fmtDT(p.rxMeds.date)}</div>
+    <div class="actions"><button type="button" class="secondary" onclick="DC.open(${i})">${ar ? '＋ إضافة / تعديل الأدوية' : '＋ Add / edit medicines'}</button>
+    <button type="button" class="primary" onclick="openWaWindow(${i},'meds',null,appLanguage==='ar'?'الوصفة الطبية':'prescription')">${ar ? 'إرسال واتساب' : 'Send on WhatsApp'}</button>
+    <button type="button" class="secondary" onclick="sharePatientPdf(${i},true)">${ar ? 'مشاركة PDF' : 'Share PDF'}</button></div></div>`;
+}
+window.renderAfterMeds = () => { if (ppIdx !== null && $('patientPage').classList.contains('open')) renderPatientPage(); };
 function renderPatientPage() {
   const p = patients[ppIdx];
   if (!p) { closePatientPage(); return; }
@@ -3569,6 +3597,7 @@ function renderPatientPage() {
       <button type="button" class="plusBtn" style="width:100%;margin-top:8px" onclick="toggleExtraForm()">＋ ${ar ? 'يحتاج زيارات إضافية' : 'Needs more visits'}</button>
       ${extraForm}
     </div>
+    ${medsCardHtml(p, i)}
     ${medCardHtml(p, i)}
     ${rxCardHtml(p, i)}
     ${p.notes || p.complications ? `<div class="ppCard"><h3>${ar ? 'الملاحظات والمضاعفات' : 'Notes & complications'}</h3>
@@ -3581,6 +3610,7 @@ function renderPatientPage() {
 }
 document.addEventListener('click', e => {
   if (e.target.id === 'ppBack') closePatientPage();
+  else if (e.target.closest && e.target.closest('#ppRx')) { if (ppIdx !== null) DC.open(ppIdx); }
   else if (e.target.closest && e.target.closest('#ppShare')) { if (ppIdx !== null) sharePatientPdf(ppIdx); }
   else if (e.target.closest && e.target.closest('#ppEdit')) { const i = ppIdx; closePatientPage(); if (i !== null) { if (isOpd(patients[i])) editOpd(i); else editPatient(i); } }
 });
@@ -3588,7 +3618,8 @@ document.addEventListener('click', e => {
   const App = window.Capacitor?.Plugins?.App;
   if (!App || !App.addListener) return;
   App.addListener('backButton', () => {
-    if ($('setupPage').classList.contains('open')) closeSetup();
+    if ($('medPage').classList.contains('open')) DC.close();
+    else if ($('setupPage').classList.contains('open')) closeSetup();
     else if ($('settingsPage').classList.contains('open')) closeSettings();
     else if (!$('preopModal').hidden) closePreop();
     else if ($('imgViewer').classList.contains('open')) closeImageViewer();
@@ -4165,6 +4196,7 @@ function renderOpdPage(p, i) {
       ${block(ar ? 'الملاحظات:' : 'Notes:', p.notes)}
       ${!p.complaint && !p.diagnosis && !p.notes ? `<div class="empty">${ar ? 'لم يُدخل شيء.' : 'Nothing entered.'}</div>` : ''}
     </div>
+    ${medsCardHtml(p, i)}
     <div class="ppCard"><h3>${ar ? 'استجابة المريض' : 'Patient response'}</h3>
       ${respBlocksHtml(p, i)}
     </div>
@@ -4663,7 +4695,7 @@ function pdfFromJpegs(pages) {           // pages: [{ bytes: Uint8Array, w, h }]
   const out = new Uint8Array(len); let o = 0; parts.forEach(b => { out.set(b, o); o += b.length; });
   return out;
 }
-async function buildPatientReport(p) {
+async function buildPatientReport(p, medsOnly) {
   const ar = appLanguage === 'ar', rtl = ar;
   const W = 1240, H = 1754, M = 80, CW = W - 2 * M;
   const FONT = (getComputedStyle(document.body).fontFamily || 'sans-serif');
@@ -4718,10 +4750,34 @@ async function buildPatientReport(p) {
   font(27, false); g.fillText(titleTxt() + ' — ' + (ar ? 'قسم ' : '') + deptTxt() + (ar ? '' : ' Department'), X0, 98);
   font(25, false); g.fillText(hospitalTxt(), X0, 140);
   y = 250;
+  if (medsOnly) para((ar ? 'وصفة طبية' : 'Prescription') + ' ℞', 38, '#0b4f8a', true); else
   para((ar ? 'ملف المريض' : 'Patient file') + (isOpd(p) ? (ar ? ' — العيادة الخارجية' : ' — Outpatient clinic') : (ar ? ' — ما بعد العملية' : ' — Postoperative')), 38, '#650568', true);
   para((ar ? 'تاريخ الإصدار: ' : 'Issued: ') + fmtDT(new Date().toISOString()), 22, '#6b7b80');
   y += 10;
 
+
+  const medItems = (p.rxMeds && p.rxMeds.items) || [];
+  const medsSection = () => {
+    if (!medItems.length || !window.DC) return;
+    section(ar ? 'الوصفة الطبية (الأدوية)' : 'Prescription (medicines)');
+    const m = p.rxMeds;
+    para([m.mode === 'adult' ? (ar ? 'بالغ' : 'Adult') : (m.age ? (ar ? 'العمر: ' : 'Age: ') + m.age + (m.ageU === 'm' ? (ar ? ' شهر' : ' months') : (ar ? ' سنة' : ' years')) : ''), m.weight ? (ar ? 'الوزن: ' : 'Weight: ') + m.weight + (ar ? ' كجم' : ' kg') : '', (ar ? 'التاريخ: ' : 'Date: ') + new Date(m.date || Date.now()).toLocaleDateString('en-GB')].filter(Boolean).join(' · '), 24, '#4c5b60');
+    y += 4;
+    medItems.forEach((x, n) => {
+      const l = ar ? DC.lineAr(x) : DC.lineEn(x);
+      para(`${n + 1}. ${x.name}`, 27, '#0b4f8a', true);
+      const fixed = ar ? l.b.replace(/(\d+(?:[.,]\d+)?)(\s+[؀-ۿ])/g, '‏$1$2') : l.b;
+      para(fixed, 25, '#1d2b30', false, 24);
+      if (l.t) para(l.t, 22, '#6b7b80', false, 24);
+      y += 6;
+    });
+  };
+  if (medsOnly) {
+    section(ar ? 'بيانات المريض' : 'Patient');
+    rowKV(ar ? 'اسم المريض' : 'Name', pName(p));
+    rowKV(ar ? 'رقم الملف' : 'File No', p.fileNumber);
+    medsSection();
+  } else {
   section(ar ? 'بيانات المريض' : 'Patient details');
   const type = p.payType === 'insurance' ? (ar ? 'تأمين' : 'Insurance') : p.payType === 'cash' ? (ar ? 'نقدي' : 'Cash') : '';
   rowKV(ar ? 'اسم المريض' : 'Name', pName(p));
@@ -4793,6 +4849,8 @@ async function buildPatientReport(p) {
       }
     }
   }
+  medsSection();
+  }
   // footers
   pages.forEach((pc, k) => {
     const gg = pc.getContext('2d'); gg.font = `22px ${FONT}`; gg.fillStyle = '#8a989c'; gg.textBaseline = 'alphabetic'; gg.textAlign = 'center'; gg.direction = rtl ? 'rtl' : 'ltr';
@@ -4815,15 +4873,15 @@ async function shareBinary(filename, bytes, mime) {
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-window.sharePatientPdf = async i => {
+window.sharePatientPdf = async (i, medsOnly) => {
   const p = patients[i]; if (!p) return;
   const btn = $('ppShare'); btn.disabled = true; btn.style.opacity = .5;
   try {
-    const canv = await buildPatientReport(p);
+    const canv = await buildPatientReport(p, !!medsOnly);
     const pages = canv.map(cv => { const d = cv.toDataURL('image/jpeg', 0.88); const bin = atob(d.split(',')[1]); const b = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) b[k] = bin.charCodeAt(k); return { bytes: b, w: cv.width, h: cv.height }; });
     const pdf = pdfFromJpegs(pages);
     const safe = pName(p).replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '_') || 'patient';
-    await shareBinary(`${safe}_${p.fileNumber || 'file'}.pdf`, pdf, 'application/pdf');
+    await shareBinary(`${safe}_${medsOnly ? 'prescription' : (p.fileNumber || 'file')}.pdf`, pdf, 'application/pdf');
   } catch (err) {
     alert((appLanguage === 'ar' ? 'تعذّر إنشاء ملف PDF: ' : 'Could not create the PDF: ') + (err.message || err));
   } finally { btn.disabled = false; btn.style.opacity = ''; }
@@ -4969,5 +5027,544 @@ if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 </script>
+<style>
+#medPage{display:none;position:fixed;inset:0;z-index:9200;background:#f3f5f8;overflow:auto;-webkit-overflow-scrolling:touch}
+#medPage.open{display:block}
+#medPage{--bg:#f3f5f8;--paper:#fff;--ink:#10131a;--mute:#5b6372;--line:#dde2ea;--blue:#0b4f8a;--blue2:#e6eef7;--red:#c1121f}
+#medPage *{box-sizing:border-box;min-width:0}
+#medPage{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;overflow-x:clip}
+#medPage .wrap{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+#medPage h1{font-size:30px;line-height:1.1;margin:8px 0 4px;color:var(--blue)}
+#medPage h2{font-size:19px;margin:0 0 10px}
+#medPage .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+#medPage label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+#medPage input,#medPage select,#medPage textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+#medPage input:focus,#medPage select:focus,#medPage button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#medPage button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--blue);background:var(--paper);color:var(--blue);cursor:pointer}
+#medPage button.pri{background:var(--blue);color:var(--paper)}
+#medPage .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#medPage .seg{display:flex;gap:6px}
+#medPage .seg button{flex:1}
+#medPage .seg button.on{background:var(--blue);color:var(--paper)}
+#medPage .small{font-size:13px;color:var(--mute)}
+#medPage *,#medPage *::before,#medPage *::after{animation:none!important;transition:none!important}
+#medPage .list{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+#medPage .list button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);font-weight:500}
+#medPage .list .cat{position:sticky;top:0;background:var(--blue2);color:var(--blue);font-size:13px;font-weight:700;padding:6px 12px}
+#medPage .list button small{display:block;color:var(--mute);font-weight:400}
+#medPage .chips{display:flex;flex-wrap:wrap;gap:8px}
+#medPage .chips button{border-radius:22px;font-weight:500;font-size:15px}
+#medPage .chips button.on{background:var(--blue);color:var(--paper)}
+#medPage .favs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+#medPage .fav{text-align:start;border:1px solid var(--line);background:var(--blue2);color:var(--ink);border-radius:12px;padding:10px;font-size:15px;line-height:1.3}
+#medPage .fav small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+#medPage .al{border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px;font-weight:600}
+#medPage .al.err{background:#fde8ea;color:var(--red);border:1px solid var(--red)}
+#medPage .al.warn{background:#fff4dc;color:#7a4f00;border:1px solid #e8b64c}
+#medPage .al.info{color:var(--mute);font-weight:400;padding:4px 0;font-size:14px}
+#medPage button.danger{background:var(--red);border-color:var(--red);color:#fff}
+#medPage .res{background:var(--blue2);border-radius:14px;padding:16px;margin-top:12px}
+#medPage .big{font-size:clamp(30px,9vw,44px);font-weight:700;line-height:1.1;color:var(--blue)}
+#medPage .calc{font-size:14px;color:var(--mute);margin-top:8px;overflow-wrap:anywhere}
+#medPage .warn{color:var(--red);font-weight:600;font-size:14px;margin-top:6px}
+#medPage .rx{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:20px;margin:18px 0;box-shadow:0 2px 0 var(--line)}
+#medPage .rxh{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid var(--blue);padding-bottom:10px;flex-wrap:wrap}
+#medPage .rxh b{color:var(--blue);font-size:18px}
+#medPage .rxsym{font-size:34px;font-weight:700;color:var(--blue);line-height:1}
+#medPage .it{border-bottom:1px dashed var(--line);padding:12px 0;display:flex;gap:10px}
+#medPage .it .n{font-weight:700}
+#medPage .it p{margin:2px 0}
+#medPage .it .x{margin-inline-start:auto;border:0;color:var(--red);min-width:44px;padding:0}
+#medPage .ar{direction:rtl;text-align:right}
+#medPage .empty{color:var(--mute);padding:16px 0}
+#medPage .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#medPage a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none}
+#medPage .wrap{padding-top:8px}
+</style>
+<div id="medPage"><div class="ppHead"><button type="button" id="medBack" onclick="DC.close()">‹ Back</button><h2 id="medTitle">℞</h2></div>
+<div class="wrap">
+
+<p class="small" style="margin:0">Test version · starter list of common ENT medicines · every dose must be checked by the prescribing doctor.</p>
+
+
+<section class="card">
+  <h2>Patient</h2>
+  <label for="dc_pname">Name</label><input id="dc_pname" placeholder="Patient name" readonly>
+  <div class="seg" style="margin-top:12px"><button id="dc_mChild" class="on">Child (by weight)</button><button id="dc_mAdult">Adult</button></div>
+  <div class="row" id="dc_childIn">
+    <div id="dc_ageBox"><label for="dc_age">Age</label><div style="display:flex;gap:6px"><input id="dc_age" type="number" inputmode="decimal" min="0" placeholder="4" style="flex:1"><select id="dc_ageU" style="width:auto;padding:10px 6px"><option value="y">years</option><option value="m">months</option></select></div></div>
+    <div><label for="dc_wt" id="dc_wtL">Weight (kg)</label><input id="dc_wt" type="number" inputmode="decimal" min="1" max="150" step="0.1" placeholder="16"></div>
+  </div>
+  <div class="small" id="dc_wtNote" style="margin-top:6px;color:var(--blue)"></div>
+</section>
+
+<section class="card">
+  <h2>Medication</h2>
+  <div id="dc_favs"></div>
+  <label for="dc_q">Type the medication name</label>
+  <input id="dc_q" placeholder="e.g. Augmentin, Zinnat, paracetamol" autocomplete="off">
+  <div class="list" id="dc_list"></div>
+  <div id="dc_pick"></div>
+</section>
+
+
+<div id="dc_out"></div>
+
+
+<section class="rx" id="dc_rxBox">
+  <div class="rxh"><div><b id="dc_rxDoc"></b><div class="small" id="dc_rxDoc2"></div></div><div class="rxsym">℞</div></div>
+  <div class="small" id="dc_rxPt" style="margin-top:8px"></div>
+  <div class="seg" style="margin:10px 0"><button data-l="both" class="on">English + عربي</button><button data-l="en">English</button><button data-l="ar">عربي</button></div>
+  <div id="dc_rxItems"></div>
+  <div class="acts"><a class="btn" id="dc_wa" href="#">Send by WhatsApp</a><button class="pri" id="dc_pdf">Share as PDF</button><button id="dc_copy">Copy</button><button id="dc_clear">Clear</button></div>
+  <div class="small" id="dc_msg" style="margin-top:6px"></div>
+</section>
+
+<details class="card"><summary><b>Add your own medication</b></summary>
+  <p class="small">Saved on this phone only. For a range, fill both boxes; for a single value fill only "from".</p>
+  <label for="dc_cName">Name</label><input id="dc_cName" placeholder="e.g. Klacid 125 susp">
+  <div class="row"><div><label for="dc_cForm">Form</label><select id="dc_cForm"><option value="liquid">Syrup / suspension</option><option value="tab">Tablet / capsule</option></select></div>
+  <div><label for="dc_cStr">mg per 5 ml (or per tablet)</label><input id="dc_cStr" type="number" inputmode="decimal"></div></div>
+  <label for="dc_cInd">Diagnosis</label><input id="dc_cInd" placeholder="e.g. Acute otitis media">
+  <div class="row"><div><label for="dc_cK1">mg/kg from</label><input id="dc_cK1" type="number" inputmode="decimal"></div><div><label for="dc_cK2">mg/kg to</label><input id="dc_cK2" type="number" inputmode="decimal"></div></div>
+  <div class="row"><div><label for="dc_cPer">mg/kg is per</label><select id="dc_cPer"><option value="day">day (divided)</option><option value="dose">dose</option></select></div>
+  <div><label for="dc_cF">Every</label><select id="dc_cF"><option value="24">24 h (once daily)</option><option value="12" selected>12 h</option><option value="8">8 h</option><option value="6">6 h</option></select></div></div>
+  <div class="row"><div><label for="dc_cD1">Days from</label><input id="dc_cD1" type="number"></div><div><label for="dc_cD2">Days to</label><input id="dc_cD2" type="number"></div></div>
+  <div class="row"><div><label for="dc_cMax">Max mg per dose</label><input id="dc_cMax" type="number"></div><div><label for="dc_cAd">Adult mg per dose</label><input id="dc_cAd" type="number"></div></div>
+  <div class="row"><div><label for="dc_cAge">Not before age (months)</label><input id="dc_cAge" type="number" placeholder="e.g. 6"></div><div><label for="dc_cKgMax">Usual max mg/kg/day</label><input id="dc_cKgMax" type="number" inputmode="decimal"></div></div>
+  <div class="acts"><button class="pri" id="dc_cSave">Save medication</button></div>
+  <div class="small" id="dc_cMsg"></div>
+</details>
+<p class="small">Starter doses follow standard paediatric references (mg/kg). Ranges are averaged, then capped at the maximum adult dose. Patients of 40 kg or more get the adult dose.</p>
+</div>
+
+
+</div>
+<script>
+(function(){
+'use strict';
+
+const T={liq:'Shake the bottle well before each dose. Use the measuring syringe.',liqA:'رجّ الزجاجة جيداً قبل كل جرعة، واستخدم سرنجة القياس.'};
+const AUG={en:'Keep in the fridge after mixing; discard after 7 days. Give with food.',ar:'يُحفظ في الثلاجة بعد التحضير ويُتخلص منه بعد ٧ أيام. يُعطى مع الطعام.'};
+const FOOD={en:'Give after food.',ar:'يُعطى بعد الأكل.'};
+// ---- Medication list. k = mg/kg (per day or per dose), f = every f hours, d = days, max = cap per dose (mg), ad = adult mg per dose.
+// byAge = age-band dosing [{min,max (months), mg or q (units), f}]. Drug-level max = usual maximum, tox = toxic threshold.
+const PCM='Paracetamol toxicity: 150 mg/kg or more in 24 hours (7.5 g or more in an adult) risks liver damage – check a level and consider N-acetylcysteine.';
+const IBU='Ibuprofen toxicity: symptoms are possible above 100 mg/kg (stomach bleeding, kidney injury); above 400 mg/kg is severe.';
+const AMX='Amoxicillin overdose: mainly vomiting and diarrhoea; crystalluria and kidney injury with very large doses. Keep well hydrated.';
+const SPRAY={en:'Shake well. Blow the nose first, keep the head upright and aim the nozzle away from the middle of the nose.',ar:'رجّ العبوة جيداً. نظّف الأنف أولاً، وأبقِ الرأس مستقيماً ووجّه البخاخ بعيداً عن منتصف الأنف.'};
+const EAR={en:'Warm the bottle in your hand first. Lie on your side, put the drops in, and stay lying for 5 minutes.',ar:'دفّئ العبوة في يدك أولاً. استلقِ على جانبك وضع القطرات وابقَ مستلقياً ٥ دقائق.'};
+const NOSE={en:'Do not use for more than 5 days (the nose can become more blocked).',ar:'لا يُستخدم أكثر من ٥ أيام (قد يزيد انسداد الأنف).'};
+const BEFORE={en:'Take 30 minutes before breakfast.',ar:'يؤخذ قبل الفطور بنصف ساعة.'};
+const NOSTRIL={en:'in each nostril',ar:'في كل فتحة أنف'},INEAR={en:'in the affected ear',ar:'في الأذن المصابة'};
+const SPR={en:['spray','sprays'],ar:['بخة','بخات']},DRP={en:['drop','drops'],ar:['قطرة','قطرات']};
+const a7=()=>[
+ {n:'Acute otitis media (standard dose)',k:[45],per:'day',f:12,d:[10],max:875,ad:875},
+ {n:'Acute bacterial rhinosinusitis',k:[45],per:'day',f:12,d:[10],max:875,ad:875},
+ {n:'Recurrent tonsillitis / Group A strep carriage',k:[40],per:'day',f:12,d:[10],max:875,ad:875},
+ {n:'Impetigo',k:[25,45],per:'day',f:12,d:[7],max:875,ad:875},
+ {n:'UTI',k:[25,45],per:'day',f:12,d:[7,14],max:875,ad:875}];
+const S7={max:{kgDay:45,dose:875,day:1750},tox:{kgDay:250,day:5250},toxNote:AMX+' Clavulanate above ~10 mg/kg/day causes more diarrhoea – for high doses use the 14:1 (ES-600) syrup.'};
+const parI=()=>[{n:'Fever / pain',k:[10,15],per:'dose',f:6,d:[3,5],max:1000,ad:1000,prn:1}];
+const parS={max:{kgDose:15,kgDay:75,dose:1000,day:4000},tox:{kgDay:150,day:7500},toxNote:PCM,age:[{min:3,lvl:'warn',msg:'Under 3 months: fever needs medical assessment, and newborn doses are lower – check the dose.'}]};
+const ibuI=()=>[{n:'Fever / pain',k:[5,10],per:'dose',f:8,d:[3],max:400,ad:400,prn:1}];
+const ibuS={max:{kgDose:10,kgDay:40,dose:800,day:2400},tox:{kgDay:100},toxNote:IBU,minWt:5,age:[{min:6,lvl:'err',msg:'Ibuprofen is not recommended under 6 months.'}]};
+const zinI=()=>[{n:'Acute otitis media',k:[30],per:'day',f:12,d:[10],max:500,ad:500},{n:'Acute sinusitis',k:[30],per:'day',f:12,d:[10],max:500,ad:500},{n:'Pharyngitis / tonsillitis',k:[20],per:'day',f:12,d:[10],max:250,ad:250}];
+const zinS={max:{kgDay:30,dose:500,day:1000},age:[{min:3,lvl:'err',msg:'Zinnat suspension is not recommended under 3 months.'}]};
+const klaS={max:{kgDay:15,dose:500,day:1000},age:[{min:6,lvl:'err',msg:'Clarithromycin is not recommended under 6 months.'}]};
+const predI=()=>[{n:'Airway / ENT inflammation (short course)',k:[1,2],per:'day',f:24,d:[5],max:40,ad:40}];
+
+const DRUGS=[
+// ---------- Penicillins
+{cat:'Antibiotics – penicillins',id:'aug156',name:'Augmentin 156 mg/5 ml susp',comp:'Amoxicillin 125 mg + Clavulanate 31.25 mg / 5 ml (4:1, every 8 h)',form:'liquid',per5:125,tip:AUG,ind:[
+ {n:'Acute otitis media / sinusitis',k:[40],per:'day',f:8,d:[10],max:500,ad:500},
+ {n:'Tonsillitis / skin infection',k:[20,40],per:'day',f:8,d:[10],max:500,ad:500},
+ {n:'Infant under 3 months (any infection)',k:[30],per:'day',f:12,d:[10],max:500}],
+ max:{kgDay:40,dose:500,day:1500},tox:{kgDay:250},toxNote:AMX},
+{cat:'Antibiotics – penicillins',id:'aug228',name:'Augmentin 228 mg/5 ml susp',comp:'Amoxicillin 200 mg + Clavulanate 28.5 mg / 5 ml (7:1)',form:'liquid',per5:200,tip:AUG,ind:a7(),...S7,age:[{min:3,lvl:'err',msg:'Augmentin 228 is not recommended under 3 months – use the 156 mg/5 ml syrup at 30 mg/kg/day.'}]},
+{cat:'Antibiotics – penicillins',id:'aug457',name:'Augmentin 457 mg/5 ml susp',comp:'Amoxicillin 400 mg + Clavulanate 57 mg / 5 ml (7:1)',form:'liquid',per5:400,tip:AUG,ind:a7(),...S7,age:[{min:3,lvl:'err',msg:'Augmentin 457 is not recommended under 3 months – use the 156 mg/5 ml syrup at 30 mg/kg/day.'}]},
+{cat:'Antibiotics – penicillins',id:'augES',name:'Augmentin ES-600 susp',comp:'Amoxicillin 600 mg + Clavulanate 42.9 mg / 5 ml (14:1, high dose)',form:'liquid',per5:600,tip:AUG,ind:[
+ {n:'Acute otitis media (high dose)',k:[90],per:'day',f:12,d:[10],max:2000},
+ {n:'Acute bacterial rhinosinusitis (high dose)',k:[90],per:'day',f:12,d:[10],max:2000}],
+ max:{kgDay:90,dose:2000,day:4000},tox:{kgDay:250},toxNote:AMX,age:[{min:3,lvl:'err',msg:'Augmentin ES-600 is not recommended under 3 months.'}]},
+{cat:'Antibiotics – penicillins',id:'aug625',name:'Augmentin 625 mg tablet',comp:'Amoxicillin 500 mg + Clavulanate 125 mg',form:'tab',perTab:500,adultOnly:1,tip:{en:'Take with food.',ar:'يؤخذ مع الطعام.'},ind:[
+ {n:'Otitis / sinusitis / tonsillitis',f:8,d:[10],ad:500},{n:'Skin infection / UTI',f:8,d:[7],ad:500}],max:{dose:500,day:1500}},
+{cat:'Antibiotics – penicillins',id:'aug1g',name:'Augmentin 1 g tablet',comp:'Amoxicillin 875 mg + Clavulanate 125 mg',form:'tab',perTab:875,adultOnly:1,tip:{en:'Take with food.',ar:'يؤخذ مع الطعام.'},ind:[
+ {n:'Acute otitis media / sinusitis',f:12,d:[10],ad:875},{n:'Tonsillitis',f:12,d:[10],ad:875},{n:'Skin infection / UTI',f:12,d:[7],ad:875}],
+ max:{dose:875,day:1750},tox:{day:5250,kgDay:250},toxNote:'More than 6 tablets a day. '+AMX},
+{cat:'Antibiotics – penicillins',id:'amox250',name:'Amoxicillin 250 mg/5 ml susp',comp:'Amoxicillin 250 mg / 5 ml (e.g. E-Mox, Amoxil)',form:'liquid',per5:250,ind:[
+ {n:'Acute otitis media (high dose)',k:[80,90],per:'day',f:12,d:[10],max:2000,ad:1000},
+ {n:'Acute sinusitis (standard dose)',k:[45],per:'day',f:12,d:[10,14],max:1000,ad:500,adF:8},
+ {n:'Strep pharyngitis / tonsillitis',k:[50],per:'day',f:24,d:[10],max:1000,ad:1000}],
+ max:{kgDay:100,dose:2000,day:4000},tox:{kgDay:250},toxNote:AMX,age:[{min:3,lvl:'err',msg:'Under 3 months amoxicillin is limited to 30 mg/kg/day divided every 12 hours (immature kidneys) – reduce the dose.'}]},
+{cat:'Antibiotics – penicillins',id:'amox500',name:'Amoxicillin 500 mg capsule',comp:'Amoxicillin 500 mg',form:'tab',perTab:500,adultOnly:1,ind:[
+ {n:'Otitis / sinusitis',f:8,d:[10],ad:500},{n:'Strep pharyngitis / tonsillitis',f:12,d:[10],ad:500}],max:{dose:1000,day:4000},tox:{kgDay:250},toxNote:AMX},
+// ---------- Cephalosporins
+{cat:'Antibiotics – cephalosporins',id:'cfx250',name:'Cephalexin 250 mg/5 ml susp',comp:'Cefalexin 250 mg / 5 ml (e.g. Keflex)',form:'liquid',per5:250,ind:[
+ {n:'Strep pharyngitis / tonsillitis',k:[40],per:'day',f:12,d:[10],max:500,ad:500},
+ {n:'Skin / soft tissue infection',k:[25,50],per:'day',f:12,d:[7],max:500,ad:500}],max:{kgDay:100,dose:1000,day:4000}},
+{cat:'Antibiotics – cephalosporins',id:'zin125',name:'Zinnat 125 mg/5 ml susp',comp:'Cefuroxime axetil 125 mg / 5 ml',form:'liquid',per5:125,tip:FOOD,ind:zinI(),...zinS},
+{cat:'Antibiotics – cephalosporins',id:'zin250',name:'Zinnat 250 mg/5 ml susp',comp:'Cefuroxime axetil 250 mg / 5 ml',form:'liquid',per5:250,tip:FOOD,ind:zinI(),...zinS},
+{cat:'Antibiotics – cephalosporins',id:'zin500',name:'Zinnat 500 mg tablet',comp:'Cefuroxime axetil 500 mg',form:'tab',perTab:500,adultOnly:1,tip:FOOD,ind:[
+ {n:'Acute sinusitis / otitis',f:12,d:[10],ad:500},{n:'Pharyngitis / tonsillitis',f:12,d:[10],ad:250}],max:{dose:500,day:1000}},
+{cat:'Antibiotics – cephalosporins',id:'cefix100',name:'Cefixime 100 mg/5 ml susp',comp:'Cefixime 100 mg / 5 ml (e.g. Suprax, Ximacef)',form:'liquid',per5:100,ind:[
+ {n:'Acute otitis media',k:[8],per:'day',f:24,d:[10],max:400,ad:400},{n:'Acute sinusitis',k:[8],per:'day',f:24,d:[10],max:400,ad:400},{n:'Pharyngitis / tonsillitis',k:[8],per:'day',f:24,d:[10],max:400,ad:400}],
+ max:{kgDay:8,dose:400,day:400},age:[{min:6,lvl:'err',msg:'Cefixime is not recommended under 6 months.'}]},
+{cat:'Antibiotics – cephalosporins',id:'cefix400',name:'Cefixime 400 mg capsule',comp:'Cefixime 400 mg',form:'tab',perTab:400,adultOnly:1,ind:[{n:'Sinusitis / otitis / pharyngitis',f:24,d:[10],ad:400}],max:{dose:400,day:400}},
+{cat:'Antibiotics – cephalosporins',id:'cefd125',name:'Cefdinir 125 mg/5 ml susp',comp:'Cefdinir 125 mg / 5 ml (e.g. Omnicef)',form:'liquid',per5:125,ind:[
+ {n:'Acute otitis media',k:[14],per:'day',f:12,d:[10],max:300,ad:300},{n:'Acute sinusitis',k:[14],per:'day',f:12,d:[10],max:300,ad:300},{n:'Pharyngitis / tonsillitis',k:[14],per:'day',f:12,d:[10],max:300,ad:300}],
+ max:{kgDay:14,dose:300,day:600},age:[{min:6,lvl:'err',msg:'Cefdinir is not recommended under 6 months.'}]},
+// ---------- Macrolides
+{cat:'Antibiotics – macrolides',id:'azi200',name:'Azithromycin 200 mg/5 ml susp',comp:'Azithromycin 200 mg / 5 ml (e.g. Zithromax)',form:'liquid',per5:200,ind:[
+ {n:'Pharyngitis / tonsillitis',k:[12],per:'dose',f:24,d:[5],max:500,ad:500,minAge:24,ageMsg:'Azithromycin for pharyngitis is not recommended under 2 years.'},
+ {n:'Acute otitis media',k:[10],per:'dose',f:24,d:[3],max:500,ad:500},{n:'Acute sinusitis',k:[10],per:'dose',f:24,d:[3],max:500,ad:500}],
+ max:{kgDose:12,dose:500,day:500},age:[{min:6,lvl:'err',msg:'Azithromycin is not recommended under 6 months.'}]},
+{cat:'Antibiotics – macrolides',id:'azi500',name:'Azithromycin 500 mg tablet',comp:'Azithromycin 500 mg',form:'tab',perTab:500,adultOnly:1,ind:[{n:'ENT / respiratory infection',f:24,d:[3],ad:500}],max:{dose:500,day:500}},
+{cat:'Antibiotics – macrolides',id:'kla125',name:'Klacid 125 mg/5 ml susp',comp:'Clarithromycin 125 mg / 5 ml',form:'liquid',per5:125,ind:[{n:'Otitis / sinusitis / pharyngitis',k:[15],per:'day',f:12,d:[10],max:500,ad:500}],...klaS},
+{cat:'Antibiotics – macrolides',id:'kla250',name:'Klacid 250 mg/5 ml susp',comp:'Clarithromycin 250 mg / 5 ml',form:'liquid',per5:250,ind:[{n:'Otitis / sinusitis / pharyngitis',k:[15],per:'day',f:12,d:[10],max:500,ad:500}],...klaS},
+{cat:'Antibiotics – macrolides',id:'kla500',name:'Klacid 500 mg tablet',comp:'Clarithromycin 500 mg',form:'tab',perTab:500,adultOnly:1,ind:[{n:'Sinusitis / pharyngitis / otitis',f:12,d:[10],ad:500}],max:{dose:500,day:1000}},
+// ---------- Other antibiotics
+{cat:'Antibiotics – others',id:'clin75',name:'Clindamycin 75 mg/5 ml susp',comp:'Clindamycin 75 mg / 5 ml (e.g. Dalacin C)',form:'liquid',per5:75,ind:[
+ {n:'Tonsillitis / peritonsillar / dental (anaerobic)',k:[20,30],per:'day',f:8,d:[10],max:450,ad:300},
+ {n:'Strep pharyngitis (penicillin allergy)',k:[21],per:'day',f:8,d:[10],max:300,ad:300}],max:{kgDay:40,dose:450,day:1800}},
+{cat:'Antibiotics – others',id:'clin300',name:'Clindamycin 300 mg capsule',comp:'Clindamycin 300 mg',form:'tab',perTab:300,adultOnly:1,tip:{en:'Take with a full glass of water.',ar:'يؤخذ مع كوب ماء كامل.'},ind:[{n:'Tonsillitis / peritonsillar / dental',f:8,d:[10],ad:300}],max:{dose:450,day:1800}},
+{cat:'Antibiotics – others',id:'metro125',name:'Metronidazole 125 mg/5 ml susp',comp:'Metronidazole 125 mg / 5 ml (e.g. Flagyl)',form:'liquid',per5:125,tip:FOOD,ind:[{n:'Anaerobic / dental infection',k:[30],per:'day',f:8,d:[7],max:500,ad:500}],max:{kgDay:50,dose:500,day:4000}},
+{cat:'Antibiotics – others',id:'metro500',name:'Metronidazole 500 mg tablet',comp:'Metronidazole 500 mg',form:'tab',perTab:500,adultOnly:1,tip:{en:'Take after food. No alcohol during and 2 days after.',ar:'يؤخذ بعد الأكل. يُمنع الكحول أثناء العلاج ولمدة يومين بعده.'},ind:[{n:'Anaerobic / dental infection',f:8,d:[7],ad:500}],max:{dose:500,day:4000}},
+{cat:'Antibiotics – others',id:'levo500',name:'Levofloxacin 500 mg tablet',comp:'Levofloxacin 500 mg (adults 18+ only)',form:'tab',perTab:500,adultOnly:1,ind:[{n:'Acute bacterial sinusitis',f:24,d:[10,14],ad:500}],max:{dose:750,day:750}},
+// ---------- Pain and fever
+{cat:'Pain and fever',id:'pard',name:'Paracetamol 100 mg/ml drops',comp:'Paracetamol 100 mg / 1 ml (infant drops)',form:'liquid',per5:500,ind:parI(),...parS},
+{cat:'Pain and fever',id:'par120',name:'Paracetamol 120 mg/5 ml syrup',comp:'Paracetamol 120 mg / 5 ml (e.g. Adol, Panadol)',form:'liquid',per5:120,ind:parI(),...parS},
+{cat:'Pain and fever',id:'par250',name:'Paracetamol 250 mg/5 ml syrup',comp:'Paracetamol 250 mg / 5 ml',form:'liquid',per5:250,ind:parI(),...parS},
+{cat:'Pain and fever',id:'par500',name:'Paracetamol 500 mg tablet',comp:'Paracetamol 500 mg',form:'tab',perTab:500,adultOnly:1,ind:[{n:'Fever / pain',f:6,d:[3,5],ad:1000,prn:1}],max:{dose:1000,day:4000},tox:{kgDay:150,day:7500},toxNote:PCM},
+{cat:'Pain and fever',id:'ibu100',name:'Ibuprofen 100 mg/5 ml susp',comp:'Ibuprofen 100 mg / 5 ml (e.g. Brufen)',form:'liquid',per5:100,tip:FOOD,ind:ibuI(),...ibuS},
+{cat:'Pain and fever',id:'ibu200',name:'Ibuprofen 200 mg/5 ml susp',comp:'Ibuprofen 200 mg / 5 ml (forte)',form:'liquid',per5:200,tip:FOOD,ind:ibuI(),...ibuS},
+{cat:'Pain and fever',id:'ibu400',name:'Ibuprofen 400 mg tablet',comp:'Ibuprofen 400 mg',form:'tab',perTab:400,adultOnly:1,tip:FOOD,ind:[{n:'Pain / inflammation',f:8,d:[3,5],ad:400}],max:{dose:800,day:2400},tox:{kgDay:100},toxNote:IBU},
+{cat:'Pain and fever',id:'diclo50',name:'Diclofenac 50 mg tablet',comp:'Diclofenac sodium/potassium 50 mg (e.g. Voltaren, Cataflam)',form:'tab',perTab:50,adultOnly:1,tip:FOOD,ind:[{n:'Pain / inflammation',f:8,d:[3,5],ad:50}],max:{dose:50,day:150}},
+// ---------- Steroids
+{cat:'Steroids',id:'pred5',name:'Prednisolone 5 mg/5 ml syrup',comp:'Prednisolone 5 mg / 5 ml',form:'liquid',per5:5,tip:{en:'Give in the morning after breakfast.',ar:'يُعطى صباحاً بعد الفطور.'},ind:predI(),max:{kgDay:2,day:60}},
+{cat:'Steroids',id:'pred15',name:'Prednisolone 15 mg/5 ml syrup',comp:'Prednisolone 15 mg / 5 ml',form:'liquid',per5:15,tip:{en:'Give in the morning after breakfast.',ar:'يُعطى صباحاً بعد الفطور.'},ind:predI(),max:{kgDay:2,day:60}},
+{cat:'Steroids',id:'pred5t',name:'Prednisolone 5 mg tablet',comp:'Prednisolone 5 mg',form:'tab',perTab:5,adultOnly:1,tip:{en:'Take in the morning after breakfast.',ar:'يؤخذ صباحاً بعد الفطور.'},ind:[
+ {n:'ENT inflammation (short course)',f:24,d:[5],ad:40},{n:'Sudden hearing loss / Bell\'s palsy',f:24,d:[7],ad:60}],max:{dose:60,day:60}},
+// ---------- Antihistamines (dosed by age)
+{cat:'Antihistamines',id:'cet',name:'Cetirizine 5 mg/5 ml syrup',comp:'Cetirizine 5 mg / 5 ml (e.g. Zyrtec) · dosed by age',form:'liquid',per5:5,ind:[
+ {n:'Allergic rhinitis / urticaria',byAge:[{min:6,max:24,mg:2.5,f:24},{min:24,max:72,mg:2.5,f:12},{min:72,max:144,mg:5,f:12},{min:144,max:9999,mg:10,f:24}],d:[14],ad:10,f:24}],
+ max:{dose:10,day:10},age:[{min:6,lvl:'err',msg:'Cetirizine is not recommended under 6 months.'}]},
+{cat:'Antihistamines',id:'cet10',name:'Cetirizine 10 mg tablet',comp:'Cetirizine 10 mg',form:'tab',perTab:10,adultOnly:1,ind:[{n:'Allergic rhinitis / urticaria',f:24,d:[14],ad:10}],max:{dose:10,day:10}},
+{cat:'Antihistamines',id:'deslo',name:'Desloratadine 0.5 mg/ml syrup',comp:'Desloratadine 2.5 mg / 5 ml (e.g. Aerius) · dosed by age',form:'liquid',per5:2.5,ind:[
+ {n:'Allergic rhinitis / urticaria',byAge:[{min:6,max:12,mg:1,f:24},{min:12,max:72,mg:1.25,f:24},{min:72,max:144,mg:2.5,f:24},{min:144,max:9999,mg:5,f:24}],d:[14],ad:5,f:24}],
+ max:{dose:5,day:5},age:[{min:6,lvl:'err',msg:'Desloratadine is not recommended under 6 months.'}]},
+{cat:'Antihistamines',id:'fexo',name:'Fexofenadine 30 mg/5 ml susp',comp:'Fexofenadine 30 mg / 5 ml (e.g. Telfast) · dosed by age',form:'liquid',per5:30,ind:[
+ {n:'Allergic rhinitis / urticaria',byAge:[{min:6,max:24,mg:15,f:12},{min:24,max:144,mg:30,f:12},{min:144,max:9999,mg:60,f:12}],d:[14],ad:60,f:12}],
+ max:{dose:180,day:180},age:[{min:6,lvl:'err',msg:'Fexofenadine is not recommended under 6 months.'}]},
+{cat:'Antihistamines',id:'fexo180',name:'Fexofenadine 180 mg tablet',comp:'Fexofenadine 180 mg',form:'tab',perTab:180,adultOnly:1,ind:[{n:'Allergic rhinitis / urticaria',f:24,d:[14],ad:180}],max:{dose:180,day:180}},
+// ---------- Cough / nausea
+{cat:'Cough and nausea',id:'ambro',name:'Ambroxol 15 mg/5 ml syrup',comp:'Ambroxol 15 mg / 5 ml (e.g. Mucosolvan) · dosed by age',form:'liquid',per5:15,ind:[
+ {n:'Productive cough (mucolytic)',byAge:[{min:24,max:72,mg:7.5,f:8},{min:72,max:144,mg:15,f:12},{min:144,max:9999,mg:30,f:8}],d:[5],ad:30,f:8}],
+ max:{dose:60,day:120},age:[{min:24,lvl:'err',msg:'Ambroxol is not recommended under 2 years.'}]},
+{cat:'Cough and nausea',id:'onda',name:'Ondansetron 4 mg/5 ml syrup',comp:'Ondansetron 4 mg / 5 ml (e.g. Zofran)',form:'liquid',per5:4,ind:[{n:'Post-operative nausea / vomiting',k:[0.15],per:'dose',f:8,d:[1,3],max:4,ad:4,prn:1}],
+ max:{kgDose:0.15,dose:8,day:24},age:[{min:1,lvl:'err',msg:'Ondansetron is not recommended under 1 month.'}]},
+// ---------- Nasal sprays and drops (fixed dose by age)
+{cat:'Nasal sprays and drops',id:'mome',name:'Mometasone nasal spray 50 mcg',comp:'Mometasone furoate 50 mcg/spray (e.g. Nasonex)',form:'spray',site:NOSTRIL,u:SPR,tip:SPRAY,ind:[
+ {n:'Allergic rhinitis',byAge:[{min:24,max:144,q:1,f:24},{min:144,max:9999,q:2,f:24}],d:[30],adQ:2,f:24},
+ {n:'Adenoid hypertrophy (off-label)',byAge:[{min:24,max:216,q:1,f:24}],d:[42]},
+ {n:'Nasal polyps (adults)',byAge:[{min:216,max:9999,q:2,f:12}],d:[30],adQ:2,f:12}],
+ age:[{min:24,lvl:'err',msg:'Mometasone nasal spray is not recommended under 2 years.'}]},
+{cat:'Nasal sprays and drops',id:'fluf',name:'Fluticasone furoate nasal spray 27.5 mcg',comp:'Fluticasone furoate 27.5 mcg/spray (e.g. Avamys)',form:'spray',site:NOSTRIL,u:SPR,tip:SPRAY,ind:[
+ {n:'Allergic rhinitis',byAge:[{min:24,max:144,q:1,f:24},{min:144,max:9999,q:2,f:24}],d:[30],adQ:2,f:24}],
+ age:[{min:24,lvl:'err',msg:'Fluticasone furoate spray is not recommended under 2 years.'}]},
+{cat:'Nasal sprays and drops',id:'flup',name:'Fluticasone propionate nasal spray 50 mcg',comp:'Fluticasone propionate 50 mcg/spray (e.g. Flixonase)',form:'spray',site:NOSTRIL,u:SPR,tip:SPRAY,ind:[
+ {n:'Allergic rhinitis',byAge:[{min:48,max:144,q:1,f:24},{min:144,max:9999,q:2,f:24}],d:[30],adQ:2,f:24}],
+ age:[{min:48,lvl:'err',msg:'Fluticasone propionate spray is not recommended under 4 years.'}]},
+{cat:'Nasal sprays and drops',id:'xyloP',name:'Xylometazoline 0.05% nasal drops',comp:'Xylometazoline 0.05% (paediatric, e.g. Otrivin)',form:'drop',site:NOSTRIL,u:DRP,tip:NOSE,ind:[
+ {n:'Nasal congestion',byAge:[{min:72,max:144,q:1,f:12}],d:[5]}],
+ age:[{min:72,lvl:'err',msg:'Decongestant nose drops are not recommended under 6 years (some products allow from 2 years – check the leaflet).'}]},
+{cat:'Nasal sprays and drops',id:'xyloA',name:'Xylometazoline 0.1% nasal spray',comp:'Xylometazoline 0.1% (adult, e.g. Otrivin)',form:'spray',site:NOSTRIL,u:SPR,tip:NOSE,ind:[
+ {n:'Nasal congestion',byAge:[{min:144,max:9999,q:1,f:8}],d:[5],adQ:1,f:8}],
+ age:[{min:144,lvl:'err',msg:'Xylometazoline 0.1% is not recommended under 12 years.'}]},
+// ---------- Ear drops
+{cat:'Ear drops',id:'ciprodex',name:'Ciprofloxacin + dexamethasone ear drops',comp:'Ciprofloxacin 0.3% + Dexamethasone 0.1% (e.g. Ciprodex)',form:'drop',site:INEAR,u:DRP,tip:EAR,ind:[
+ {n:'Acute otitis externa',byAge:[{min:6,max:9999,q:4,f:12}],d:[7],adQ:4,f:12},
+ {n:'Discharging ear with grommets',byAge:[{min:6,max:9999,q:4,f:12}],d:[7],adQ:4,f:12}],
+ age:[{min:6,lvl:'err',msg:'Ciprofloxacin + dexamethasone ear drops are not recommended under 6 months.'}]},
+{cat:'Ear drops',id:'clotri',name:'Clotrimazole 1% ear drops',comp:'Clotrimazole 1% solution (e.g. Canesten)',form:'drop',site:INEAR,u:DRP,tip:EAR,ind:[
+ {n:'Otomycosis (fungal otitis externa)',byAge:[{min:0,max:9999,q:3,f:8}],d:[14],adQ:3,f:8}]},
+// ---------- Other adult medicines
+{cat:'Other adult medicines',id:'vala1g',name:'Valacyclovir 1 g tablet',comp:'Valacyclovir 1000 mg (e.g. Valtrex)',form:'tab',perTab:1000,adultOnly:1,ind:[{n:'Herpes zoster oticus (Ramsay Hunt)',f:8,d:[7],ad:1000}],max:{dose:1000,day:3000}},
+{cat:'Other adult medicines',id:'beta24',name:'Betahistine 24 mg tablet',comp:'Betahistine dihydrochloride 24 mg (e.g. Betaserc)',form:'tab',perTab:24,adultOnly:1,tip:FOOD,ind:[{n:'Vertigo / Ménière\'s disease',f:12,d:[30],ad:24}],max:{dose:24,day:48}},
+{cat:'Other adult medicines',id:'beta16',name:'Betahistine 16 mg tablet',comp:'Betahistine dihydrochloride 16 mg (e.g. Betaserc)',form:'tab',perTab:16,adultOnly:1,tip:FOOD,ind:[{n:'Vertigo / Ménière\'s disease',f:8,d:[30],ad:16}],max:{dose:24,day:48}},
+{cat:'Other adult medicines',id:'eso40',name:'Esomeprazole 40 mg tablet',comp:'Esomeprazole 40 mg (e.g. Nexium)',form:'tab',perTab:40,adultOnly:1,tip:BEFORE,ind:[
+ {n:'Laryngopharyngeal reflux (LPR)',f:24,d:[56],ad:40},{n:'Gastro-oesophageal reflux (GERD)',f:24,d:[28],ad:40}],max:{dose:40,day:80}}
+];
+
+let fav=[];try{fav=JSON.parse(localStorage.getItem('rxFav')||'[]')}catch(e){}
+let custom=[];try{custom=JSON.parse(localStorage.getItem('rxCustom')||'[]')}catch(e){}
+let rx=[],PI=null;
+const all=()=>DRUGS.concat(custom);
+const $=id=>document.getElementById('dc_'+id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avg=a=>a.length>1&&a[1]!=null?(a[0]+a[1])/2:a[0];
+const fmt=x=>String(Math.round(x*100)/100);
+const save=()=>{try{localStorage.setItem('rxFav',JSON.stringify(fav));localStorage.setItem('rxCustom',JSON.stringify(custom))}catch(e){} storePatient();};
+const FR={24:['once a day','مرة واحدة يومياً'],12:['twice a day – every 12 hours (morning and evening)','مرتين يومياً – كل ١٢ ساعة (صباحاً ومساءً)'],8:['3 times a day – every 8 hours','٣ مرات يومياً – كل ٨ ساعات'],6:['4 times a day – every 6 hours','٤ مرات يومياً – كل ٦ ساعات']};
+let mode='child',drug=null,ind=null,lang='both';
+
+function tabEn(q){const w=Math.floor(q),h=q-w>0.01?'½':'';return (w?w:'')+h+(q>1?' tablets':' tablet')}
+function tabAr(q){return {0.5:'نصف قرص',1:'قرص واحد',1.5:'قرص ونصف',2:'قرصين',2.5:'قرصين ونصف',3:'٣ أقراص'}[q]||q+' قرص'}
+function daysAr(d){return d==1?'يوم واحد':d==2?'يومين':d<=10?d+' أيام':d+' يوماً'}
+
+function ageMonths(){const v=parseFloat($('age').value);if(!(v>=0)||$('age').value==='')return null;return $('ageU').value==='y'?v*12:v}
+function ageText(){const v=$('age').value.trim();if(!v)return'';const y=$('ageU').value==='y';return v+' '+(y?(v=='1'?'year':'years'):(v=='1'?'month':'months'))}
+function patAlerts(){
+  if(mode==='adult')return[];
+  const out=[],m=ageMonths(),wt=parseFloat($('wt').value);
+  if(drug.minWt&&wt>0&&wt<drug.minWt)out.push({lvl:'err',msg:'Not recommended under '+drug.minWt+' kg.'});
+  if(m==null){out.push({lvl:'info',msg:'Enter the age to check age limits for this medicine.'});return out}
+  const rules=(drug.age||[]).concat(ind&&ind.minAge?[{min:ind.minAge,lvl:'err',msg:ind.ageMsg||'Not recommended at this age for this diagnosis.'}]:[]);
+  rules.forEach(a=>{if(m<a.min)out.push(a)});
+  return out;
+}
+function conc(){return isFixed(drug)?1:drug.form==='liquid'?drug.per5/5:drug.perTab}
+function limText(){
+  const M=drug.max||{},X=drug.tox,u=(o,k,t)=>o&&o[k]?o[k]+t:null;
+  const m=[u(M,'kgDose',' mg/kg/dose'),u(M,'kgDay',' mg/kg/day'),u(M,'dose',' mg/dose'),u(M,'day',' mg/day')].filter(Boolean).join(' · ');
+  const t=X?[u(X,'kgDay',' mg/kg/day'),u(X,'day',' mg/day')].filter(Boolean).join(' or '):'not defined – red alert at 2× the usual maximum';
+  return (m?'Usual maximum: '+m+'<br>':'')+'Toxic from: '+t;
+}
+function doseAlerts(q,f){
+  const M=drug.max;if(!M||!(q>0))return[];
+  const X=drug.tox||{kgDose:M.kgDose&&M.kgDose*2,kgDay:M.kgDay&&M.kgDay*2,dose:M.dose&&M.dose*2,day:M.day&&M.day*2,est:1};
+  const mg=q*conc(),day=mg*24/f,wt=parseFloat($('wt').value);
+  const vals={dose:[mg,' mg per dose'],day:[day,' mg per day']};
+  if(wt>0){vals.kgDose=[mg/wt,' mg/kg per dose'];vals.kgDay=[day/wt,' mg/kg per day']}
+  const red=[],near=[],over=[];
+  for(const k in vals){const [v,t]=vals[k];
+    if(X[k]&&v>X[k]*1.001)red.push(fmt(v)+t+' (toxic from '+fmt(X[k])+')');
+    else if(X[k]&&!X.est&&v>=X[k]*0.75)near.push(fmt(v)+t+' (toxic from '+fmt(X[k])+')');
+    else if(M[k]&&v>M[k]*1.02)over.push(fmt(v)+t+' (usual max '+fmt(M[k])+')');}
+  const a=[];
+  if(red.length)a.push({lvl:'err',msg:(X.est?'Far above the maximum (2× or more): ':'Overdose / toxic dose: ')+red.join('; ')+'.'+(drug.toxNote?' '+drug.toxNote:'')});
+  if(near.length)a.push({lvl:'warn',msg:'Approaching the toxic dose: '+near.join('; ')+'.'});
+  if(over.length)a.push({lvl:'warn',msg:'Above the usual maximum dose: '+over.join('; ')+'.'});
+  return a;
+}
+let cur=null,danger=false,armed=false;
+function showAlerts(){
+  if(!cur||!$('alerts'))return;
+  const al=patAlerts().concat(doseAlerts(parseFloat($('eq').value),+$('ef').value));
+  $('alerts').innerHTML=al.map(a=>'<div class="al '+a.lvl+'">'+(a.lvl==='err'?'Stop: ':a.lvl==='warn'?'Caution: ':'')+esc(a.msg)+'</div>').join('');
+  danger=al.some(a=>a.lvl==='err');armed=false;
+  const b=$('add');b.textContent='Add to prescription';b.className='pri';
+}
+const isFixed=d=>d&&(d.form==='spray'||d.form==='drop');
+function uW(d,q,l){const u=d.u||SPR;return l==='ar'?(q==1?u.ar[0]+' واحدة':q==2?(u.ar[0]==='بخة'?'بختين':'قطرتين'):q+' '+u.ar[1]):q+' '+(q==1?u.en[0]:u.en[1])}
+function ageLbl(mo){return mo>=9999?'':mo<24?mo+' months':fmt(mo/12)+' years'}
+function band(b){return b.max>=9999?ageLbl(b.min)+' and over':ageLbl(b.min)+' to under '+ageLbl(b.max)}
+function estWt(m){if(m<12)return 0.5*m+4;const y=m/12;return y<6?2*y+8:3*y+7}
+let wtAuto=false;
+function calc(){
+  const wt=parseFloat($('wt').value),m=ageMonths(),adult=mode==='adult'||wt>=40,fixed=isFixed(drug);
+  if(!drug||!ind)return null;
+  const r={warn:[]};let f=ind.f,mg,q,lines=[];
+  if(wtAuto&&mode==='child')lines.push('Weight '+wt+' kg estimated from age (APLS formula)');
+  if(adult&&!(mode==='child'&&ind.byAge)){
+    if(fixed){if(!ind.adQ)return{err:'No adult dose saved for this diagnosis.'};q=ind.adQ;lines.push('Adult dose: '+uW(drug,q,'en')+' '+drug.site.en+' every '+f+' h')}
+    else{
+      if(!ind.ad)return{err:'No adult dose saved for this diagnosis.'};
+      mg=ind.ad;if(ind.adF)f=ind.adF;
+      lines.push((mode==='adult'?'Adult dose: ':'Weight ≥ 40 kg → adult dose: ')+mg+' mg every '+f+' h');
+      if(drug.form==='liquid')r.warn.push('Adults usually take tablets – consider the tablet form.');
+    }
+  }else if(ind.byAge){
+    if(m==null)return{err:'Enter the age – this medicine is dosed by age.'};
+    const b=ind.byAge.find(x=>m>=x.min&&m<x.max);
+    if(!b){const a=(drug.age||[]).find(x=>m<x.min);return{err:a?a.msg:'Not recommended at this age for this diagnosis.'}}
+    f=b.f;
+    if(fixed){q=b.q;lines.push('Dose by age ('+band(b)+'): '+uW(drug,q,'en')+' '+drug.site.en+' every '+f+' h')}
+    else{mg=b.mg;lines.push('Dose by age ('+band(b)+'): '+mg+' mg every '+f+' h')}
+  }else{
+    if(drug.adultOnly)return{err:'This tablet is for adults / 40 kg and over. Choose the syrup or suspension for a child.'};
+    if(!ind.k)return{err:'No child dose saved for this diagnosis.'};
+    if(!(wt>0))return{err:'Enter the child\'s age or weight.'};
+    const k=avg(ind.k),n=24/f;
+    if(ind.k.length>1&&ind.k[1]!=null)lines.push('Range '+ind.k[0]+'–'+ind.k[1]+' mg/kg → average '+fmt(k)+' mg/kg/'+ind.per);
+    if(ind.per==='day'){mg=k*wt/n;lines.push(fmt(k)+' mg/kg/day × '+wt+' kg = '+fmt(k*wt)+' mg/day ÷ '+n+' doses = '+fmt(mg)+' mg/dose')}
+    else{mg=k*wt;lines.push(fmt(k)+' mg/kg/dose × '+wt+' kg = '+fmt(mg)+' mg/dose')}
+    if(ind.max&&mg>ind.max){r.warn.push('Capped at the maximum of '+ind.max+' mg per dose.');mg=ind.max}
+  }
+  let unit;
+  if(fixed)unit='u';
+  else if(drug.form==='liquid'){const c=drug.per5/5;q=Math.round(mg/c*10)/10;unit='ml';lines.push(fmt(mg)+' mg ÷ '+fmt(c)+' mg/ml = '+q+' ml')}
+  else{q=Math.max(0.5,Math.round(mg/drug.perTab*2)/2);unit='tab';lines.push(fmt(mg)+' mg ÷ '+drug.perTab+' mg/tablet ≈ '+q+' tablet(s)')}
+  const d=Math.round(avg(ind.d));
+  if(ind.d.length>1&&ind.d[1]!=null)lines.push('Duration '+ind.d[0]+'–'+ind.d[1]+' days → average '+d+' days');
+  if(unit==='ml'&&!ind.prn)lines.push('Total for the course: '+fmt(q*(24/f)*d)+' ml');
+  return Object.assign(r,{q,unit,f,d,mg,lines,prn:!!ind.prn});
+}
+
+function listDrugs(){
+  const s=$('q').value.trim().toLowerCase();
+  const m=all().filter(x=>!s||(x.name+' '+(x.comp||'')).toLowerCase().includes(s));
+  let lc='';
+  $('list').innerHTML=m.length?m.map(x=>{const c=x.cat||'Your medicines',h=c!==lc?'<div class="cat">'+esc(c)+'</div>':'';lc=c;return h+'<button data-id="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.comp||'')+'</small></button>'}).join(''):'<div class="empty" style="padding:12px">No match – add it below under "Add your own medication".</div>';
+  $('list').style.display=drug&&!s?'none':'block';
+}
+function renderFavs(){
+  const f=fav.map(id=>all().find(x=>x.id===id)).filter(Boolean);
+  $('favs').innerHTML=f.length?'<div class="small" style="margin-bottom:4px">Favourites</div><div class="favs">'+f.map(x=>'<button class="fav" data-id="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.comp||'')+'</small></button>').join('')+'</div>':'<div class="small">Tap ☆ on a medicine to keep it here as a favourite.</div>';
+}
+function selectDrug(id){drug=all().find(x=>x.id===id);if(!drug)return;ind=drug.ind.length===1?drug.ind[0]:null;$('q').value='';listDrugs();render()}
+function showPick(){
+  if(!drug){$('pick').innerHTML='';return}
+  $('pick').innerHTML='<div style="margin-top:12px"><b>'+esc(drug.name)+'</b> <button id="dc_chg" style="min-height:32px;padding:2px 10px;margin-inline-start:6px">Change</button> <button id="dc_star" style="min-height:32px;padding:2px 10px">'+(fav.includes(drug.id)?'★ Favourite':'☆ Add to favourites')+'</button><div class="small">'+esc(drug.comp||'')+'</div></div><label>Choose the diagnosis</label><div class="chips">'+drug.ind.map((x,i)=>'<button data-i="'+i+'" class="'+(ind===x?'on':'')+'">'+esc(x.n)+'</button>').join('')+'</div>';
+}
+function render(){
+  showPick();
+  const r=calc();
+  cur=null;
+  if(!r){$('out').innerHTML='';return}
+  if(r.err){$('out').innerHTML='<section class="card"><div class="warn">'+esc(r.err)+'</div></section>';return}
+  const child=mode==='child'&&!(parseFloat($('wt').value)>=40)&&!!ind.k&&!ind.byAge,per=ind.per||'day',wt=parseFloat($('wt').value),fx=isFixed(drug);
+  const uLbl=r.unit==='ml'?'ml':r.unit==='tab'?'tablets':drug.u.en[1];
+  const fo=[24,12,8,6].map(h=>'<option value="'+h+'"'+(h===r.f?' selected':'')+'>'+{24:'24 h (once)',12:'12 h (twice)',8:'8 h (3 times)',6:'6 h (4 times)'}[h]+'</option>').join('');
+  $('out').innerHTML='<section class="card"><h2>Dose</h2><div class="res"><div class="big" id="dc_bigD"></div><div style="font-weight:600;margin-top:4px" id="dc_bigS"></div>'+r.warn.map(w=>'<div class="warn">'+esc(w)+'</div>').join('')+'<div class="calc">'+r.lines.map(esc).join('<br>')+'</div></div>'+
+   '<h2 style="margin-top:16px">Change dose, time or days</h2><div class="row">'+
+   (fx?'':child?'<div><label for="dc_ek">mg/kg/'+per+'</label><input id="dc_ek" type="number" inputmode="decimal" step="0.5"></div>':'<div><label for="dc_emg">mg per dose</label><input id="dc_emg" type="number" inputmode="decimal" step="any"></div>')+
+   '<div><label for="dc_eq">Dose ('+uLbl+')</label><input id="dc_eq" type="number" inputmode="decimal" step="'+(r.unit==='ml'?'0.1':fx?'1':'0.5')+'" value="'+r.q+'"></div>'+
+   '<div><label for="dc_ef">Every</label><select id="dc_ef">'+fo+'</select></div><div><label for="dc_ed">Days</label><input id="dc_ed" type="number" inputmode="numeric" value="'+r.d+'"></div></div>'+
+   '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="dc_ep" style="width:22px;min-height:22px"'+(r.prn?' checked':'')+'> Only when needed</label>'+
+   '<div id="dc_alerts"></div><div class="calc">'+(fx?'':limText())+'</div><div class="acts"><button class="pri" id="dc_add">Add to prescription</button></div></section>';
+  cur=r;
+  const c=conc(),rnd=v=>r.unit==='ml'?Math.round(v*10)/10:Math.max(0.5,Math.round(v*2)/2);
+  const n=()=>24/+$('ef').value;
+  const fromQ=()=>{const q=parseFloat($('eq').value),mg=q*c;
+    if(child&&$('ek'))$('ek').value=q>0?fmt(per==='day'?mg*n()/wt:mg/wt):'';
+    if($('emg'))$('emg').value=q>0?fmt(mg):'';upd()};
+  const upd=()=>{const q=parseFloat($('eq').value),f=+$('ef').value,d=$('ed').value,prn=$('ep').checked;
+    $('bigD').textContent=q>0?(r.unit==='ml'?q+' ml':r.unit==='tab'?tabEn(q):uW(drug,q,'en')+' '+drug.site.en):'–';
+    $('bigS').textContent=(prn?'when needed, up to every '+f+' hours':'every '+f+' hours')+' · '+d+' days';showAlerts()};
+  $('eq').addEventListener('input',fromQ);
+  if($('ek'))$('ek').addEventListener('input',()=>{const k=parseFloat($('ek').value);if(k>0){$('eq').value=rnd(per==='day'?k*wt/n()/c:k*wt/c)}upd()});
+  if($('emg'))$('emg').addEventListener('input',()=>{const mg=parseFloat($('emg').value);if(mg>0)$('eq').value=rnd(mg/c);upd()});
+  $('ef').addEventListener('change',()=>{if(child&&per==='day'&&$('ek')){const k=parseFloat($('ek').value);if(k>0)$('eq').value=rnd(k*wt/n()/c)}fromQ()});
+  $('ed').addEventListener('input',upd);$('ep').addEventListener('change',upd);
+  fromQ();
+  $('add').onclick=()=>{
+    const q=parseFloat($('eq').value),d=parseInt($('ed').value,10),f=+$('ef').value;
+    if(!(q>0)||!(d>0))return;
+    if(danger&&!armed){armed=true;$('add').textContent='Add anyway – I have checked';$('add').className='danger';return}
+    rx.push({name:drug.name,unit:r.unit,u:drug.u||null,site:drug.site||null,q,f,d,prn:$('ep').checked,dx:ind.n,tip:drug.tip||null,liq:drug.form==='liquid'});
+    save();renderRx();drug=null;ind=null;$('q').value='';listDrugs();render();
+    $('rxBox').scrollIntoView({behavior:'smooth'});
+  };
+}
+function lineEn(x){
+  if(x.unit==='u'){const t=x.tip?x.tip.en:'';return {h:x.name,b:'Use '+uW(x,x.q,'en')+' '+x.site.en+' '+FR[x.f][0]+' for '+x.d+' days.',t}}
+  const dose=x.unit==='ml'?x.q+' ml':tabEn(x.q),n=24/x.f;
+  const how=x.prn?'when needed for fever or pain, up to '+n+' times a day (at least '+x.f+' hours apart), for up to '+x.d+' days':FR[x.f][0]+' for '+x.d+' days';
+  const tips=[x.liq?T.liq:'',x.tip?x.tip.en:''].filter(Boolean).join(' ');
+  return {h:x.name,b:(x.liq?'Give ':'Take ')+dose+' by mouth '+how+'.',t:tips};
+}
+function lineAr(x){
+  if(x.unit==='u'){const t=x.tip?x.tip.ar:'';return {h:x.name,b:uW(x,x.q,'ar')+' '+x.site.ar+' '+FR[x.f][1]+' لمدة '+daysAr(x.d)+'.',t}}
+  const dose=x.unit==='ml'?x.q+' مل':tabAr(x.q),n=24/x.f;
+  const how=x.prn?'عند اللزوم للحرارة أو الألم، حتى '+n+' مرات يومياً (بين كل جرعة '+x.f+' ساعات على الأقل)، لمدة أقصاها '+daysAr(x.d):FR[x.f][1]+' لمدة '+daysAr(x.d);
+  const tips=[x.liq?T.liqA:'',x.tip?x.tip.ar:''].filter(Boolean).join(' ');
+  return {h:x.name,b:dose+' بالفم '+how+'.',t:tips};
+}
+function ptLine(){
+  const nm=$('pname').value.trim(),age=$('age').value.trim(),wt=$('wt').value;
+  const p=[nm&&'Patient: '+nm,mode==='child'&&ageText()&&'Age: '+ageText(),wt&&'Weight: '+wt+' kg'+(wtAuto&&mode==='child'?' (estimated)':''),mode==='adult'&&'Adult','Date: '+new Date().toLocaleDateString('en-GB')].filter(Boolean);
+  return p.join(' · ');
+}
+function renderRx(){
+  $('rxPt').textContent=ptLine();
+  $('rxItems').innerHTML=rx.length?rx.map((x,i)=>{
+    const e=lineEn(x),a=lineAr(x);
+    return '<div class="it"><div style="flex:1"><div class="n">'+(i+1)+'. '+esc(x.name)+'</div>'+
+    (lang!=='ar'?'<p>'+esc(e.b)+'</p>'+(e.t?'<p class="small">'+esc(e.t)+'</p>':''):'')+
+    (lang!=='en'?'<p class="ar">'+esc(a.b)+'</p>'+(a.t?'<p class="small ar">'+esc(a.t)+'</p>':''):'')+
+    '</div><button class="x" data-del="'+i+'" aria-label="Remove">✕</button></div>'}).join(''):'<div class="empty">No medicines yet. Calculate a dose above and tap "Add to prescription".</div>';
+}
+function rxText(){
+  let s=doctorTxt('en')+' – '+titleTxt('en')+' – '+hospitalTxt('en')+'\n'+ptLine()+'\n\n';
+  rx.forEach((x,i)=>{const e=lineEn(x),a=lineAr(x);s+=(i+1)+'. '+x.name+'\n';if(lang!=='ar')s+=e.b+(e.t?' '+e.t:'')+'\n';if(lang!=='en')s+=a.b+(a.t?' '+a.t:'')+'\n';s+='\n'});
+  return s.trim();
+}
+
+$('q').addEventListener('input',()=>{listDrugs()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)selectDrug(b.dataset.id)});
+$('favs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){selectDrug(b.dataset.id);$('out').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('pick').addEventListener('click',e=>{if(e.target.id==='dc_star'){const k=fav.indexOf(drug.id);if(k<0)fav.push(drug.id);else fav.splice(k,1);save();renderFavs();showPick();return}if(e.target.id==='dc_chg'){drug=null;ind=null;listDrugs();render();$('q').focus();return}const b=e.target.closest('[data-i]');if(b){ind=drug.ind[+b.dataset.i];render()}});
+function wtNote(){$('wtNote').textContent=wtAuto&&mode==='child'?'Weight estimated from age (APLS formula). Type the real weight if you know it – it is more accurate.':''}
+function onAge(){const m=ageMonths();if(mode==='child'){if(m!=null&&(wtAuto||!$('wt').value)){$('wt').value=Math.round(estWt(m)*10)/10;wtAuto=true}else if(m==null&&wtAuto){$('wt').value='';wtAuto=false}}wtNote();render();renderRx()}
+$('wt').addEventListener('input',()=>{wtAuto=false;wtNote();render();renderRx()});
+$('age').addEventListener('input',onAge);$('ageU').addEventListener('change',onAge);$('pname').addEventListener('input',renderRx);
+function setDcMode(m){mode=m;$('mChild').classList.toggle('on',m==='child');$('mAdult').classList.toggle('on',m==='adult');$('ageBox').style.display=m==='child'?'block':'none';$('wtL').textContent=m==='child'?'Weight (kg)':'Weight (kg, optional)';wtNote();render();renderRx()}
+$('mChild').onclick=()=>setDcMode('child');$('mAdult').onclick=()=>setDcMode('adult');
+document.querySelectorAll('#medPage [data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;document.querySelectorAll('#medPage [data-l]').forEach(o=>o.classList.toggle('on',o===b));renderRx()});
+$('rxItems').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){rx.splice(+b.dataset.del,1);save();renderRx()}});
+$('clear').onclick=()=>{rx=[];save();renderRx();$('msg').textContent='Prescription cleared.'};
+$('wa').onclick=e=>{e.preventDefault();if(!rx.length){$('msg').textContent='Add a medicine first.';return}storePatient();openWaWindow(PI,'meds',null,appLanguage==='ar'?'الوصفة الطبية':'prescription')};
+$('pdf').onclick=()=>{if(!rx.length){$('msg').textContent='Add a medicine first.';return}storePatient();window.sharePatientPdf(PI,true)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(rxText());$('msg').textContent='Copied – paste it into WhatsApp or a note.'}catch(e){$('msg').textContent='Copy was blocked here; use "Send by WhatsApp" instead.'}};
+$('cSave').onclick=()=>{
+  const v=id=>$(id).value.trim(),nm=v('cName'),str=parseFloat(v('cStr')),k1=parseFloat(v('cK1')),k2=parseFloat(v('cK2')),d1=parseInt(v('cD1'),10),d2=parseInt(v('cD2'),10),form=v('cForm');
+  if(!nm||!(str>0)||!v('cInd')||!(d1>0)||(form==='liquid'&&!(k1>0))){$('cMsg').textContent='Fill name, strength, diagnosis, mg/kg and days.';return}
+  const i={n:v('cInd'),k:k2>0?[k1,k2]:[k1],per:v('cPer'),f:+v('cF'),d:d2>0?[d1,d2]:[d1],max:parseFloat(v('cMax'))||null,ad:parseFloat(v('cAd'))||null};
+  const ag=parseFloat(v('cAge')),km=parseFloat(v('cKgMax'));
+  let ex=custom.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+  if(ex)ex.ind.push(i);else custom.push(ex={id:'c'+Date.now(),name:nm,comp:'Your medication',form,adultOnly:form==='tab'&&!(k1>0)?1:0,per5:form==='liquid'?str:null,perTab:form==='tab'?str:null,ind:[i]});
+  if(ag>0)ex.age=[{min:ag,lvl:'err',msg:nm+' is not recommended under '+ag+' months.'}];
+  if(km>0||i.max){ex.max=Object.assign(ex.max||{},km>0?{kgDay:km}:{},i.max?{dose:i.max}:{})}
+  renderFavs();
+  save();$('cMsg').textContent='Saved "'+nm+'" – '+ex.ind.length+' diagnosis(es). Search for it above.';listDrugs();
+};
+
+
+// ---- link with the patient record ----
+function storePatient(){
+  if(PI===null||!patients[PI])return;
+  const now=new Date().toISOString();
+  patients[PI]=Object.assign({},patients[PI],{rxMeds:{items:rx.slice(),mode,age:$('age').value,ageU:$('ageU').value,weight:$('wt').value,wtAuto,date:now},updatedAt:now});
+  window.save(true).catch(()=>{});
+}
+function medsText(p,l){
+  const m=p.rxMeds||{},items=m.items||[];
+  const parts=[l==='ar'?'المريض: '+pName(p):'Patient: '+pName(p)];
+  if(m.mode==='adult')parts.push(l==='ar'?'بالغ':'Adult');
+  else if(m.age)parts.push((l==='ar'?'العمر: ':'Age: ')+m.age+' '+(m.ageU==='m'?(l==='ar'?'شهر':'months'):(l==='ar'?'سنة':'years')));
+  if(m.weight)parts.push((l==='ar'?'الوزن: ':'Weight: ')+m.weight+(l==='ar'?' كجم':' kg'));
+  parts.push((l==='ar'?'التاريخ: ':'Date: ')+new Date(m.date||Date.now()).toLocaleDateString('en-GB'));
+  const head=l==='ar'?doctorTxt('ar')+' – '+titleTxt('ar')+' – '+hospitalTxt('ar'):doctorTxt('en')+' – '+titleTxt('en')+' – '+hospitalTxt('en');
+  let s=head+'\n'+parts.join(' · ')+'\n\n';
+  items.forEach((x,i)=>{const e=lineEn(x),a=lineAr(x);s+=(i+1)+'. '+x.name+'\n';if(l!=='ar')s+=e.b+(e.t?' '+e.t:'')+'\n';if(l!=='en')s+=a.b+(a.t?' '+a.t:'')+'\n';s+='\n'});
+  return s.trim();
+}
+window.DC={lineEn,lineAr,medsText,
+  open(i){
+    const p=patients[i];if(!p)return;PI=i;
+    const m=p.rxMeds||{};rx=(m.items||[]).slice();
+    $('pname').value=pName(p);
+    $('rxDoc').textContent=doctorTxt('en');$('rxDoc2').textContent=titleTxt('en')+' · '+hospitalTxt('en');
+    const ageNum=parseFloat(m.age!=null&&m.age!==''?m.age:p.age);
+    $('age').value=m.age!=null&&m.age!==''?m.age:(p.age||'');$('ageU').value=m.ageU||'y';
+    const w=m.weight||(p.medPlan&&p.medPlan.weight)||'';
+    $('wt').value=w;wtAuto=!!m.wtAuto&&!!w;
+    drug=null;ind=null;$('q').value='';
+    setDcMode(m.mode||((ageNum>=14&&(m.ageU||'y')==='y')?'adult':'child'));
+    if(!w)onAge();
+    listDrugs();renderRx();renderFavs();$('msg').textContent='';
+    document.getElementById('medPage').classList.add('open');document.getElementById('medPage').scrollTop=0;
+    document.documentElement.classList.add('pageOpen');
+    document.getElementById('medBack').textContent=appLanguage==='ar'?'رجوع ›':'‹ Back';
+    document.getElementById('medTitle').textContent='℞ '+shortName(p);
+  },
+  close(){storePatient();document.getElementById('medPage').classList.remove('open');if(!document.getElementById('patientPage').classList.contains('open'))document.documentElement.classList.remove('pageOpen');PI=null;if(typeof render==='function')window.renderAfterMeds&&window.renderAfterMeds()}
+};
+
+
+})();
+</script>
+
 </body>
 </html>
