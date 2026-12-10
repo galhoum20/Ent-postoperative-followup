@@ -796,7 +796,7 @@ html.mode-opd header .hdrApp,html.mode-postop header .hdrApp{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16.5 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16.6 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1172,7 +1172,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.5 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.6 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2478,6 +2478,19 @@ window.configureDailyReminder = async () => {
 // ============================================================================
 let editingIndex = null;
 
+// Run a message builder in a chosen language (dates, operation names, wording all follow it)
+function inLang(lang, fn) { const old = appLanguage; appLanguage = lang === 'ar' ? 'ar' : 'en'; try { return fn(); } finally { appLanguage = old; } }
+function scheduleMessage(p, day, lang) { return inLang(lang, () => decodeURIComponent(whatsappUrl(p, day).split('?text=')[1])); }
+function missedMessage(p, day, lang) {
+  return inLang(lang, () => {
+    const f = allFollowups(p).find(x => x.day === day);
+    const when = f ? pretty(f.date) : '';
+    return appLanguage === 'ar'
+      ? `عزيزي/عزيزتي ${pName(p)}،\n\nلم تحضر لموعد المتابعة بعد العملية المحدد بتاريخ ${when} (اليوم ${day} بعد العملية) في ${hospitalTxt('ar')}.\nيرجى الحضور في أقرب وقت ممكن.\n\nشكرًا لكم.`
+      : `Dear ${pName(p)},\n\nYou did not attend your scheduled postoperative follow-up on ${when} (day ${day}) at ${hospitalTxt('en')}.\nPlease come as soon as possible.\n\nThank you.`;
+  });
+}
+function rxMessageLang(p, lang) { return inLang(lang, () => { const m = medInputs(p); return rxMessage(p, m.w, m.abx, m.analg, m.cefDays); }); }
 function whatsappUrl(p, day = null) {
   const all = allFollowups(p);
   const selected = day ? all.filter(x => x.day === day) : all;
@@ -2711,8 +2724,18 @@ window.exportPatients = () => {
     .catch(err => alert('Export failed: ' + (err.message || err)));
 };
 
-window.sendAll = i => window.open(whatsappUrl(patients[i]), '_blank', 'noopener');
-window.sendDay = (i, d) => window.open(whatsappUrl(patients[i], d), '_blank', 'noopener');
+function openWaWindow(i, mode, extra, title) {
+  const p = patients[i]; if (!p) return;
+  preopId = p.id; waMode = mode; waDay = extra == null ? null : extra;
+  preopLang = appLanguage === 'ar' ? 'ar' : 'en';
+  $('preopTitle').textContent = 'WhatsApp: ' + title + ' - ' + pName(p);
+  $('preopSend').textContent = appLanguage === 'ar' ? 'إرسال عبر واتساب' : 'Send on WhatsApp';
+  $('preopSkip').textContent = appLanguage === 'ar' ? 'إلغاء' : 'Cancel';
+  setPreopText();
+  $('preopModal').hidden = false;
+}
+window.sendAll = i => openWaWindow(i, 'all', null, appLanguage === 'ar' ? 'كل المواعيد' : 'all follow-up dates');
+window.sendDay = (i, d) => openWaWindow(i, 'day', d, appLanguage === 'ar' ? 'تذكير بالموعد (اليوم ' + d + ')' : 'visit reminder (day ' + d + ')');
 
 window.removePatient = async i => {
   const msg = appLanguage === 'ar' ? 'هل تريد حذف سجل هذا المريض من هذا الجهاز؟' : 'Delete this patient record from this device?';
@@ -3000,17 +3023,7 @@ window.saveOtherDay = (i, day, ctx) => {
   visitOther.delete(key);
   return commitVisit(i, day, (v, now) => Object.assign(v, { attended: true, status: f.status, comment: f.comment, actualDate: f.date, attendedAt: now }));
 };
-window.sendMissedReminder = (i, day) => {
-  const p = patients[i];
-  if (!p) return;
-  const f = allFollowups(p).find(x => x.day === day);
-  const when = f ? pretty(f.date) : '';
-  const msg = appLanguage === 'ar'
-    ? `عزيزي/عزيزتي ${pName(p)}،\n\nلم تحضر لموعد المتابعة بعد العملية المحدد بتاريخ ${when} (اليوم ${day} بعد العملية) في ${hospitalTxt('ar')}.\nيرجى الحضور في أقرب وقت ممكن.\n\nشكرًا لكم.`
-    : `Dear ${pName(p)},\n\nYou did not attend your scheduled postoperative follow-up on ${when} (day ${day}) at ${hospitalTxt('en')}.\nPlease come as soon as possible.\n\nThank you.`;
-  window.open('https://wa.me/' + String(p.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-  return commitVisit(i, day, (v, now) => Object.assign(v, { attended: !!v.attended, missed: true, missedAt: v.missedAt || now, messageSentAt: now }));
-};
+window.sendMissedReminder = (i, day) => openWaWindow(i, 'missed', day, appLanguage === 'ar' ? 'إبلاغ المريض بالتغيّب' : 'tell patient he missed');
 
 // ---- Extra visits (needs more visits: 1/2/3, every day / 3 days / week) ----
 window.toggleExtraForm = () => { extraFormOpen = !extraFormOpen; renderPatientPage(); };
@@ -3257,10 +3270,8 @@ window.updateMeds = (i, persist) => {
 window.sendPrescription = i => {
   const p = patients[i];
   if (!p) return;
-  const m = medInputs(p);
-  if (m.w === null) { alert(appLanguage === 'ar' ? 'أدخل وزن الطفل أولًا.' : 'Enter the child\'s weight first.'); return; }
-  const msg = rxMessage(p, m.w, m.abx, m.analg, m.cefDays);
-  window.open('https://wa.me/' + String(p.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  if (medInputs(p).w === null) { alert(appLanguage === 'ar' ? 'أدخل وزن الطفل أولًا.' : 'Enter the child\'s weight first.'); return; }
+  openWaWindow(i, 'rx', null, appLanguage === 'ar' ? 'الوصفة الطبية' : 'prescription');
 };
 
 // ============================================================================
@@ -3316,11 +3327,11 @@ function buildPreopMessage(p, lang) {
     'We wish you safety and a speedy recovery.'
   ].join('\n');
 }
-let preopId = null, preopLang = 'ar', waMode = 'preop';
+let preopId = null, preopLang = 'ar', waMode = 'preop', waDay = null;
 function setPreopText() {
   const p = patients.find(x => x.id === preopId);
   if (!p) return;
-  $('preopText').value = waMode === 'opd' ? buildOpdMessage(p, preopLang) : waMode === 'check' ? buildCheckMessage(p, preopLang) : waMode === 'revisit' ? buildRevisitMessage(p, preopLang) : buildPreopMessage(p, preopLang);
+  $('preopText').value = waMode === 'all' ? scheduleMessage(p, null, preopLang) : waMode === 'day' ? scheduleMessage(p, waDay, preopLang) : waMode === 'missed' ? missedMessage(p, waDay, preopLang) : waMode === 'rx' ? rxMessageLang(p, preopLang) : waMode === 'opd' ? buildOpdMessage(p, preopLang) : waMode === 'check' ? buildCheckMessage(p, preopLang) : waMode === 'revisit' ? buildRevisitMessage(p, preopLang) : buildPreopMessage(p, preopLang);
   $('preopText').dir = preopLang === 'ar' ? 'rtl' : 'ltr';
   $('preopAr').classList.toggle('on', preopLang === 'ar');
   $('preopEn').classList.toggle('on', preopLang === 'en');
@@ -3337,7 +3348,7 @@ window.openPreop = (i, lang) => {
   setPreopText();
   $('preopModal').hidden = false;
 };
-function closePreop() { $('preopModal').hidden = true; preopId = null; waMode = 'preop'; }
+function closePreop() { $('preopModal').hidden = true; preopId = null; waMode = 'preop'; waDay = null; }
 $('preopAr').addEventListener('click', () => { preopLang = 'ar'; setPreopText(); });
 $('preopEn').addEventListener('click', () => { preopLang = 'en'; setPreopText(); });
 $('preopSkip').addEventListener('click', closePreop);
@@ -3349,6 +3360,12 @@ $('preopSend').addEventListener('click', async () => {
   if (!digits) { alert(appLanguage === 'ar' ? 'لا يوجد رقم واتساب لهذا المريض.' : 'This patient has no WhatsApp number.'); return; }
   window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent($('preopText').value), '_blank', 'noopener');
   const now = new Date().toISOString();
+  if (['all', 'day', 'rx', 'missed'].includes(waMode)) {
+    const mode = waMode, day = waDay;
+    closePreop();
+    if (mode === 'missed') return commitVisit(idx, day, (v, t) => Object.assign(v, { attended: !!v.attended, missed: true, missedAt: v.missedAt || t, messageSentAt: t }));
+    return;
+  }
   patients[idx] = Object.assign({}, p, waMode === 'opd' ? { opdMsgSentAt: now, updatedAt: now, opdChecks: getChecks(p).concat([{ sentAt: now, response: '', comment: '', respAt: '' }]) } : waMode === 'check' ? { checkMsgSentAt: now, updatedAt: now } : waMode === 'revisit' ? { revisitMsgSentAt: now, updatedAt: now } : { preopSentAt: now, updatedAt: now });
   try { await save(true); } catch (_) {}
   closePreop();
