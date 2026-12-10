@@ -511,6 +511,22 @@ summary.menuRow .searchBtn{width:32px;height:32px;min-width:32px;max-width:32px;
 .sDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c58a00;margin-inline-end:5px;vertical-align:middle}
 .sDot.ok{background:#2e7d32}.sDot.err{background:#c62828}
 .refreshBtn{cursor:pointer}
+.greet{font-size:.92rem;opacity:.92;margin-bottom:2px;font-weight:600}
+html.mode-opd .greet,html.mode-postop .greet{display:none}
+#homeSection{margin-bottom:14px}
+.glanceHead{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 8px}
+.glanceHead b{color:var(--purple);font-size:1.05rem}
+.glanceHead span{color:var(--muted);font-size:.85rem}
+.glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gl{aspect-ratio:1/1;width:100%;min-width:0;padding:6px 4px;margin:0;border-radius:16px;background:#fff;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 3px rgba(16,42,51,.05)}
+.gl b{font-size:1.6rem;font-weight:800;line-height:1}
+.gl span{font-size:.72rem;font-weight:700;line-height:1.15;text-align:center}
+.gl.te{color:var(--teal-dark)}.gl.pu{color:var(--purple)}.gl.bl{color:#3d4f8a}
+.gl.rd{color:#c62828}.gl.rd.has{background:#fff5f5;border-color:#f3c4c4}
+.glanceHint{text-align:center;font-size:.75rem;color:var(--muted);margin:6px 0 12px}
+.homeMenu .menuRow{cursor:pointer}
+.homeMenu .menuRow+.menuRow{border-top:1px solid #e6eef0}
+.homeMenu .mTitle{font-size:1rem}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -553,6 +569,7 @@ summary.menuRow .searchBtn{width:32px;height:32px;min-width:32px;max-width:32px;
   <div class="hdrDoc">
     <img id="docPhoto" class="docPhoto" alt="">
     <div class="hdrDocText">
+      <div class="greet" id="greetTxt"></div>
       <div class="docNameBig" data-i18n="doctorName">Dr. Abdelrahman Galhoum</div>
       <div class="docTitlePill" data-i18n="doctorTitle">ENT Specialist</div>
     </div>
@@ -581,11 +598,18 @@ summary.menuRow .searchBtn{width:32px;height:32px;min-width:32px;max-width:32px;
 </section>
 
 <!-- V13: First page — choose OPD or Postoperative -->
-<section id="homeSection" class="card card-accent-purple">
-  <h2 data-i18n="homeTitle">اختر القسم</h2>
-  <div class="homeGrid">
-    <button type="button" class="homeBtn opd" onclick="setMode('opd')"><span class="hbIcon">🩺</span><span><span data-i18n="homeOpd">العيادة الخارجية (OPD)</span><small data-i18n="homeOpdSub">مرضى العيادة: الشكوى والتشخيص ورسالة الاطمئنان عبر واتساب</small></span></button>
-    <button type="button" class="homeBtn postop" onclick="setMode('postop')" id="homePostopBtn"><span class="hbIcon">🏥</span><span><span data-i18n="homePostop">متابعة ما بعد العمليات</span><small data-i18n="homePostopSub">العمليات ومواعيد المتابعة والتذكيرات</small></span></button>
+<section id="homeSection">
+  <div class="glanceHead"><b data-i18n="glanceTitle">نظرة على اليوم</b><span id="glanceDate"></span></div>
+  <div class="glance">
+    <button type="button" class="gl te" onclick="homeJump('postop','todayCard')"><b id="glToday">0</b><span data-i18n="glToday">متابعات اليوم</span></button>
+    <button type="button" class="gl rd" onclick="homeJump('postop','missedTab')"><b id="glMiss">0</b><span data-i18n="glMissed">لم يحضروا</span></button>
+    <button type="button" class="gl pu" onclick="homeJump('postop','tomorrowTab')"><b id="glTom">0</b><span data-i18n="glTomorrow">غدًا</span></button>
+    <button type="button" class="gl bl" onclick="homeJump('opd','opdListCard')"><b id="glOpd">0</b><span data-i18n="glOpd">عيادة للمتابعة</span></button>
+  </div>
+  <div class="glanceHint" data-i18n="glanceHint">اضغط على الرقم للانتقال إلى القائمة</div>
+  <div class="menuSingle homeMenu">
+    <div class="menuRow" role="button" onclick="setMode('opd')"><span class="mIco te"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h-1a2 2 0 0 0 -2 2v3.5h0a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1"/><path d="M8 15a6 6 0 1 0 12 0v-3"/><path d="M11 3v2"/><path d="M6 3v2"/><path d="M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></svg></span><div class="mTxt"><span class="mTitle" data-i18n="homeOpd">العيادة الخارجية (OPD)</span><small data-i18n="homeOpdLine">الشكوى والتشخيص ورسالة الاطمئنان</small></div><span class="mBadge te" id="hmOpd">0</span><span class="mChev">›</span></div>
+    <div class="menuRow" role="button" onclick="setMode('postop')" id="homePostopBtn"><span class="mIco pu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0"/><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/><path d="M10 9l4 0"/><path d="M12 7l0 4"/></svg></span><div class="mTxt"><span class="mTitle" data-i18n="homePostop">متابعة ما بعد العمليات</span><small id="hmPostopLine"></small></div><span class="mBadge pu" id="hmPostop">0</span><span class="mChev">›</span></div>
   </div>
 </section>
 
@@ -827,7 +851,7 @@ summary.menuRow .searchBtn{width:32px;height:32px;min-width:32px;max-width:32px;
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V16.7 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V16.8 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1007,6 +1031,7 @@ const I18N = {
     opdDxPickPh: '📋 اختر من التشخيصات المحفوظة',
     settingsBtn: '⚙️ الطبيب والعمليات ومواعيد المتابعة',
     settingsTitle: 'الإعدادات',
+    glanceTitle: 'نظرة على اليوم', glToday: 'متابعات اليوم', glMissed: 'لم يحضروا', glTomorrow: 'غدًا', glOpd: 'عيادة للمتابعة', glanceHint: 'اضغط على الرقم للانتقال إلى القائمة', homeOpdLine: 'الشكوى والتشخيص ورسالة الاطمئنان',
     menuMissed: 'لم يحضروا للمتابعة', menuTomorrow: 'متابعات الغد', menuUpcoming: 'كل المتابعات القادمة', menuHistory: 'سجل المرضى',
     cbToday: 'اليوم', cbTomorrow: 'غدًا', cbMissed: 'لم يحضر', cbNext: 'القادمة', cbHint: 'اضغط على الرقم للانتقال إلى القائمة',
     backupTitle: 'النسخ الاحتياطي',
@@ -1136,6 +1161,7 @@ const I18N = {
     opdDxPickPh: '📋 Choose from saved diagnoses',
     settingsBtn: '⚙️ Doctor, surgeries & follow-up days',
     settingsTitle: 'Settings',
+    glanceTitle: 'Today at a glance', glToday: 'Follow-ups', glMissed: 'Missed', glTomorrow: 'Tomorrow', glOpd: 'OPD to check', glanceHint: 'Tap a number to go straight to that list', homeOpdLine: 'Complaint, diagnosis, check-up message',
     menuMissed: 'Missed follow-up', menuTomorrow: "Tomorrow's follow-ups", menuUpcoming: 'All upcoming', menuHistory: 'Patient history',
     cbToday: 'Today', cbTomorrow: 'Tomorrow', cbMissed: 'Missed', cbNext: 'Next', cbHint: 'Tap a number to jump to its list',
     backupTitle: 'Backup',
@@ -1179,6 +1205,7 @@ function applyLanguageStatic() {
     if (I18N[appLanguage] && I18N[appLanguage][k]) el.placeholder = I18N[appLanguage][k];
   });
   applyModeHeader();
+  try { updateHome(); } catch (_) {}
   const langBtn = document.getElementById('languageToggle');
   if (langBtn) langBtn.textContent = appLanguage === 'ar' ? 'English' : 'العربية';
 
@@ -1205,7 +1232,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.7 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V16.8 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -3029,6 +3056,28 @@ window.saveVisitEdit = (i, day, ctx) => {
 const attendOpen = new Set();
 window.openAttend = key => { attendOpen.add(key); refreshVisitUI(); };
 window.closeAttend = key => { attendOpen.delete(key); refreshVisitUI(); };
+function greetingText() {
+  const h = new Date().getHours(), ar = appLanguage === 'ar';
+  if (h >= 5 && h < 12) return ar ? '☀️ صباح الخير' : '☀️ Good morning';
+  if (h >= 12 && h < 17) return ar ? '🌤 مساء الخير' : '🌤 Good afternoon';
+  return ar ? '🌙 مساء الخير' : '🌙 Good evening';
+}
+function updateHome() {
+  const ar = appLanguage === 'ar', g = $('greetTxt');
+  if (g) g.textContent = greetingText() + (ar ? '،' : ',');
+  if (!$('glToday')) return;
+  const num = id => +($(id)?.textContent || 0);
+  const today = num('cbTodayN'), miss = num('cbMissN'), tom = num('cbTomN');
+  const opd = patients.filter(isOpd), post = patients.filter(p => !isOpd(p));
+  const toCheck = opd.filter(p => { const c = latestCheck(p); return c && c.sentAt && !c.response; }).length;
+  $('glToday').textContent = today; $('glMiss').textContent = miss; $('glTom').textContent = tom; $('glOpd').textContent = toCheck;
+  document.querySelector('.gl.rd').classList.toggle('has', miss > 0);
+  $('glanceDate').textContent = new Date().toLocaleDateString(ar ? 'ar-SA-u-ca-gregory' : 'en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+  $('hmOpd').textContent = opd.length; $('hmPostop').textContent = post.length;
+  $('hmPostopLine').innerHTML = (ar ? `${today} اليوم` : `${today} today`) + (miss ? ` · <span style="color:#c62828">${ar ? miss + ' لم يحضروا' : miss + ' missed'}</span>` : '') + (tom ? (ar ? ` · ${tom} غدًا` : ` · ${tom} tomorrow`) : '');
+}
+window.homeJump = (mode, id) => { setMode(mode); setTimeout(() => jumpTo(id), 60); };
+setInterval(() => { try { updateHome(); } catch (_) {} }, 60000);
 window.jumpTo = id => {
   const el = $(id); if (!el) return;
   if (el.tagName === 'DETAILS') el.open = true;
@@ -3048,6 +3097,7 @@ function updatePostopBar() {
   $('mbHist').textContent = n('#historyTab [data-i18n="historyTitle"]');
   document.querySelector('.cbToday').classList.toggle('has', today > 0);
   document.querySelector('.cbMiss').classList.toggle('has', miss > 0);
+  updateHome();
 }
 window.visitOtherDay = key => { if (visitOther.has(key)) visitOther.delete(key); else visitOther.add(key); refreshVisitUI(); };
 window.saveOtherDay = (i, day, ctx) => {
@@ -4041,6 +4091,7 @@ window.openOpdMessage = (i, lang) => {
 
 function renderOpdList() {
   renderDxPicker();
+  try { updateHome(); } catch (_) {}
   const root = $('opdList');
   if (!root) return;
   const ar = appLanguage === 'ar';
