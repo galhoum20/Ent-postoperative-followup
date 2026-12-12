@@ -537,6 +537,12 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 .homeMenu .menuRow+.menuRow{border-top:1px solid #e6eef0}
 .homeMenu .mTitle{font-size:1rem}
 .noShowInfo{background:#fdecec;color:#8e1c1c;border:1px solid #f3c4c4;border-radius:10px;padding:6px 10px;font-weight:700;font-size:.86rem;margin-bottom:6px}
+.mIco.bl{background:#e7ecf8;color:#3d4f8a}.mBadge.bl{background:#e7ecf8;color:#3d4f8a}
+.surgRow.today{border-color:#3d4f8a;background:#f2f5fc}
+.surgDate{display:flex;flex-direction:column;align-items:flex-end;flex:none;font-size:.78rem;line-height:1.25;text-align:end}
+.surgDate b{color:#3d4f8a}.surgDate small{color:var(--muted)}
+.iconBtn{position:relative}
+.sentDot{position:absolute;top:-4px;inset-inline-end:-4px;background:#2e7d32;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:flex;align-items:center;justify-content:center}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -744,6 +750,11 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 <!-- Tomorrow's Follow-ups -->
 <!-- Missed follow-ups (red; shown only when a patient missed a visit) -->
 <div class="menuGroup">
+<details id="surgTab" class="card hidden">
+<summary class="tabBar menuRow"><span class="mIco bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3a1 1 0 0 1 1 1v4.535l3.928 -2.267a1 1 0 0 1 1.366 .366l1 1.732a1 1 0 0 1 -.366 1.366l-3.927 2.268l3.927 2.269a1 1 0 0 1 .366 1.366l-1 1.732a1 1 0 0 1 -1.366 .366l-3.928 -2.269v4.536a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-4.536l-3.928 2.268a1 1 0 0 1 -1.366 -.366l-1 -1.732a1 1 0 0 1 .366 -1.366l3.927 -2.268l-3.927 -2.268a1 1 0 0 1 -.366 -1.366l1 -1.732a1 1 0 0 1 1.366 -.366l3.928 2.267v-4.535a1 1 0 0 1 1 -1h2z"/></svg></span><span class="mTitle" data-i18n="menuSurg">العمليات القادمة</span><span class="mBadge bl" id="mbSurg">0</span><span class="mChev">›</span></summary>
+<div class="hint" style="margin-bottom:8px" data-i18n="surgHint">المرضى الذين حُدد لهم موعد عملية. يُنقلون تلقائيًا إلى المتابعة بعد يوم العملية.</div>
+<div id="surgList"></div>
+</details>
 <details id="missedTab" class="card hidden">
 <summary class="tabBar menuRow"><span class="srcTitle" data-i18n="missedTitle">مرضى لم يحضروا لموعد المتابعة</span><span class="mIco red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></svg></span><span class="mTitle" data-i18n="menuMissed">لم يحضروا للمتابعة</span><span class="mBadge red" id="mbMiss">0</span><span class="mChev">›</span></summary>
 <div class="hint" style="margin:0 0 10px" data-i18n="missedSubtitle"></div>
@@ -861,7 +872,7 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V17.1 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V17.2 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1041,6 +1052,7 @@ const I18N = {
     opdDxPickPh: '📋 اختر من التشخيصات المحفوظة',
     settingsBtn: '⚙️ الطبيب والعمليات ومواعيد المتابعة',
     settingsTitle: 'الإعدادات',
+    menuSurg: 'العمليات القادمة', surgHint: 'المرضى الذين حُدد لهم موعد عملية. يُنقلون تلقائيًا إلى المتابعة بعد يوم العملية.',
     glanceTitle: 'نظرة على اليوم', glToday: 'متابعات اليوم', glMissed: 'لم يحضروا', glTomorrow: 'غدًا', glOpd: 'عيادة للمتابعة', glanceHint: 'اضغط على الرقم للانتقال إلى القائمة', homeOpdLine: 'الشكوى والتشخيص ورسالة الاطمئنان',
     menuMissed: 'لم يحضروا للمتابعة', menuTomorrow: 'متابعات الغد', menuUpcoming: 'كل المتابعات القادمة', menuHistory: 'سجل المرضى',
     cbToday: 'اليوم', cbTomorrow: 'غدًا', cbMissed: 'لم يحضر', cbNext: 'القادمة', cbHint: 'اضغط على الرقم للانتقال إلى القائمة',
@@ -1171,6 +1183,7 @@ const I18N = {
     opdDxPickPh: '📋 Choose from saved diagnoses',
     settingsBtn: '⚙️ Doctor, surgeries & follow-up days',
     settingsTitle: 'Settings',
+    menuSurg: 'Upcoming surgeries', surgHint: 'Patients with an operation date coming up. They move to follow-up automatically after the operation day.',
     glanceTitle: 'Today at a glance', glToday: 'Follow-ups', glMissed: 'Missed', glTomorrow: 'Tomorrow', glOpd: 'OPD to check', glanceHint: 'Tap a number to go straight to that list', homeOpdLine: 'Complaint, diagnosis, check-up message',
     menuMissed: 'Missed follow-up', menuTomorrow: "Tomorrow's follow-ups", menuUpcoming: 'All upcoming', menuHistory: 'Patient history',
     cbToday: 'Today', cbTomorrow: 'Tomorrow', cbMissed: 'Missed', cbNext: 'Next', cbHint: 'Tap a number to jump to its list',
@@ -1242,7 +1255,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17.1 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17.2 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2699,8 +2712,27 @@ function closeOldNoShows() {
   });
   if (changed && !noShowSaving) { noShowSaving = true; Promise.resolve(save(true)).catch(() => {}).finally(() => { noShowSaving = false; }); }
 }
+
+// Upcoming surgeries: patients saved with an operation date today or later
+function renderSurgeries() {
+  const tab = $('surgTab'), root = $('surgList');
+  if (!tab || !root) return;
+  const ar = appLanguage === 'ar', today = localToday();
+  const list = patients.map((p, i) => ({ p, i })).filter(({ p }) => !isOpd(p) && p.operationDate && p.operationDate >= today)
+    .sort((a, b) => a.p.operationDate.localeCompare(b.p.operationDate));
+  tab.classList.toggle('hidden', !list.length);
+  $('mbSurg').textContent = list.length;
+  if (!list.length) { root.innerHTML = ''; return; }
+  const rel = d => { const n = Math.round((new Date(d + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000); return n === 0 ? (ar ? 'اليوم' : 'Today') : n === 1 ? (ar ? 'غدًا' : 'Tomorrow') : (ar ? 'بعد ' + n + ' أيام' : 'in ' + n + ' days'); };
+  root.innerHTML = list.map(({ p, i }) => `<div class="wkRow surgRow${p.operationDate === today ? ' today' : ''}">
+      <div class="wkInfo" role="button" onclick="openPatientPage(${i})"><strong class="nameLink">${escapeHtml(shortName(p))}</strong><small><b class="opName">${escapeHtml(procLabel(p))}</b>${p.fileNumber ? ' · ' + escapeHtml(p.fileNumber) : ''}</small></div>
+      <span class="surgDate"><b>${pretty(p.operationDate)}</b><small>${rel(p.operationDate)}</small></span>
+      <button type="button" class="iconBtn wa sm" onclick="openPreop(${i})" aria-label="${ar ? 'رسالة ما قبل العملية' : 'Pre-op message'}">${FILE_SVG}${p.preopSentAt ? '<span class="sentDot">✓</span>' : ''}</button>
+    </div>`).join('');
+}
 function renderDashboard() {
   closeOldNoShows();
+  renderSurgeries();
   const todayStr = localToday();
   const tomorrowStr = addDays(todayStr, 1);
   renderDueList('todayDashboard', todayStr, 'today');
