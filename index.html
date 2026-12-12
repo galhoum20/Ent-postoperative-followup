@@ -625,7 +625,7 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
   <div class="glanceHint" data-i18n="glanceHint">اضغط على الرقم للانتقال إلى القائمة</div>
   <div class="menuSingle homeMenu">
     <div class="menuRow" role="button" onclick="setMode('opd')"><span class="mIco te"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h-1a2 2 0 0 0 -2 2v3.5h0a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1"/><path d="M8 15a6 6 0 1 0 12 0v-3"/><path d="M11 3v2"/><path d="M6 3v2"/><path d="M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></svg></span><div class="mTxt"><span class="mTitle" data-i18n="homeOpd">العيادة الخارجية (OPD)</span><small data-i18n="homeOpdLine">الشكوى والتشخيص ورسالة الاطمئنان</small></div><span class="mBadge te" id="hmOpd">0</span><span class="mChev">›</span></div>
-    <div class="menuRow" role="button" onclick="setMode('postop')" id="homePostopBtn"><span class="mIco pu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0"/><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/><path d="M10 9l4 0"/><path d="M12 7l0 4"/></svg></span><div class="mTxt"><span class="mTitle" data-i18n="homePostop">متابعة ما بعد العمليات</span><small id="hmPostopLine"></small></div><span class="mBadge pu" id="hmPostop">0</span><span class="mChev">›</span></div>
+    <div class="menuRow" role="button" onclick="setMode('postop')" id="homePostopBtn"><span class="mIco pu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l18 0"/><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/><path d="M10 9l4 0"/><path d="M12 7l0 4"/></svg></span><div class="mTxt"><span class="mTitle" data-i18n="homePostop">العمليات</span><small id="hmPostopLine"></small></div><span class="mBadge pu" id="hmPostop">0</span><span class="mChev">›</span></div>
   </div>
 </section>
 
@@ -682,7 +682,7 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 </div>
 
 <div id="postopSection">
-<div class="modeBar"><button type="button" onclick="setMode('home')" data-i18n="homeBackBtn">‹ الرئيسية</button><b data-i18n="homePostop">متابعة ما بعد العمليات</b></div>
+<div class="modeBar"><button type="button" onclick="setMode('home')" data-i18n="homeBackBtn">‹ الرئيسية</button><b data-i18n="homePostop">العمليات</b></div>
 <!-- New / Edit Patient Form -->
 <details id="addPatientTab" class="card card-accent-teal">
 <summary class="tabBar"><span data-i18n="newPatientTitle">إضافة مريض / عملية جديدة</span></summary>
@@ -872,7 +872,7 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V17.2 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V17.3 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -922,7 +922,7 @@ function profileText(key, lang) {
     case 'doctorName': return doctorTxt(lang);
     case 'doctorTitle': return titleTxt(lang);
     case 'doctorHeadline': return (ar ? 'عمليات ' : 'Surgery by ') + doctorTxt(lang);
-    case 'appTitle': return ar ? 'متابعة ما بعد عمليات ' + PROFILE.deptAr : PROFILE.deptEn + ' Postoperative Follow-up';
+    case 'appTitle': return ar ? 'العمليات — ' + PROFILE.deptAr : PROFILE.deptEn + ' Operations';
     case 'homeAppTitle': return ar ? 'قسم ' + PROFILE.deptAr : PROFILE.deptEn + ' Department';
     case 'opdAppTitle': return ar ? 'العيادة الخارجية — ' + PROFILE.deptAr : PROFILE.deptEn + ' Outpatient Clinic (OPD)';
   }
@@ -1027,11 +1027,11 @@ const I18N = {
     homeTitle: 'اختر القسم',
     homeOpd: 'العيادة الخارجية (OPD)',
     homeOpdSub: 'مرضى العيادة: الشكوى والتشخيص ورسالة الاطمئنان عبر واتساب',
-    homePostop: 'متابعة ما بعد العمليات',
-    homePostopSub: 'العمليات ومواعيد المتابعة والتذكيرات',
+    homePostop: 'العمليات',
+    homePostopSub: 'قبل العملية وبعدها',
     homeBackBtn: 'الرئيسية ›',
     homeAppTitle: 'قسم الأنف والأذن والحنجرة',
-    homeAppSubtitle: 'العيادة الخارجية ومتابعة ما بعد العمليات.',
+    homeAppSubtitle: 'العيادة الخارجية والعمليات.',
     opdAppTitle: 'العيادة الخارجية — الأنف والأذن والحنجرة',
     opdAppSubtitle: 'تسجيل مرضى العيادة والاطمئنان عليهم عبر واتساب.',
     opdNewTitle: 'إضافة مريض عيادة خارجية',
@@ -1158,11 +1158,11 @@ const I18N = {
     homeTitle: 'Choose a section',
     homeOpd: 'Outpatient clinic (OPD)',
     homeOpdSub: 'Clinic patients: complaint, diagnosis and a WhatsApp check-up message',
-    homePostop: 'Postoperative follow-up',
-    homePostopSub: 'Operations, follow-up dates and reminders',
+    homePostop: 'Operations',
+    homePostopSub: 'Before and after surgery',
     homeBackBtn: '‹ Home',
     homeAppTitle: 'ENT Department',
-    homeAppSubtitle: 'Outpatient clinic and postoperative follow-up.',
+    homeAppSubtitle: 'Outpatient clinic and operations.',
     opdAppTitle: 'ENT Outpatient Clinic (OPD)',
     opdAppSubtitle: 'Record clinic patients and check on them by WhatsApp.',
     opdNewTitle: 'New OPD patient',
@@ -1255,7 +1255,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17.2 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17.3 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -4807,7 +4807,7 @@ async function buildPatientReport(p, medsOnly) {
   font(25, false); g.fillText(hospitalTxt(), X0, 140);
   y = 250;
   if (medsOnly) para((ar ? 'وصفة طبية' : 'Prescription') + ' ℞', 38, '#0b4f8a', true); else
-  para((ar ? 'ملف المريض' : 'Patient file') + (isOpd(p) ? (ar ? ' — العيادة الخارجية' : ' — Outpatient clinic') : (ar ? ' — ما بعد العملية' : ' — Postoperative')), 38, '#650568', true);
+  para((ar ? 'ملف المريض' : 'Patient file') + (isOpd(p) ? (ar ? ' — العيادة الخارجية' : ' — Outpatient clinic') : (ar ? ' — العمليات' : ' — Operations')), 38, '#650568', true);
   para((ar ? 'تاريخ الإصدار: ' : 'Issued: ') + fmtDT(new Date().toISOString()), 22, '#6b7b80');
   y += 10;
 
