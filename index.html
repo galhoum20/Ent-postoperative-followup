@@ -543,6 +543,10 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 .surgDate b{color:#3d4f8a}.surgDate small{color:var(--muted)}
 .iconBtn{position:relative}
 .sentDot{position:absolute;top:-4px;inset-inline-end:-4px;background:#2e7d32;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:flex;align-items:center;justify-content:center}
+.conflictAlert{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fdecec;border:1.5px solid #c62828;color:#8e1c1c;font-weight:750;text-align:start;font-size:.92rem}
+.conflictAlert.hidden{display:none}
+.conflictAlert .mChev{margin-inline-start:auto;color:#c62828}
+#settingsBody #conflictSection{margin-bottom:12px}
 .sentChip{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:#e6f4ea;color:#1e7a35}
 </style>
 <script>try{document.documentElement.classList.add('mode-home');}catch(e){}</script>
@@ -607,11 +611,14 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
   <div id="conflictComparison" class="conflict-grid"></div>
   <div id="conflictDiffDetails" class="diff-list"></div>
   <div class="actions">
-    <button type="button" class="primary" onclick="resolveSyncConflict('local')" data-i18n="keepLocalBtn">اعتماد نسخة هذا الجهاز ورفعها</button>
+    <button type="button" class="primary" onclick="resolveSyncConflict('merge')" data-i18n="mergeBothBtn">دمج النسختين (يحتفظ بكل المرضى)</button>
+    <button type="button" class="secondary" onclick="resolveSyncConflict('local')" data-i18n="keepLocalBtn">اعتماد نسخة هذا الجهاز ورفعها</button>
     <button type="button" class="purple-btn" onclick="resolveSyncConflict('remote')" data-i18n="keepRemoteBtn">اعتماد نسخة Google Drive</button>
     <button type="button" class="secondary" onclick="downloadConflictSnapshot()" data-i18n="downloadConflictBtn">تنزيل نسخة احتياطية للتعارض (JSON)</button>
   </div>
 </section>
+
+<button type="button" id="conflictAlert" class="conflictAlert hidden" onclick="openConflict()"><span>⚠</span><span data-i18n="conflictAlert">تعارض في المزامنة — اضغط لاختيار النسخة التي تريد الاحتفاظ بها</span><span class="mChev">›</span></button>
 
 <!-- V13: First page — choose OPD or Postoperative -->
 <section id="homeSection">
@@ -872,7 +879,7 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V17.4 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V17.5 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -961,7 +968,9 @@ const I18N = {
     syncSuccess: 'تمت المزامنة بنجاح',
     syncOffline: 'غير متصل بالإنترنت — محفوظ محليًا',
     syncNeedPass: 'أدخل عبارة المرور المشتركة لتفعيل المزامنة',
-    syncConflictState: 'يوجد تعارض غير محلول — يرجى الاختيار أعلاه',
+    syncConflictState: 'يوجد تعارض غير محلول — اختر النسخة في أعلى هذه الصفحة',
+    conflictAlert: 'تعارض في المزامنة — اضغط لاختيار النسخة التي تريد الاحتفاظ بها',
+    mergeBothBtn: 'دمج النسختين (يحتفظ بكل المرضى)',
     syncAuthExpired: 'انتهت جلسة Google — اضغط ربط للمتابعة',
     connectDriveBtn: 'ربط Google Drive',
     syncNowBtn: 'مزامنة الآن',
@@ -1092,7 +1101,9 @@ const I18N = {
     syncSuccess: 'Synced successfully',
     syncOffline: 'Offline — saved locally',
     syncNeedPass: 'Enter shared sync passphrase to enable sync',
-    syncConflictState: 'Unresolved conflict — please choose above',
+    syncConflictState: 'Unresolved conflict — choose a copy at the top of this page',
+    conflictAlert: 'Sync conflict — tap to choose which copy to keep',
+    mergeBothBtn: 'Merge both (keeps every patient)',
     syncAuthExpired: 'Google session expired — tap Connect to reauthorize',
     connectDriveBtn: 'Connect Google Drive',
     syncNowBtn: 'Sync Now',
@@ -1255,7 +1266,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17.4 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17.5 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -2107,9 +2118,12 @@ function setUnresolvedConflict(conflictObj) {
   updateSyncStatusUI();
 }
 
+window.openConflict = () => { openSettings(); setTimeout(() => { const c = $('conflictSection'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); };
 function renderConflictBanner() {
   const conflict = getUnresolvedConflict();
   const sec = $('conflictSection');
+  const bar = $('conflictAlert');
+  if (bar) bar.classList.toggle('hidden', !conflict);
   if (!conflict) {
     sec.classList.add('hidden');
     return;
@@ -2155,18 +2169,31 @@ window.downloadConflictSnapshot = () => {
   downloadJsonFile(conflict, 'ENT_Sync_Conflict_Both_Versions_' + localToday() + '.json');
 };
 
+// Merge: every patient from both copies; a patient changed in both keeps the newer version
+function mergeRecordSets(localList, remoteList) {
+  const key = p => p.id || ((p.name || '') + '|' + (p.operationDate || p.visitDate || ''));
+  const out = new Map();
+  (remoteList || []).forEach(p => out.set(key(p), p));
+  (localList || []).forEach(p => {
+    const k = key(p), r = out.get(k);
+    if (!r || String(p.updatedAt || '') >= String(r.updatedAt || '')) out.set(k, p);
+  });
+  return [...out.values()];
+}
 window.resolveSyncConflict = async (choice) => {
   const conflict = getUnresolvedConflict();
   if (!conflict) return;
-  const confirmText = choice === 'local'
+  const confirmText = choice === 'merge'
+    ? (appLanguage === 'ar' ? 'دمج نسخة هذا الجهاز مع نسخة Google Drive ورفع النتيجة؟ يُحتفظ بكل المرضى من النسختين.' : 'Merge this device with Google Drive and upload the result? Every patient from both copies is kept.')
+    : choice === 'local'
     ? (appLanguage === 'ar' ? 'تأكيد اعتماد نسخة هذا الجهاز ورفعها إلى Google Drive؟' : 'Confirm keeping this device version and uploading it to Google Drive?')
     : (appLanguage === 'ar' ? 'تأكيد استبدال السجلات المحلية بنسخة Google Drive؟' : 'Confirm replacing local records with the Google Drive version?');
   if (!confirm(confirmText)) return;
 
   try {
     const meta = getSyncMeta();
-    if (choice === 'local') {
-      patients = conflict.localSnapshot.records;
+    if (choice === 'local' || choice === 'merge') {
+      patients = choice === 'merge' ? mergeRecordSets(conflict.localSnapshot.records, conflict.remoteSnapshot.records) : conflict.localSnapshot.records;
       ensurePatientIds(patients);
       await encryptRecords();
       const nextRev = Math.max(meta.localRevision || 0, conflict.remoteSnapshot.revision || 0) + 1;
@@ -4506,6 +4533,7 @@ window.closeSettings = () => { $('settingsPage').classList.remove('open'); docum
 (function moveIntoSettings() {
   const body = $('settingsBody');
   ['syncCard', 'importantCard'].forEach(id => { const el = $(id); if (el) body.appendChild(el); });
+  const cs = $('conflictSection'); if (cs) body.insertBefore(cs, body.firstChild);   // conflict choice sits at the top of Settings
   const mirror = () => {
     const b = $('syncStatusBadge'), m = $('syncMetaText'), mb = $('miniStatus'), mm = $('miniMeta');
     if (b && mb) {
