@@ -872,7 +872,7 @@ html.mode-opd .greet,html.mode-postop .greet{display:none}
 
 </main></div>
 
-<footer>مستشفى الفريح • ENT Follow-up V17.3 • العربية / English</footer>
+<footer>مستشفى الفريح • ENT Follow-up V17.4 • العربية / English</footer>
 
 <script>
 // ============================================================================
@@ -1255,7 +1255,7 @@ function applyLanguageStatic() {
   buildProcedureOptions();
   applyDoctorPhoto();
   document.title = hospitalTxt() + ' — ' + t('appTitle');
-  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17.3 • العربية / English';
+  const ft = document.querySelector('footer'); if (ft) ft.textContent = hospitalTxt() + ' • ' + deptTxt() + ' Follow-up V17.4 • العربية / English';
   const logo = document.querySelector('.hospLogo'); if (logo) logo.alt = hospitalTxt('en');
   document.querySelectorAll('#procedure option, #historyProcedure option').forEach(opt => {
     const val = opt.value === 'all' ? 'All operations' : opt.value;
@@ -1374,6 +1374,58 @@ const V12_SYNC_META_KEY = 'entFollowupV12SyncMeta';
 const V12_CONFLICT_KEY = 'entFollowupV12ConflictState';
 const V12_SHARED_PASS_SESSION_KEY = 'entFollowupV12SharedPassLocal';
 
+
+// ============================================================================
+// V17.4  Large data (encrypted records + sync-conflict copy) lives in IndexedDB,
+// not localStorage (≈5 MB limit, filled up by patient images). Reads stay
+// synchronous through an in-memory copy loaded once at start-up.
+// ============================================================================
+const BigStore = (() => {
+  const cache = new Map();
+  let db = null;
+  const KEYS = [ENCRYPTED_KEY, V12_CONFLICT_KEY];
+  const open = () => new Promise((res, rej) => {
+    const r = indexedDB.open('entFollowupBigStore', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  const run = (mode, fn) => new Promise((res, rej) => {
+    const t = db.transaction('kv', mode), req = fn(t.objectStore('kv'));
+    t.oncomplete = () => res(req ? req.result : undefined);
+    t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Storage write aborted'));
+  });
+  return {
+    async init() {
+      try { if (window.indexedDB) db = await open(); } catch (_) { db = null; }
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
+      for (const k of KEYS) {
+        let v = null;
+        if (db) { try { v = await run('readonly', st => st.get(k)); } catch (_) { v = null; } }
+        const old = localStorage.getItem(k);
+        if ((v === undefined || v === null) && old !== null) {
+          v = old;                                   // first start after the update: move it over
+          if (db) { try { await run('readwrite', st => st.put(old, k)); localStorage.removeItem(k); } catch (_) {} }
+        } else if (old !== null && db) {
+          localStorage.removeItem(k);                // an older copy left behind: free the space
+        }
+        if (v !== undefined && v !== null) cache.set(k, v);
+      }
+    },
+    get(k) { return cache.has(k) ? cache.get(k) : null; },
+    async set(k, v) {
+      cache.set(k, v);
+      if (db) return run('readwrite', st => st.put(v, k));
+      localStorage.setItem(k, v);
+    },
+    async remove(k) {
+      cache.delete(k);
+      try { localStorage.removeItem(k); } catch (_) {}
+      if (db) return run('readwrite', st => st.delete(k));
+    }
+  };
+})();
+
 const DEFAULT_WEB_CLIENT_ID = '864184974912-adr3t6ep1pq8kjherh410310elstr1fg.apps.googleusercontent.com';
 const DRIVE_FILE_NAME = 'AlFereh_ENT_Followup_Encrypted_V12.json';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -1424,11 +1476,11 @@ async function encryptRecords() {
   if (!sessionKey) throw new Error('Encryption key not initialized. Reload the app.');
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, sessionKey, enc.encode(JSON.stringify(patients)));
-  localStorage.setItem(ENCRYPTED_KEY, JSON.stringify({ iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(cipher)) }));
+  await BigStore.set(ENCRYPTED_KEY, JSON.stringify({ iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(cipher)) }));
 }
 
 async function decryptRecords(key) {
-  const packed = JSON.parse(localStorage.getItem(ENCRYPTED_KEY));
+  const packed = JSON.parse(BigStore.get(ENCRYPTED_KEY));
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(packed.iv) }, key, b64ToBytes(packed.data));
   return JSON.parse(dec.decode(plain));
 }
@@ -1578,7 +1630,7 @@ $('backupFile').addEventListener('change', async e => {
 
     const oldPatients = patients;
     const oldSalt = localStorage.getItem(SALT_KEY);
-    const oldPacked = localStorage.getItem(ENCRYPTED_KEY);
+    const oldPacked = BigStore.get(ENCRYPTED_KEY);
     try {
       patients = restored;
       ensurePatientIds(patients);
@@ -1587,7 +1639,7 @@ $('backupFile').addEventListener('change', async e => {
     } catch (err) {
       patients = oldPatients;
       if (oldSalt !== null) localStorage.setItem(SALT_KEY, oldSalt);
-      if (oldPacked !== null) localStorage.setItem(ENCRYPTED_KEY, oldPacked);
+      if (oldPacked !== null) await BigStore.set(ENCRYPTED_KEY, oldPacked);
       throw err;
     }
     alert(appLanguage === 'ar' ? 'تمت استعادة النسخة الاحتياطية بنجاح.' : 'Backup restored successfully. Your patient records are now available on this device.');
@@ -2039,7 +2091,7 @@ function summarizeRecordDiff(localList, remoteList) {
 
 function getUnresolvedConflict() {
   try {
-    return JSON.parse(localStorage.getItem(V12_CONFLICT_KEY)) || null;
+    return JSON.parse(BigStore.get(V12_CONFLICT_KEY)) || null;
   } catch (_) {
     return null;
   }
@@ -2047,9 +2099,9 @@ function getUnresolvedConflict() {
 
 function setUnresolvedConflict(conflictObj) {
   if (!conflictObj) {
-    localStorage.removeItem(V12_CONFLICT_KEY);
+    BigStore.remove(V12_CONFLICT_KEY).catch(() => {});
   } else {
-    localStorage.setItem(V12_CONFLICT_KEY, JSON.stringify(conflictObj));
+    BigStore.set(V12_CONFLICT_KEY, JSON.stringify(conflictObj)).catch(err => console.warn('Conflict copy kept in memory only:', err));
   }
   renderConflictBanner();
   updateSyncStatusUI();
@@ -4993,8 +5045,9 @@ async function initializeAuth() {
     alert('This browser does not support secure encryption. Open the app using HTTPS or a modern browser.');
     return;
   }
+  await BigStore.init();
   let secret = localStorage.getItem(AUTO_SECRET_KEY);
-  const encrypted = localStorage.getItem(ENCRYPTED_KEY);
+  const encrypted = BigStore.get(ENCRYPTED_KEY);
 
   if (encrypted && !secret) {
     const oldPassword = prompt('Existing encrypted patient records were found. Enter your previous app password once to migrate them. No password will be required afterward.');
